@@ -39,3 +39,10 @@ jobs:
             --resource-group rg-mushii-production \
             --query "{name:name, location:location, resourceGroup:resourceGroup}" \
             --output table
+
+      - name: Inventory existing MUSHII production resources
+        run: |
+          az resource list \
+            --resource-group rg-mushii-production \
+            --query "[].{name:name, type:type, location:location, kind:kind}" \
+            --output table
