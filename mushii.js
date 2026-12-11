@@ -65,6 +65,7 @@ const path = require('path');
 const os = require('os');
 const express = require('express');
 const QRCode = require('qrcode');
+const { createSessionQrRenderer } = require('./lib/session-qr');
 const { restoreSessionId } = require('./lib/session-id');
 const { createSessionDelivery } = require('./lib/session-delivery');
 const { createSessionApi } = require('./lib/session-api');
@@ -146,6 +147,12 @@ const sessionPageState = {
     sessionDelivered: false,
     error: null
 };
+
+const sessionQrRenderer = createSessionQrRenderer({
+    state: sessionPageState,
+    toDataUrl: (qr, options) => QRCode.toDataURL(qr, options),
+    options: { width: 280, margin: 1, errorCorrectionLevel: 'M' }
+});
 
 // ✅ Create session directory if not exists
 function createDirIfNotExist(dir) {
@@ -585,15 +592,12 @@ async function connectToWhatsApp() {
 
         // QR code received — log it so the user knows to scan
         if (qr) {
-            sessionPageState.phase = 'awaiting_qr';
-            sessionPageState.error = null;
-            QRCode.toDataURL(qr, { width: 280, margin: 1, errorCorrectionLevel: 'M' })
-                .then(dataUrl => { sessionPageState.qrDataUrl = dataUrl; })
-                .catch(error => { sessionPageState.error = 'Could not render the WhatsApp QR code: ' + error.message; });
+            void sessionQrRenderer.render(qr);
             logMessage('INFO', 'MUSHII QR code is ready on the protected /session page.');
         }
 
         if (connection === 'close') {
+            sessionQrRenderer.invalidate();
             sessionPageState.phase = 'disconnected';
             sessionPageState.qrDataUrl = null;
             sessionPageState.pairingCode = null;
@@ -636,6 +640,7 @@ async function connectToWhatsApp() {
                 _scheduleReconnect(() => connectToWhatsApp());
             }
         } else if (connection === 'open') {
+            sessionQrRenderer.invalidate();
             sessionPageState.phase = 'connected';
             sessionPageState.qrDataUrl = null;
             sessionPageState.pairingCode = null;

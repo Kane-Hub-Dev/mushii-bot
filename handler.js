@@ -3,7 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
-const { getMessageSender, isPrimaryOwner, isPrimarySocket } = require('./lib/socket-authorization');
+const {
+    getMessageSender,
+    isPrimaryOwner,
+    isPrimarySocket,
+    resolveOwnerAccess
+} = require('./lib/socket-authorization');
 const { getStr, getActiveTheme } = require('./lib/theme');
 const { extractMessageText, unwrapMessageContent, containsViewOnceWrapper } = require('./lib/message-utils');
 const { recordUser } = require('./lib/database');
@@ -367,17 +372,21 @@ async function handleMessages(sock, message) {
             && typeof global.sudoUsers[Symbol.iterator] === 'function'
             ? [...global.sudoUsers]
             : [];
-        const sudoForAway = global.sudoUsers?.has(from)
+        const sudoForAway = Boolean(isPrimaryAccount && (
+            global.sudoUsers?.has(from)
             || global.sudoUsers?.has(senderNormForAway)
             || (senderNumberForAway && sudoUsersForAway.some(user =>
-                sameNumber(String(user).replace(/@.*/, '').replace(/\D/g, ''), senderNumberForAway)));
-        const ownerForAway = (isPrimaryAccount && message.key.fromMe === true)
-            || (isPrimaryAccount && botLidForAway && senderNormForAway === botLidForAway)
-            || (isPrimaryAccount && senderNumberForAway && ownerNumberForAway
-                && senderNumberForAway === ownerNumberForAway)
-            || (isPrimaryAccount && senderNumberForAway && botNumberForAway
-                && senderNumberForAway === botNumberForAway)
-            || sudoForAway;
+                sameNumber(String(user).replace(/@.*/, '').replace(/\D/g, ''), senderNumberForAway)))
+        ));
+        const ownerForAway = isPrimaryOwner({
+            sock,
+            message,
+            from,
+            resolvedFrom: lidPhoneForAway || from,
+            ownerNumber: ownerNumberForAway,
+            botNumber: botNumberForAway,
+            botLid: botLidForAway
+        }) || sudoForAway;
         const privateJidForAway = typeof jid === 'string'
             && ['@s.whatsapp.net', '@lid', '@c.us'].some(suffix => jid.endsWith(suffix));
         if (autoReplyEnabled && awayPlugin && !ownerForAway && privateJidForAway && !isGroup
@@ -609,20 +618,19 @@ async function handleMessages(sock, message) {
         const botLid     = isPrimaryAccount ? jidNormalizedUser(global.botLid || '') : '';
         const fromNorm   = jidNormalizedUser(from);
 
-        const isSudo = global.sudoUsers?.size
-            ? (global.sudoUsers.has(from) || global.sudoUsers.has(fromNorm) || global.sudoUsers.has(resolvedFrom)
-               || (fromNum && [...global.sudoUsers].some(s => sameNumber(s.replace(/@.*/, ''), fromNum))))
-            : false;
-
-        const isOwner = isPrimaryOwner({
+        const sudoUser = Boolean(global.sudoUsers?.size && (
+            global.sudoUsers.has(from) || global.sudoUsers.has(fromNorm) || global.sudoUsers.has(resolvedFrom)
+            || (fromNum && [...global.sudoUsers].some(s => sameNumber(s.replace(/@.*/, ''), fromNum)))
+        ));
+        const ownerAccess = resolveOwnerAccess({
             sock,
-            message,
-            from,
-            resolvedFrom,
-            ownerNumber: ownerNum,
-            botNumber: botNum,
-            botLid
+            primaryOwner: isPrimaryOwner({
+                sock, message, from, resolvedFrom,
+                ownerNumber: ownerNum, botNumber: botNum, botLid
+            }),
+            sudoUser
         });
+        const { isPrimaryOwner: isPrimaryOwnerUser, isSudo, isOwner } = ownerAccess;
 
         // ── Resolve group admin status ────────────────────────────────────────
         if (isGroup && groupMetadata?.participants) {
@@ -666,6 +674,7 @@ async function handleMessages(sock, message) {
             isAdmin,
             isBotAdmin,
             isOwner,
+            isPrimaryOwner: isPrimaryOwnerUser,
             isSudo,
             args,
             text,

@@ -1,14 +1,14 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { isPrimarySocket } = require('../lib/socket-authorization');
+const { isPrimaryOwnerContext } = require('../lib/socket-authorization');
 
 const SUDO_FILE = path.join(__dirname, '../data/sudo.json');
 function loadSudo() { try { return JSON.parse(fs.readFileSync(SUDO_FILE, 'utf8')); } catch { return []; } }
 function saveSudo(list) { fs.mkdirSync(path.dirname(SUDO_FILE), { recursive: true }); fs.writeFileSync(SUDO_FILE, JSON.stringify(list, null, 2)); }
 
 function isRealOwner(ctx) {
-    return ctx?.isOwner === true && isPrimarySocket(ctx.sock || ctx.conn);
+    return isPrimaryOwnerContext(ctx);
 }
 
 module.exports = {
