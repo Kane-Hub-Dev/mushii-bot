@@ -42,10 +42,16 @@ MUSHII does not open, forward, or otherwise bypass WhatsApp View Once messages. 
 
 `config.env.example` contains non-secret defaults. Set `BOT_NAME=MUSHII` to customize the display name. The owner number is intentionally blank and must be configured by the operator. Optional provider keys and database credentials belong only in the host's private secret settings.
 
-Pair-code commands remain unavailable until the operator supplies their own `PAIR_CODE_API_URL` in private configuration; MUSHII does not provide or promote a pairing service.
+### Native WhatsApp pairing and Session ID
+
+MUSHII provides its own protected session page at `/session`. Configure `SESSION_PAGE_TOKEN` with a private random value of at least 32 characters in the host's secret settings before opening the page. The page supports QR scanning and phone-number pairing. After WhatsApp connects, MUSHII exports the complete multi-file authentication state as a `MUSHII~` Session ID and sends it to the WhatsApp account that was just linked. The authenticated page also provides a copy fallback.
+
+A Session ID is a secret credential, not an ordinary code. Keep it private and store it only in the host's secret settings. Never paste it into GitHub, source files, screenshots, or public chats.
+
+To generate an access key locally, use Node.js: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
 ## Project
 
-Repository: https://github.com/contactyourkern-byte/mushii-bot
+Repository: https://github.com/Kane-Hub-Dev/mushii-bot
 
 See [LICENSE](LICENSE) for the existing license and attribution.
