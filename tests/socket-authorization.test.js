@@ -71,12 +71,12 @@ test('an unmarked socket never receives primary sender fallback identity', () =>
     }), message.key.remoteJid);
 });
 
-test('fromMe grants owner status only on the primary socket', () => {
+test('fromMe alone never grants primary-owner status', () => {
     const primary = markPrimarySocket({});
     const subBot = markSubBotSocket({});
     const message = { key: { fromMe: true } };
 
-    assert.equal(isPrimaryOwner({ sock: primary, message }), true);
+    assert.equal(isPrimaryOwner({ sock: primary, message }), false);
     assert.equal(isPrimaryOwner({
         sock: subBot,
         message,
@@ -84,6 +84,24 @@ test('fromMe grants owner status only on the primary socket', () => {
         ownerNumber: '250788123456',
         botNumber: '250788123456',
         botLid: '123456789@lid'
+    }), false);
+});
+
+test('fromMe is owner only when the primary socket identity matches its bot number', () => {
+    const primary = markPrimarySocket({ user: { id: '250788123456:1@s.whatsapp.net' } });
+    const message = { key: { fromMe: true } };
+
+    assert.equal(isPrimaryOwner({
+        sock: primary,
+        message,
+        from: '250788123456:1@s.whatsapp.net',
+        botNumber: '250788123456'
+    }), true);
+    assert.equal(isPrimaryOwner({
+        sock: primary,
+        message,
+        from: '250788123456:1@s.whatsapp.net',
+        ownerNumber: '254700000000'
     }), false);
 });
 

@@ -134,8 +134,9 @@ h1{font-size:25px;line-height:1.2;margin:0 0 8px}p{color:var(--muted);margin:7px
       const state = await api("/api/session/status");
       const descriptions = {
         starting: "Starting WhatsApp connection...",
+        disconnected: "WhatsApp disconnected. Waiting to reconnect...",
         awaiting_qr: "WhatsApp is ready. Scan the QR code or use phone-number pairing.",
-        pairing_code_ready: "Pairing code generated. Enter it on your phone.",
+        pairing_code_ready: "Pairing code generated" + (state.pairingNumber ? " for +" + state.pairingNumber : "") + ". Enter it on your phone.",
         connecting: "Waiting for WhatsApp to finish linking...",
         connected: "WhatsApp connected successfully."
       };
@@ -152,6 +153,9 @@ h1{font-size:25px;line-height:1.2;margin:0 0 8px}p{color:var(--muted);margin:7px
       if (state.pairingCode) {
         $("pairCode").textContent = state.pairingCode;
         $("pairCode").classList.remove("hidden");
+      } else {
+        $("pairCode").textContent = "";
+        $("pairCode").classList.add("hidden");
       }
       if (state.sessionId) {
         $("sessionSection").classList.remove("hidden");
