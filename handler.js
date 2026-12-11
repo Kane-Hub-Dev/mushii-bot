@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
+const { getMessageSender, isPrimaryOwner, isPrimarySocket } = require('./lib/socket-authorization');
 const { getStr, getActiveTheme } = require('./lib/theme');
 const { extractMessageText, unwrapMessageContent, containsViewOnceWrapper } = require('./lib/message-utils');
 const { recordUser } = require('./lib/database');
@@ -288,15 +289,17 @@ async function handleMessages(sock, message) {
         // Valid suffixes: @s.whatsapp.net (regular WA), @lid (Business / privacy DM),
         // @g.us (group).  Do NOT remap @lid to @s.whatsapp.net here — safeSend handles
         // session establishment and phone-JID fallback automatically.
-        const jid    = message.key.remoteJid;
-        // from = the individual who typed the command.
-        // For fromMe private messages participant is undefined and jid is the
-        // recipient — not the sender.  Correct this so ctx.from always refers
-        // to the actual sender (bot's own JID when fromMe, participant when in
-        // a group, or the remote JID for incoming private messages).
-        const _botOwnJid = global.botJid || '';
-        const from = message.key.participant
-            || (message.key.fromMe && !isJidGroup(jid) ? (_botOwnJid || jid) : jid);
+        const jid = message.key.remoteJid;
+        const isPrimaryAccount = isPrimarySocket(sock);
+        // Resolve self-sent messages against the socket that received them.
+        // A linked sub-bot must never inherit the primary account's identity.
+        const from = getMessageSender({
+            sock,
+            message,
+            chatJid: jid,
+            isGroup: isJidGroup(jid),
+            primaryBotJid: global.botJid || ''
+        });
         // sender = chat JID for responses (matches legacy plugin expectation of m.key.remoteJid)
         const sender = jid;
         if (!jid || !from) return;
@@ -357,8 +360,8 @@ async function handleMessages(sock, message) {
             || ''
         ) : '';
         const senderNumberForAway = jidToNum(lidPhoneForAway || from);
-        const botNumberForAway = String(global.botNum || '').replace(/\D/g, '');
-        const botLidForAway = jidNormalizedUser(global.botLid || '');
+        const botNumberForAway = isPrimaryAccount ? String(global.botNum || '').replace(/\D/g, '') : '';
+        const botLidForAway = isPrimaryAccount ? jidNormalizedUser(global.botLid || '') : '';
         const senderNormForAway = jidNormalizedUser(from);
         const sudoUsersForAway = global.sudoUsers
             && typeof global.sudoUsers[Symbol.iterator] === 'function'
@@ -368,12 +371,12 @@ async function handleMessages(sock, message) {
             || global.sudoUsers?.has(senderNormForAway)
             || (senderNumberForAway && sudoUsersForAway.some(user =>
                 sameNumber(String(user).replace(/@.*/, '').replace(/\D/g, ''), senderNumberForAway)));
-        const ownerForAway = message.key.fromMe
-            || (botLidForAway && senderNormForAway === botLidForAway)
-            || (senderNumberForAway && ownerNumberForAway
-                && sameNumber(senderNumberForAway, ownerNumberForAway))
-            || (senderNumberForAway && botNumberForAway
-                && sameNumber(senderNumberForAway, botNumberForAway))
+        const ownerForAway = (isPrimaryAccount && message.key.fromMe === true)
+            || (isPrimaryAccount && botLidForAway && senderNormForAway === botLidForAway)
+            || (isPrimaryAccount && senderNumberForAway && ownerNumberForAway
+                && senderNumberForAway === ownerNumberForAway)
+            || (isPrimaryAccount && senderNumberForAway && botNumberForAway
+                && senderNumberForAway === botNumberForAway)
             || sudoForAway;
         const privateJidForAway = typeof jid === 'string'
             && ['@s.whatsapp.net', '@lid', '@c.us'].some(suffix => jid.endsWith(suffix));
@@ -597,15 +600,13 @@ async function handleMessages(sock, message) {
         // cause a false empty result, then fall through to config and global.
         const ownerRaw  = (process.env.OWNER_NUMBER || '').trim()
             || (typeof config.OWNER_NUMBER === 'string' ? config.OWNER_NUMBER.trim() : '')
-            || (global.botNum || '');
+            || (isPrimaryAccount ? (global.botNum || '') : '');
         const ownerNum  = ownerRaw.replace(/\D/g, '');
-        const botNum    = (global.botNum || '').replace(/\D/g, '');
+        const botNum    = isPrimaryAccount ? (global.botNum || '').replace(/\D/g, '') : '';
 
-        // In full-LID groups WhatsApp never exposes phone numbers — the only
-        // identifier is the account LID.  If the sender's LID matches the bot's
-        // own LID they are the same WhatsApp account → owner.
-        // Both sides must be normalised (strip :deviceSuffix) before comparing.
-        const botLid     = jidNormalizedUser(global.botLid || '');
+        // Only the primary WhatsApp account can be the bot owner. Its LID is
+        // used for privacy-mode messages when WhatsApp hides the phone number.
+        const botLid     = isPrimaryAccount ? jidNormalizedUser(global.botLid || '') : '';
         const fromNorm   = jidNormalizedUser(from);
 
         const isSudo = global.sudoUsers?.size
@@ -613,12 +614,15 @@ async function handleMessages(sock, message) {
                || (fromNum && [...global.sudoUsers].some(s => sameNumber(s.replace(/@.*/, ''), fromNum))))
             : false;
 
-        const isOwner = message.key.fromMe
-            || (botLid && fromNorm === botLid)
-            || (botLid && jidNormalizedUser(resolvedFrom) === botLid)
-            || (fromNum && ownerNum && (fromNum === ownerNum || sameNumber(fromNum, ownerNum)))
-            || (fromNum && botNum   && (fromNum === botNum   || sameNumber(fromNum, botNum)))
-            || isSudo;
+        const isOwner = isPrimaryOwner({
+            sock,
+            message,
+            from,
+            resolvedFrom,
+            ownerNumber: ownerNum,
+            botNumber: botNum,
+            botLid
+        });
 
         // ── Resolve group admin status ────────────────────────────────────────
         if (isGroup && groupMetadata?.participants) {
