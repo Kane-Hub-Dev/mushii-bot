@@ -35,7 +35,7 @@ function trackMessage(jid, participant) {
     return record.count > gs.limit;
 }
 
-// Expose tracker for silva.js messages.upsert hook
+// Expose tracker for mushii.js messages.upsert hook
 global.antifloodTrack = trackMessage;
 global.antifloodSettings = settings;
 

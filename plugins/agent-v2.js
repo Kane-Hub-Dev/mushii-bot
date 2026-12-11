@@ -58,7 +58,7 @@ async function runLocalAction(sock, message, query, ctx) {
     // Reuse the mature legacy action router for deterministic commands only.
     // Conversational requests continue through Agent v2 and ch.at.
     if (ACTION_INTENT.test(query)) {
-        const legacy = require('./silva-agent');
+        const legacy = require('./legacy-agent');
         await legacy.run(sock, message, query.split(/\s+/).filter(Boolean), ctx);
         return true;
     }

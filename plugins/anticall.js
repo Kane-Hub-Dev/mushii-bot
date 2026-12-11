@@ -26,7 +26,7 @@ function saveSettings(s) {
 
 const settings = loadSettings();
 
-// Attach call listener to the socket once (called from silva.js connection.open)
+// Attach call listener to the socket once (called from mushii.js connection.open)
 function initCallHandler(sock, ownerJid) {
     sock.ev.on('call', async (calls) => {
         for (const call of calls) {

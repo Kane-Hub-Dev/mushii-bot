@@ -5,7 +5,11 @@ const fs = require('fs');
 const path = require('path');
 
 // ── Conversation memory (per JID, persists across restarts) ───────────────────
-const MEMORY_FILE = path.join(__dirname, '../data/silva-agent-memory.json');
+const MEMORY_FILE = path.join(__dirname, '../data/mushii-agent-memory.json');
+const LEGACY_MEMORY_FILE = path.join(__dirname, '../data/silva-agent-memory.json');
+if (!fs.existsSync(MEMORY_FILE) && fs.existsSync(LEGACY_MEMORY_FILE)) {
+    try { fs.copyFileSync(LEGACY_MEMORY_FILE, MEMORY_FILE); } catch { /* preserve the legacy file if copying fails */ }
+}
 const conversationMemory = new Map();
 const MEMORY_MAX = 8;
 

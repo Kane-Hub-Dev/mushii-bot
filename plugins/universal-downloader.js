@@ -5,7 +5,7 @@ const path = require('path');
 const axios = require('axios');
 const { extractMessageText } = require('../lib/message-utils');
 
-const API_ORIGIN = 'https://downloader.silvatechs.com';
+const API_ORIGIN = String(process.env.DOWNLOADER_API_URL || '').trim().replace(/\/$/, '');
 const API_PATH = '/api/public/download';
 const SUPPORTED_HOSTS = /(?:youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|twitter\.com|x\.com)/i;
 const MAX_URL_LENGTH = 2048;
@@ -42,7 +42,7 @@ function quotedInput(message) {
 function absoluteStreamUrl(value) {
     if (!value || typeof value !== 'string') return '';
     try {
-        return new URL(value, API_ORIGIN).toString();
+        return (API_ORIGIN ? new URL(value, API_ORIGIN) : new URL(value)).toString();
     } catch {
         return '';
     }
@@ -73,6 +73,9 @@ module.exports = {
         const { sender, contextInfo, prefix = '.', reply, jid, isGroup, isAdmin, isOwner, silent } = ctx;
         const command = String(ctx.command || '').toLowerCase();
         if (command === 'autodl') {
+            if (!API_ORIGIN && ['on', 'enable'].includes(String(args[0] || '').toLowerCase())) {
+                return reply('⏳ MUSHII automatic downloads are not configured yet. Direct .play, .ytmp3 and .ytmp4 commands remain separate.');
+            }
             if (isGroup ? (!isAdmin && !isOwner) : !isOwner) {
                 return reply('⛔ Only group admins or the owner can change auto-download settings.');
             }
@@ -97,6 +100,10 @@ module.exports = {
         const url = searchMode ? '' : (extractUrl(input) || extractUrl(quoted));
         const formatArg = (args.at(-1) || '').toLowerCase();
         const format = formatArg === 'mp3' || formatArg === 'mp4' ? formatArg : 'mp4';
+
+        if (!API_ORIGIN) {
+            return reply('⏳ The external social-media download connector is disabled. MUSHII direct music and YouTube commands remain available; a native downloader can be added separately.');
+        }
 
         if ((!url && !searchText) || (url && url.length > MAX_URL_LENGTH) || (searchText && searchText.length > MAX_QUERY_LENGTH)) {
             return reply([

@@ -2,7 +2,6 @@
 
 const fs    = require('fs');
 const path  = require('path');
-const axios = require('axios');
 const { fmt } = require('../lib/theme');
 const { startSubBot, stopSubBot, wipeSubBotSession } = require('../lib/subbot');
 
@@ -26,7 +25,6 @@ function formatDuration(ms) {
     return [d && `${d}d`, h && `${h}h`].filter(Boolean).join(' ') || '<1h';
 }
 
-const PAIR_CODE_API_URL = (process.env.PAIR_CODE_API_URL || '').trim().replace(/\/$/, '');
 const DATA_PATH      = path.join(__dirname, '../data/lends.json');
 
 // ─── Persistence ──────────────────────────────────────────────────────────────
@@ -41,20 +39,6 @@ function save(data) {
         fs.mkdirSync(path.dirname(DATA_PATH), { recursive: true });
         fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2));
     } catch { /* ignore */ }
-}
-
-// ─── Pair code fetch ──────────────────────────────────────────────────────────
-async function fetchPairCode(number) {
-    if (!PAIR_CODE_API_URL) throw new Error('Pair-code service is not configured.');
-    const clean = String(number).replace(/\D/g, '');
-    const res = await axios.get(`${PAIR_CODE_API_URL}/code`, {
-        params:  { number: clean },
-        timeout: 15000,
-        headers: { 'User-Agent': 'MUSHII-Bot/2.0' }
-    });
-    const code = res.data?.code || res.data?.pairCode || res.data?.pair_code;
-    if (!code) throw new Error('No code returned');
-    return code;
 }
 
 // ─── Plugin ───────────────────────────────────────────────────────────────────

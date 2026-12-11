@@ -578,7 +578,7 @@ async function handleMessages(sock, message) {
                 }
             }
 
-            // 2. Fall back to the global LID→phone cache populated by silva.js
+            // 2. Fall back to the global LID→phone cache populated by mushii.js
             //    (every received message caches participant LID + phone via cacheLidPhone)
             if (resolvedFrom === from && global.lidPhoneCache?.size) {
                 const normLid = from.split(':')[0].split('@')[0];

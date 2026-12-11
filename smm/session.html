@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>🌱 MUSHII — Connect WhatsApp</title>
+<style>
+:root{color-scheme:dark;--bg:#07110d;--panel:#0d1b14;--line:#1c3828;--green:#8ee6a3;--muted:#a0b5a7;--text:#f1f7f2;--danger:#ffaaa5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#173523 0,#07110d 55%);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:grid;place-items:center;padding:24px}
+main{width:min(100%,620px)}.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:800;font-size:22px;letter-spacing:.2px}.seed{font-size:27px}.panel{background:#0d1b14f2;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 22px 70px #0007}
+h1{font-size:25px;line-height:1.2;margin:0 0 8px}p{color:var(--muted);margin:7px 0 18px}.field{display:grid;gap:7px;margin:14px 0}label{font-size:13px;color:#c7d9cc;font-weight:650}input,textarea{width:100%;border:1px solid #31533d;background:#07110d;color:var(--text);border-radius:11px;padding:13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--green)}button{border:0;border-radius:11px;padding:12px 16px;background:var(--green);color:#06210e;font-weight:800;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#1b3525;border:1px solid #31533d;color:var(--text)}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}.status{border:1px solid var(--line);background:#08140d;border-radius:12px;padding:12px 14px;margin:18px 0;color:#cde5d2}.status strong{color:var(--green)}.error{color:var(--danger)}.muted{font-size:12px;color:var(--muted)}.section{border-top:1px solid var(--line);padding-top:20px;margin-top:22px}.qrwrap{display:grid;place-items:center;background:white;border-radius:16px;padding:14px;width:max-content;max-width:100%;margin:14px auto}.qrwrap img{width:min(260px,65vw);height:auto;display:block}.code{font-size:25px;letter-spacing:5px;font-weight:900;text-align:center;color:var(--green);padding:10px}.session{min-height:110px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}.hidden{display:none!important}.smallprint{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="seed">🌱</span><span>MUSHII</span></div>
+  <section class="panel">
+    <div id="access">
+      <h1>Connect your WhatsApp</h1>
+      <p>Use your private session-page access key to open the secure pairing controls.</p>
+      <form id="accessForm">
+        <div class="field"><label for="accessKey">Session page access key</label><input id="accessKey" type="password" autocomplete="current-password" required placeholder="Enter the key configured by the owner"></div>
+        <button id="unlock" type="submit">Unlock session page</button>
+      </form>
+    </div>
+
+    <div id="workspace" class="hidden">
+      <h1>Link WhatsApp to MUSHII</h1>
+      <p>Choose QR scanning or phone-number pairing. Keep this page open until WhatsApp connects.</p>
+      <div class="status" id="status"><strong>Connecting:</strong> Waiting for the WhatsApp connection...</div>
+
+      <div class="section">
+        <h2>Option 1 — QR code</h2>
+        <p>On your phone, open WhatsApp → Linked devices → Link a device, then scan this QR.</p>
+        <div class="qrwrap hidden" id="qrWrap"><img id="qrImage" alt="MUSHII WhatsApp pairing QR code"></div>
+        <p class="muted" id="qrHint">QR code will appear when WhatsApp is ready.</p>
+      </div>
+
+      <div class="section">
+        <h2>Option 2 — Pair with phone number</h2>
+        <p>Enter the number of the WhatsApp account you are linking, including country code, without the plus sign.</p>
+        <form id="pairForm">
+          <div class="field"><label for="phone">WhatsApp phone number</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="2507XXXXXXXX" minlength="7" maxlength="15" required></div>
+          <button id="pairButton" type="submit">Generate pairing code</button>
+        </form>
+        <div id="pairCode" class="code hidden"></div>
+        <p id="pairHint" class="muted">Enter the pairing code on your phone under Linked devices → Link with phone number instead.</p>
+      </div>
+
+      <div class="section hidden" id="sessionSection">
+        <h2>Your MUSHII Session ID</h2>
+        <p id="deliveryStatus">Your session has been created.</p>
+        <textarea id="sessionId" class="session" readonly></textarea>
+        <div class="row"><button id="copySession" type="button" class="secondary">Copy Session ID</button></div>
+        <p class="muted">MUSHII also sends this Session ID to the WhatsApp account you just linked. Keep it private: anyone who has it may be able to access your bot session.</p>
+      </div>
+    </div>
+    <div id="notice" class="muted" role="status" aria-live="polite"></div>
+    <div class="smallprint">🌱 MUSHII Session Manager · Your access key is kept only in this browser tab.</div>
+  </section>
+</main>
+<script>
+(() => {
+  let accessKey = "";
+  let pollHandle = null;
+  let lastQr = "";
+  const $ = id => document.getElementById(id);
+  const authHeaders = () => ({ "Authorization": "Bearer " + accessKey });
+  const notice = (text, isError = false) => {
+    $("notice").textContent = text || "";
+    $("notice").className = isError ? "muted error" : "muted";
+  };
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      ...options,
+      headers: { ...authHeaders(), ...(options.headers || {}) }
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Request failed (" + response.status + ")");
+    return payload;
+  }
+  $("accessForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    accessKey = $("accessKey").value.trim();
+    $("unlock").disabled = true;
+    try {
+      await api("/api/session/status");
+      $("access").classList.add("hidden");
+      $("workspace").classList.remove("hidden");
+      notice("");
+      await refresh();
+      pollHandle = setInterval(refresh, 2200);
+    } catch (error) {
+      accessKey = "";
+      $("accessKey").value = "";
+      notice(error.message, true);
+    } finally {
+      $("unlock").disabled = false;
+    }
+  });
+  $("pairForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const phoneNumber = $("phone").value.replace(/\D/g, "");
+    $("pairButton").disabled = true;
+    $("pairCode").classList.add("hidden");
+    try {
+      const result = await api("/api/session/pair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phoneNumber })
+      });
+      $("pairCode").textContent = result.code;
+      $("pairCode").classList.remove("hidden");
+      $("pairHint").textContent = "Enter this code immediately in WhatsApp → Linked devices → Link with phone number instead. It expires quickly.";
+      notice("Pairing code generated.");
+    } catch (error) {
+      notice(error.message, true);
+    } finally {
+      $("pairButton").disabled = false;
+    }
+  });
+  $("copySession").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("sessionId").value);
+      notice("Session ID copied.");
+    } catch {
+      $("sessionId").select();
+      notice("Select and copy the Session ID manually.", true);
+    }
+  });
+  async function refresh() {
+    try {
+      const state = await api("/api/session/status");
+      const descriptions = {
+        starting: "Starting WhatsApp connection...",
+        awaiting_qr: "WhatsApp is ready. Scan the QR code or use phone-number pairing.",
+        pairing_code_ready: "Pairing code generated. Enter it on your phone.",
+        connecting: "Waiting for WhatsApp to finish linking...",
+        connected: "WhatsApp connected successfully."
+      };
+      $("status").innerHTML = "<strong>Status:</strong> " + (descriptions[state.phase] || state.phase || "Waiting...");
+      if (state.accountNumber) $("status").textContent += " · +" + state.accountNumber;
+      if (state.qrDataUrl && state.qrDataUrl !== lastQr) {
+        $("qrImage").src = state.qrDataUrl;
+        $("qrWrap").classList.remove("hidden");
+        $("qrHint").textContent = "Scan this QR code from WhatsApp Linked devices.";
+        lastQr = state.qrDataUrl;
+      } else if (!state.qrDataUrl) {
+        $("qrWrap").classList.add("hidden");
+      }
+      if (state.pairingCode) {
+        $("pairCode").textContent = state.pairingCode;
+        $("pairCode").classList.remove("hidden");
+      }
+      if (state.sessionId) {
+        $("sessionSection").classList.remove("hidden");
+        $("sessionId").value = state.sessionId;
+        $("deliveryStatus").textContent = state.sessionDelivered
+          ? "✅ Session ID sent to your linked WhatsApp number."
+          : "WhatsApp is connected. Your Session ID is available below.";
+      }
+      if (state.error) notice(state.error, true);
+    } catch (error) {
+      notice(error.message, true);
+      if (/unauthorized|not configured/i.test(error.message)) {
+        clearInterval(pollHandle);
+        accessKey = "";
+        $("workspace").classList.add("hidden");
+        $("access").classList.remove("hidden");
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
