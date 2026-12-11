@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const zlib = require('node:zlib');
 const {
     SESSION_PREFIX,
     createSessionId,
@@ -52,7 +53,36 @@ test('does not overwrite an existing local WhatsApp session', t => {
     });
 });
 
+test('does not merge imported auth files into a non-empty incomplete directory', t => {
+    const source = tempDir(t);
+    const target = tempDir(t);
+    fs.writeFileSync(path.join(source, 'creds.json'), JSON.stringify({ registered: true }));
+    fs.writeFileSync(path.join(target, 'pre-key-1.json'), JSON.stringify({ existing: true }));
+
+    assert.deepEqual(restoreSessionId(createSessionId(source), target), {
+        restored: false,
+        reason: 'existing-auth-files'
+    });
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(target, 'pre-key-1.json'), 'utf8')), {
+        existing: true
+    });
+    assert.equal(fs.existsSync(path.join(target, 'creds.json')), false);
+});
+
 test('rejects invalid prefixes, corrupt data, and missing credential files', () => {
     assert.throws(() => decodeSessionId('Silva~abc'), /prefix/i);
     assert.throws(() => decodeSessionId('MUSHII~not-a-session'), /read|archive/i);
+});
+
+test('rejects corrupt auth JSON inside a syntactically valid archive', () => {
+    const archive = {
+        format: 'MUSHII_SESSION',
+        version: 1,
+        files: [
+            { name: 'creds.json', data: Buffer.from('{}').toString('base64') },
+            { name: 'pre-key-1.json', data: Buffer.from('{').toString('base64') }
+        ]
+    };
+    const id = SESSION_PREFIX + zlib.gzipSync(Buffer.from(JSON.stringify(archive))).toString('base64url');
+    assert.throws(() => decodeSessionId(id), /invalid JSON auth data/i);
 });

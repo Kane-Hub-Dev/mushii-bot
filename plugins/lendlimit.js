@@ -51,7 +51,7 @@ function formatDuration(ms) {
     return parts.join(' ') || '<1h';
 }
 
-// ── Expiry checker (exported so silva.js can schedule it) ─────────────────────
+// ── Expiry checker (exported so mushii.js can schedule it) ────────────────────
 async function checkExpiredLends(sock) {
     const settings = loadSettings();
     if (!settings.defaultExpiryMs) return; // no expiry configured

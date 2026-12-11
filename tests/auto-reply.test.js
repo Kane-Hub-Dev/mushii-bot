@@ -228,6 +228,7 @@ test('automatic reply does not block the normal .menu command', async t => {
 
     const sent = [];
     const sock = {
+        user: { id: '250788123456:1@s.whatsapp.net' },
         sendMessage: async (jid, content) => {
             sent.push({ jid, content });
             return { key: { id: `away-test-${sent.length}` } };
@@ -235,19 +236,23 @@ test('automatic reply does not block the normal .menu command', async t => {
         sendPresenceUpdate: async () => {}
     };
     markPrimarySocket(sock);
+    const oldBotNum = global.botNum;
+    global.botNum = '250788123456';
     const message = (id, jid, text, fromMe = false) => ({
         key: { id, remoteJid: jid, fromMe },
         message: { conversation: text }
     });
 
     try {
-        await handleMessages(sock, message('away-on', 'owner@s.whatsapp.net', '.away on', true));
+        await handleMessages(sock, message('away-on', '250788123456@s.whatsapp.net', '.away on', true));
         await handleMessages(sock, message('menu-request', 'contact@s.whatsapp.net', '.menu'));
         await handleMessages(sock, message('plain-message', 'another-contact@s.whatsapp.net', 'hello there'));
 
         assert.match(sent[1].content.text, /MUSHII ELITE/);
         assert.equal(sent[2].content.text, GREETING_REPLY);
     } finally {
+        if (oldBotNum === undefined) delete global.botNum;
+        else global.botNum = oldBotNum;
         plugins[awayIndex] = originalAwayPlugin;
     }
 });

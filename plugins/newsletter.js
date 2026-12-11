@@ -17,7 +17,7 @@ module.exports = {
         const jid = args[0]?.trim();
 
         if (command === 'newsletter') {
-            const status = config.AUTO_FOLLOW_NEWSLETTER ? '✅ ON' : '❌ OFF';
+            const status = '❌ OFF (manual follow only)';
             const configured = Array.isArray(config.NEWSLETTER_JID)
                 ? config.NEWSLETTER_JID.map(j => `• ${j}`).join('\n')
                 : `• ${config.NEWSLETTER_JID}`;
@@ -27,7 +27,7 @@ module.exports = {
             return reply(
                 `📰 *Newsletter Autofollow*\n\n` +
                 `Status: ${status}\n\n` +
-                `*Configured JIDs (followed on startup):*\n${configured}\n\n` +
+                `*Configured JIDs (not followed automatically):*\n${configured}\n\n` +
                 `*Followed this session:*\n${globalFollowed}\n\n` +
                 `*Commands:*\n` +
                 `• \`${prefix}followchannel <jid>\` — follow a newsletter\n` +

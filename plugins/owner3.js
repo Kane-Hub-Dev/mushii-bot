@@ -4,14 +4,14 @@ const fs     = require('fs');
 const path   = require('path');
 const config = require('../config');
 const { fmt } = require('../lib/theme');
-const { isPrimarySocket } = require('../lib/socket-authorization');
+const { isPrimaryOwnerContext } = require('../lib/socket-authorization');
 
 const SUDO_FILE = path.join(__dirname, '../data/sudo.json');
 function loadSudo()       { try { return JSON.parse(fs.readFileSync(SUDO_FILE, 'utf8')); } catch { return []; } }
 function saveSudo(list)   { fs.mkdirSync(path.dirname(SUDO_FILE), { recursive: true }); fs.writeFileSync(SUDO_FILE, JSON.stringify(list, null, 2)); }
 
 function isRealOwner(ctx) {
-    return ctx?.isOwner === true && isPrimarySocket(ctx?.sock || ctx?.conn);
+    return isPrimaryOwnerContext(ctx);
 }
 
 module.exports = {
@@ -119,6 +119,7 @@ module.exports = {
         }
 
         if (cmd === 'setownernumber') {
+            if (!isRealOwner(ctx)) return send('⛔ Only the primary bot owner can change OWNER_NUMBER.');
             const num = text.replace(/\D/g, '');
             if (!num) return send('❌ *Usage:* `.setownernumber <number>`');
             config.OWNER_NUMBER = num;
@@ -162,6 +163,7 @@ module.exports = {
         }
 
         if (cmd === 'getsudo') {
+            if (!isRealOwner(ctx)) return send('⛔ Only the primary bot owner can view the sudo list.');
             const list = loadSudo();
             if (!list.length) return send('👤 *Sudo Users*\n\nNo sudo users set.');
             const out = list.map((j, i) => `*${i + 1}.* +${j.split('@')[0]}`).join('\n');
@@ -246,6 +248,7 @@ module.exports = {
         }
 
         if (cmd === 'cmd') {
+            if (!isRealOwner(ctx)) return send('⛔ Only the primary bot owner can run shell commands.');
             const shellCmd = text.trim();
             if (!shellCmd) return send('❌ *Usage:* `.cmd <shell command>`\n\n*Examples:*\n`.cmd ls plugins | wc -l`\n`.cmd node --version`\n`.cmd cat config.js | head -10`');
             await send(`⏳ Running: \`${shellCmd}\``);
@@ -380,6 +383,7 @@ module.exports = {
             const key = args[0]?.toUpperCase();
             const val = args.slice(1).join(' ');
             if (!key || !val) return send('❌ *Usage:* `.setsetting <KEY> <value>`');
+            if (key === 'OWNER_NUMBER' && !isRealOwner(ctx)) return send('⛔ Only the primary bot owner can change OWNER_NUMBER.');
             config[key] = val;
             process.env[key] = val;
             return send(`✅ Set \`${key}\` = \`${val}\``);
@@ -388,6 +392,7 @@ module.exports = {
         if (cmd === 'resetsetting') {
             const key = args[0]?.toUpperCase();
             if (!key) return send('❌ *Usage:* `.resetsetting <KEY>`');
+            if (key === 'OWNER_NUMBER' && !isRealOwner(ctx)) return send('⛔ Only the primary bot owner can change OWNER_NUMBER.');
             delete config[key];
             delete process.env[key];
             return send(`✅ Setting \`${key}\` reset to default.`);
@@ -398,6 +403,7 @@ module.exports = {
         }
 
         if (cmd === 'resetdb') {
+            if (!isRealOwner(ctx)) return send('⛔ Only the primary bot owner can reset bot data.');
             const dataDir = path.join(__dirname, '../data');
             if (fs.existsSync(dataDir)) {
                 const files = fs.readdirSync(dataDir).filter(f => f.endsWith('.json'));

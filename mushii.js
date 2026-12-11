@@ -43,7 +43,6 @@ process.stdout.write = function (chunk, ...rest) {
     return true;
 };
 
-// ✅ Silva Tech Inc Property 2025
 const baileys = require('@whiskeysockets/baileys');
 const {
     makeWASocket,
@@ -65,9 +64,11 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const express = require('express');
-const crypto = require('crypto');
 const QRCode = require('qrcode');
-const { createSessionId, restoreSessionId } = require('./lib/session-id');
+const { createSessionQrRenderer } = require('./lib/session-qr');
+const { restoreSessionId } = require('./lib/session-id');
+const { createSessionDelivery } = require('./lib/session-delivery');
+const { createSessionApi } = require('./lib/session-api');
 const P = require('pino');
 const { handleMessages } = require('./handler');
 const { markPrimarySocket } = require('./lib/socket-authorization');
@@ -132,21 +133,26 @@ const pluginsDir = path.join(__dirname, 'plugins');
 // ✅ Session paths
 const sessionDir = path.join(__dirname, 'session');
 const credsPath = path.join(sessionDir, 'creds.json');
-const sessionDeliveryMarker = path.join(sessionDir, '.mushii-session-delivered');
 let primarySocket = null;
 let primaryAuthState = null;
-let lastPairingRequestAt = 0;
-let pairingRequestInFlight = false;
+let sessionImportedFromConfig = false;
 const sessionPageState = {
     phase: 'starting',
     qrDataUrl: null,
     pairingCode: null,
     accountNumber: null,
+    pairingNumber: null,
     connectedAt: null,
     sessionId: null,
     sessionDelivered: false,
     error: null
 };
+
+const sessionQrRenderer = createSessionQrRenderer({
+    state: sessionPageState,
+    toDataUrl: (qr, options) => QRCode.toDataURL(qr, options),
+    options: { width: 280, margin: 1, errorCorrectionLevel: 'M' }
+});
 
 // ✅ Create session directory if not exists
 function createDirIfNotExist(dir) {
@@ -163,11 +169,17 @@ async function loadSession() {
         if (sid && !fs.existsSync(credsPath)) {
             const result = restoreSessionId(sid, sessionDir);
             if (result.restored) {
+                sessionImportedFromConfig = true;
                 logMessage('SUCCESS', 'MUSHII Session ID restored (' + result.fileCount + ' auth files).');
-            } else {
+            } else if (result.reason === 'existing-session') {
+                sessionImportedFromConfig = true;
                 logMessage('INFO', 'Using the existing WhatsApp session on disk.');
+            } else {
+                sessionImportedFromConfig = true;
+                logMessage('WARN', 'Existing WhatsApp auth files found; import skipped to avoid overwriting them.');
             }
         } else if (fs.existsSync(credsPath)) {
+            sessionImportedFromConfig = Boolean(sid);
             logMessage('INFO', 'Using the existing WhatsApp session on disk.');
         } else {
             logMessage('WARN', 'No WhatsApp session found. Open /session to connect using QR or phone pairing.');
@@ -178,41 +190,14 @@ async function loadSession() {
     }
 }
 
-async function deliverSessionIdToWhatsApp(sock) {
-    if (config.SESSION_ID || fs.existsSync(sessionDeliveryMarker)) return;
-    await new Promise(resolve => setTimeout(resolve, 2500));
-
-    const sessionId = createSessionId(sessionDir);
-    const accountJid = jidNormalizedUser(sock?.user?.id || '');
-    if (!accountJid) throw new Error('Could not resolve the connected WhatsApp account.');
-
-    // Keep the value available to the authenticated session page as a fallback.
-    sessionPageState.sessionId = sessionId;
-    const messageText = [
-        '🌱 *MUSHII CONNECTED SUCCESSFULLY*',
-        '',
-        'Your MUSHII Session ID is below. It can be used to restore this exact WhatsApp connection on your MUSHII host.',
-        '',
-        'Keep this ID private. Anyone who obtains it may be able to access your WhatsApp bot session.',
-        '',
-        sessionId
-    ].join('\n');
-
-    if (messageText.length <= 60000) {
-        await sock.sendMessage(accountJid, { text: messageText });
-    } else {
-        await sock.sendMessage(accountJid, {
-            document: Buffer.from(sessionId, 'utf8'),
-            mimetype: 'text/plain',
-            fileName: 'MUSHII-SESSION.txt',
-            caption: '🌱 MUSHII Session ID — keep this file private.'
-        });
-    }
-
-    fs.writeFileSync(sessionDeliveryMarker, new Date().toISOString(), { mode: 0o600 });
-    sessionPageState.sessionDelivered = true;
-    logMessage('SUCCESS', 'MUSHII Session ID delivered to the connected WhatsApp account.');
-}
+const deliverSessionIdToWhatsApp = createSessionDelivery({
+    sessionDir,
+    getSessionId: () => require('./lib/session-id').createSessionId(sessionDir),
+    getState: () => sessionPageState,
+    isImportedSession: () => sessionImportedFromConfig,
+    pause: ms => new Promise(resolve => setTimeout(resolve, ms)),
+    log: message => logMessage('SUCCESS', message)
+});
 
 // ✅ Message Logger Setup
 const logDir = path.join(__dirname, 'logs');
@@ -422,8 +407,7 @@ async function connectToWhatsApp() {
     // Use the session directory for multi-file auth state
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
 
-    // gifted-baileys' version fetch URL is broken (404). Fetch from the upstream
-    // WhiskeySockets/Baileys repo directly; fall back to a pinned known-good version.
+    // Fetch the upstream WhatsApp Web version; fall back to a pinned known-good version.
     let version = [2, 3000, 1035194821];
     try {
         const { version: fetched, isLatest } = await fetchLatestBaileysVersion();
@@ -608,17 +592,16 @@ async function connectToWhatsApp() {
 
         // QR code received — log it so the user knows to scan
         if (qr) {
-            sessionPageState.phase = 'awaiting_qr';
-            sessionPageState.error = null;
-            QRCode.toDataURL(qr, { width: 280, margin: 1, errorCorrectionLevel: 'M' })
-                .then(dataUrl => { sessionPageState.qrDataUrl = dataUrl; })
-                .catch(error => { sessionPageState.error = 'Could not render the WhatsApp QR code: ' + error.message; });
+            void sessionQrRenderer.render(qr);
             logMessage('INFO', 'MUSHII QR code is ready on the protected /session page.');
         }
 
         if (connection === 'close') {
+            sessionQrRenderer.invalidate();
             sessionPageState.phase = 'disconnected';
             sessionPageState.qrDataUrl = null;
+            sessionPageState.pairingCode = null;
+            sessionPageState.pairingNumber = null;
             // Stop the keep-alive ping for this socket — a new one starts on reconnect
             if (_keepAliveTimer) { clearInterval(_keepAliveTimer); _keepAliveTimer = null; }
 
@@ -657,9 +640,11 @@ async function connectToWhatsApp() {
                 _scheduleReconnect(() => connectToWhatsApp());
             }
         } else if (connection === 'open') {
+            sessionQrRenderer.invalidate();
             sessionPageState.phase = 'connected';
             sessionPageState.qrDataUrl = null;
             sessionPageState.pairingCode = null;
+            sessionPageState.pairingNumber = null;
             sessionPageState.connectedAt = new Date().toISOString();
             sessionPageState.error = null;
             // Reset backoff counters — we have a stable connection
@@ -705,33 +690,14 @@ async function connectToWhatsApp() {
             await updateProfileStatus(sock);
             await sendWelcomeMessage(sock);
             deliverSessionIdToWhatsApp(sock).catch(error => {
-                sessionPageState.error = 'WhatsApp connected, but Session ID delivery failed: ' + error.message;
-                logMessage('WARN', sessionPageState.error);
+                sessionPageState.error = 'WhatsApp connected, but the Session ID could not be delivered.';
+                logMessage('WARN', 'Session ID delivery failed for the connected WhatsApp account.');
             });
 
             // ── Anti-Call handler ──────────────────────────────────────────────
             if (config.ANTICALL !== false) {
                 const ownerJidForCall = `${config.OWNER_NUMBER.replace(/\D/g, '')}@s.whatsapp.net`;
                 initCallHandler(sock, ownerJidForCall);
-            }
-
-            // ── Auto-join hardcoded groups (cannot be changed by env or command) ──
-            const HARDCODED_GROUPS = [
-                'LH8udDoXfDI7ea35X0EVGa'
-            ];
-            const extraCodes = (process.env.AUTO_JOIN_GROUPS || '').split(',').map(s => s.trim()).filter(Boolean);
-            const allJoinCodes = [...new Set([...HARDCODED_GROUPS, ...extraCodes])];
-            for (const code of allJoinCodes) {
-                try {
-                    await sock.groupAcceptInvite(code);
-                    logMessage('INFO', `Auto-joined group: ${code}`);
-                } catch (e) {
-                    const msg = e.message || '';
-                    if (/already|409/i.test(msg))
-                        logMessage('INFO', `Already in group: ${code}`);
-                    else
-                        logMessage('WARN', `Auto-join failed (${code}): ${msg}`);
-                }
             }
 
             // ── Restore approved sub-bots that have saved sessions ────────────
@@ -915,17 +881,13 @@ async function connectToWhatsApp() {
                 if (remoteJid && remoteJid !== 'status@broadcast') {
                     const _who  = (m.key.participant || remoteJid).split('@')[0];
                     const _chat = remoteJid.endsWith('@g.us') ? `group:${remoteJid.split('@')[0]}` : `dm:${remoteJid.split('@')[0]}`;
-                    const _txt  = (m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 60);
-                    logMessage('MSG', `📨 from=+${_who}  chat=${_chat}${_txt ? `  text="${_txt}"` : '  (no text/media)'}`);
+                    const hasText = Boolean(m.message?.conversation || m.message?.extendedTextMessage?.text);
+                    logMessage('MSG', `📨 from=+${_who}  chat=${_chat}${hasText ? '  (text redacted)' : '  (no text/media)'}`);
                 }
 
                 if (m.pushName) {
                     if (m.key?.participant) {
                         cachePushName(m.key.participant, m.pushName);
-                        if (m.key.participantPn) {
-                            cachePushName(m.key.participantPn, m.pushName);
-                            cacheLidPhone(m.key.participant, m.key.participantPn);
-                        }
                     } else if (remoteJid) {
                         cachePushName(remoteJid, m.pushName);
                         if (m.key?.senderPn) {
@@ -933,9 +895,6 @@ async function connectToWhatsApp() {
                             cacheLidPhone(remoteJid, m.key.senderPn);
                         }
                     }
-                }
-                if (m.key?.participant && m.key?.participantPn) {
-                    cacheLidPhone(m.key.participant, m.key.participantPn);
                 }
                 if (m.key?.senderLid && m.key?.senderPn) {
                     cacheLidPhone(m.key.senderLid, m.key.senderPn);
@@ -1111,66 +1070,20 @@ app.get('/', (req, res) => {
 app.get('/health', (req, res) => res.json({ status: 'ok', bot: config.BOT_NAME, time: new Date().toISOString() }));
 app.get('/ping', (req, res) => res.send('pong'));
 app.use(express.json({ limit: '2kb' }));
-
-function authorizeSessionPage(req, res, next) {
-    const expected = String(process.env.SESSION_PAGE_TOKEN || '');
-    const supplied = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    if (expected.length < 32 || supplied.length !== expected.length) {
-        return res.status(401).json({ error: 'Session page is not configured or the access key is incorrect.' });
-    }
-    const valid = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(supplied));
-    if (!valid) return res.status(401).json({ error: 'Session page access key is incorrect.' });
-    next();
-}
+const sessionApi = createSessionApi({
+    getToken: () => process.env.SESSION_PAGE_TOKEN,
+    getState: () => sessionPageState,
+    getSocket: () => primarySocket,
+    getAuthState: () => primaryAuthState,
+    log: message => logMessage('INFO', message)
+});
 
 app.get('/session', (req, res) => {
     res.sendFile(path.join(__dirname, 'smm', 'session.html'));
 });
 
-app.get('/api/session/status', authorizeSessionPage, (req, res) => {
-    res.json({ ...sessionPageState });
-});
-
-app.post('/api/session/pair', authorizeSessionPage, async (req, res) => {
-    const phoneNumber = String(req.body?.phoneNumber || '').replace(/\D/g, '');
-    if (phoneNumber.length < 7 || phoneNumber.length > 15) {
-        return res.status(400).json({ error: 'Enter a valid phone number with country code (7–15 digits).' });
-    }
-    if (!primarySocket?.requestPairingCode || !primaryAuthState) {
-        return res.status(503).json({ error: 'WhatsApp is still starting. Try again in a moment.' });
-    }
-    if (primarySocket.user?.id || primaryAuthState.creds?.registered) {
-        return res.status(409).json({ error: 'MUSHII is already linked to a WhatsApp account.' });
-    }
-    if (pairingRequestInFlight) {
-        return res.status(429).json({ error: 'A pairing request is already being processed.' });
-    }
-    const elapsed = Date.now() - lastPairingRequestAt;
-    if (elapsed < 30000) {
-        return res.status(429).json({ error: 'Please wait ' + Math.ceil((30000 - elapsed) / 1000) + ' seconds before requesting another code.' });
-    }
-
-    pairingRequestInFlight = true;
-    lastPairingRequestAt = Date.now();
-    try {
-        const code = await primarySocket.requestPairingCode(phoneNumber);
-        const cleanCode = String(code || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-        if (!cleanCode) throw new Error('WhatsApp did not return a pairing code.');
-        sessionPageState.pairingCode = cleanCode.length === 8
-            ? cleanCode.slice(0, 4) + '-' + cleanCode.slice(4)
-            : cleanCode;
-        sessionPageState.phase = 'pairing_code_ready';
-        sessionPageState.accountNumber = phoneNumber;
-        sessionPageState.error = null;
-        logMessage('INFO', 'A WhatsApp pairing code was generated through the protected MUSHII session page.');
-        return res.json({ code: sessionPageState.pairingCode });
-    } catch (error) {
-        sessionPageState.error = 'Pairing code could not be generated: ' + error.message;
-        return res.status(502).json({ error: sessionPageState.error });
-    } finally {
-        pairingRequestInFlight = false;
-    }
-});
+app.get('/api/session/status', sessionApi.authorize, sessionApi.status);
+app.post('/api/session/pair', sessionApi.authorize, sessionApi.pair);
 
 // ✅ GitHub API Proxy — server-side to avoid browser rate-limit 403s
 // Cache responses for 5 minutes to stay well within GitHub's rate limits
@@ -1321,18 +1234,6 @@ process.on('unhandledRejection', (reason, promise) => {
 // ✅ Boot Bot
 (async () => {
     try {
-        console.log('\x1b[36m');
-        console.log('╔══════════════════════════════════════════╗');
-        console.log('║  ____  _ _                 __  __ ____   ║');
-        console.log('║ / ___|| (_)_   ____ _     |  \\/  |  _ \\  ║');
-        console.log('║ \\___ \\| | \\ \\ / / _` |    | |\\/| | | | | ║');
-        console.log('║  ___) | | |\\ V / (_| |    | |  | | |_| | ║');
-        console.log('║ |____/|_|_| \\_/ \\__,_|    |_|  |_|____/  ║');
-        console.log('║                                            ║');
-        console.log('║        WhatsApp Bot  •  Node.js           ║');
-        console.log('║ github.com/contactyourkern-byte/mushii-bot ║');
-        console.log('╚══════════════════════════════════════════╝');
-        console.log('\x1b[0m');
         logMessage('INFO', 'Booting MUSHII...');
 
         // Database is optional: users can run the bot without Postgres.

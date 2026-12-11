@@ -1,4 +1,4 @@
-# MUSHII
+# 🌱 MUSHII
 
 **WhatsApp Entertainment Bot**
 
@@ -42,11 +42,11 @@ MUSHII does not open, forward, or otherwise bypass WhatsApp View Once messages. 
 
 ## Configuration
 
-`config.env.example` contains non-secret defaults. Set `BOT_NAME=MUSHII` to customize the display name. The owner number is intentionally blank and must be configured by the operator. Optional provider keys and database credentials belong only in the host's private secret settings.
+`config.env.example` contains non-secret defaults. Set `BOT_NAME=MUSHII` to customize the display name. The owner number is intentionally blank and must be configured by the operator. Set `APP_URL` to the public HTTPS deployment URL so `.sessionpage` can show the correct page link; `PORT` is normally assigned by the hosting platform. Keep `SESSION_PAGE_TOKEN`, provider keys, and database credentials in the host's private secret settings. Newsletter reactions are disabled by default; set `AUTO_REACT_NEWSLETTER=true` only when explicitly desired. `AUTO_JOIN_GROUPS` is used only after the owner explicitly runs `.autojoin`; the bot does not join groups on startup.
 
 ### Native WhatsApp pairing and Session ID
 
-MUSHII provides its own protected session page at `/session`. Configure `SESSION_PAGE_TOKEN` with a private random value of at least 32 characters in the host's secret settings before opening the page. The page supports QR scanning and phone-number pairing. After WhatsApp connects, MUSHII exports the complete multi-file authentication state as a `MUSHII~` Session ID and sends it to the WhatsApp account that was just linked. The authenticated page also provides a copy fallback.
+MUSHII provides its own protected session page at `/session`. Configure `SESSION_PAGE_TOKEN` with a private random value of at least 32 characters in the host's secret settings before opening the page. The page supports QR scanning and phone-number pairing. After WhatsApp connects, MUSHII exports the complete multi-file authentication state as a `MUSHII~` Session ID and sends it privately to the exact WhatsApp account connected by that socket. The authenticated page also provides a copy fallback. Pairing controls require the bearer token; failed access attempts and pairing requests are rate limited. MUSHII does not join groups or follow newsletters automatically.
 
 A Session ID is a secret credential, not an ordinary code. Keep it private and store it only in the host's secret settings. Never paste it into GitHub, source files, screenshots, or public chats.
 
