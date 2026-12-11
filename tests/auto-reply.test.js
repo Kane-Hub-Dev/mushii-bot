@@ -245,7 +245,7 @@ test('automatic reply does not block the normal .menu command', async t => {
         await handleMessages(sock, message('menu-request', 'contact@s.whatsapp.net', '.menu'));
         await handleMessages(sock, message('plain-message', 'another-contact@s.whatsapp.net', 'hello there'));
 
-        assert.match(sent[1].content, /MUSHII ELITE/);
+        assert.match(sent[1].content.text, /MUSHII ELITE/);
         assert.equal(sent[2].content, GREETING_REPLY);
     } finally {
         plugins[awayIndex] = originalAwayPlugin;
