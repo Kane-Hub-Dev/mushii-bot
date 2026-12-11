@@ -17,6 +17,7 @@ const {
 } = require('../lib/auto-reply');
 const { __test: awayTest } = require('../plugins/away');
 const menuPlugin = require('../plugins/menu');
+const { markPrimarySocket } = require('../lib/socket-authorization');
 const { handleMessages, plugins } = require('../handler');
 const registeredCommands = new Set(plugins.flatMap(plugin => plugin.commands || []));
 
@@ -233,6 +234,7 @@ test('automatic reply does not block the normal .menu command', async t => {
         },
         sendPresenceUpdate: async () => {}
     };
+    markPrimarySocket(sock);
     const message = (id, jid, text, fromMe = false) => ({
         key: { id, remoteJid: jid, fromMe },
         message: { conversation: text }
@@ -243,8 +245,8 @@ test('automatic reply does not block the normal .menu command', async t => {
         await handleMessages(sock, message('menu-request', 'contact@s.whatsapp.net', '.menu'));
         await handleMessages(sock, message('plain-message', 'another-contact@s.whatsapp.net', 'hello there'));
 
-        assert.match(sent[1].content.text, /MUSHII ELITE/);
-        assert.equal(sent[2].content.text, GREETING_REPLY);
+        assert.match(sent[1].content, /MUSHII ELITE/);
+        assert.equal(sent[2].content, GREETING_REPLY);
     } finally {
         plugins[awayIndex] = originalAwayPlugin;
     }
