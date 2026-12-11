@@ -68,6 +68,7 @@ const zlib = require('zlib'); // Added for session decompression
 const express = require('express');
 const P = require('pino');
 const { handleMessages } = require('./handler');
+const { markPrimarySocket } = require('./lib/socket-authorization');
 const { handleStatusBroadcast } = require('./lib/statusManager');
 const { isDuplicateMessage, rememberMessageIfContent } = require('./lib/message-gate');
 const {
@@ -437,6 +438,7 @@ async function connectToWhatsApp() {
         },
         ...cryptoOptions
     });
+    markPrimarySocket(sock);
 
     installPrivateDeletionNotifications(
         sock,
