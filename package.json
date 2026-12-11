@@ -2,9 +2,9 @@
   "name": "@contactyourkern-byte/mushii-bot",
   "version": "12.0.0",
   "description": "WhatsApp Entertainment Bot",
-  "main": "silva.js",
+  "main": "mushii.js",
   "scripts": {
-    "start": "node silva.js",
+    "start": "node mushii.js",
     "test": "node --test"
   },
   "engines": {
