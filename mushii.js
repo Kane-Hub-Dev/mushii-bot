@@ -1176,7 +1176,7 @@ app.post('/api/session/pair', authorizeSessionPage, async (req, res) => {
 // Cache responses for 5 minutes to stay well within GitHub's rate limits
 const _ghCache = new Map();
 const GH_CACHE_TTL = 5 * 60 * 1000;
-const GH_OWNER = 'contactyourkern-byte';
+const GH_OWNER = 'Kane-Hub-Dev';
 const GH_REPO  = 'mushii-bot';
 
 async function ghFetch(endpoint) {
