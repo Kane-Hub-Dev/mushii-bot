@@ -25,6 +25,8 @@ MUSHII brings games, music search, and public-media downloads to WhatsApp chats.
 
 Use `.help <command>` for command details.
 
+The social-media `.download` connector is optional and disabled until `DOWNLOADER_API_URL` is configured. Direct `.play`, `.ytmp3`, and `.ytmp4` commands are separate features.
+
 ## Setup
 
 1. Use Node.js 24.x.
