@@ -95,7 +95,11 @@ jobs:
         echo '  make release'
         exit 1
 
+# This private personal repository cannot upload SARIF to GitHub Code Scanning
+# without an eligible Code Security plan. Keep running the local CodeQL analysis
+# but do not attempt the unsupported upload. Results will not appear as alerts.
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
       with:
         category: "/language:${{matrix.language}}"
+        upload: never
