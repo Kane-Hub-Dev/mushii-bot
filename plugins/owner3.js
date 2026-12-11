@@ -4,25 +4,14 @@ const fs     = require('fs');
 const path   = require('path');
 const config = require('../config');
 const { fmt } = require('../lib/theme');
-const { jidNormalizedUser } = require('@whiskeysockets/baileys');
+const { isPrimarySocket } = require('../lib/socket-authorization');
 
 const SUDO_FILE = path.join(__dirname, '../data/sudo.json');
 function loadSudo()       { try { return JSON.parse(fs.readFileSync(SUDO_FILE, 'utf8')); } catch { return []; } }
 function saveSudo(list)   { fs.mkdirSync(path.dirname(SUDO_FILE), { recursive: true }); fs.writeFileSync(SUDO_FILE, JSON.stringify(list, null, 2)); }
 
 function isRealOwner(ctx) {
-    if (ctx.m?.key?.fromMe) return true;
-    const fromNorm = jidNormalizedUser(ctx.from);
-    const botLid = jidNormalizedUser(global.botLid || '');
-    if (botLid && fromNorm === botLid) return true;
-    const ownerNum = ((process.env.OWNER_NUMBER || '').trim()
-        || (typeof config.OWNER_NUMBER === 'string' ? config.OWNER_NUMBER.trim() : '')
-        || (global.botNum || '')).replace(/\D/g, '');
-    const botNum = (global.botNum || '').replace(/\D/g, '');
-    const fromNum = fromNorm.replace(/@.*/, '').replace(/\D/g, '');
-    if (fromNum && ownerNum && fromNum === ownerNum) return true;
-    if (fromNum && botNum && fromNum === botNum) return true;
-    return false;
+    return ctx?.isOwner === true && isPrimarySocket(ctx?.sock || ctx?.conn);
 }
 
 module.exports = {

@@ -17,6 +17,7 @@ const {
 } = require('../lib/auto-reply');
 const { __test: awayTest } = require('../plugins/away');
 const menuPlugin = require('../plugins/menu');
+const { markPrimarySocket } = require('../lib/socket-authorization');
 const { handleMessages, plugins } = require('../handler');
 const registeredCommands = new Set(plugins.flatMap(plugin => plugin.commands || []));
 
@@ -233,6 +234,7 @@ test('automatic reply does not block the normal .menu command', async t => {
         },
         sendPresenceUpdate: async () => {}
     };
+    markPrimarySocket(sock);
     const message = (id, jid, text, fromMe = false) => ({
         key: { id, remoteJid: jid, fromMe },
         message: { conversation: text }
