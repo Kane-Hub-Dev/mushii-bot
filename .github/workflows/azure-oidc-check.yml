@@ -25,9 +25,17 @@ jobs:
             --query "{name:name, state:state, id:id}" \
             --output table
 
-      - name: Verify MUSHII resource group access
+      - name: Verify MUSHII resource group location
         run: |
           az group show \
             --name rg-mushii-production \
             --query "{name:name, location:location, state:properties.provisioningState}" \
+            --output table
+
+      - name: Verify MUSHII GitHub deployment identity location
+        run: |
+          az identity show \
+            --name mushii-github-deploy-v2 \
+            --resource-group rg-mushii-production \
+            --query "{name:name, location:location, resourceGroup:resourceGroup}" \
             --output table
