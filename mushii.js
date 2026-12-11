@@ -1104,7 +1104,7 @@ async function connectToWhatsApp() {
 const app = express();
 app.use(express.static(path.join(__dirname, 'smm')));
 app.get('/', (req, res) => {
-    const html = path.join(__dirname, 'smm', 'silva.html');
+    const html = path.join(__dirname, 'smm', 'dashboard.html');
     if (fs.existsSync(html)) return res.sendFile(html);
     res.send(`<h2>✅ ${config.BOT_NAME} is Running!</h2>`);
 });
