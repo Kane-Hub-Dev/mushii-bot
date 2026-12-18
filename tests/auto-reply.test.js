@@ -267,6 +267,8 @@ test('premium menu includes every existing command with exact syntax', async () 
     assert.match(result, /```[\s\S]*\.play Basara Zuba Ray[\s\S]*```/);
     assert.doesNotMatch(result, /[╭╮╰╯═━]/);
     assert.doesNotMatch(result, /&#x20;|&#\d+;/);
+    assert.ok(result.includes('*POWERED BY ENZONIC*'));
+    assert.ok(result.includes('https://enzonic.com/grants'));
 
     for (const syntax of [
         '.joke', '.truth', '.dare', '.riddle', '.8ball <question>',
