@@ -81,6 +81,7 @@ const {
 } = require('./lib/deletion-notifications');
 const { trackUndecryptableMessage } = require('./lib/session-recovery');
 const { initDatabase } = require('./lib/database');
+const { sendWelcomeMessage: deliverWelcomeMessage } = require('./lib/welcome-message');
 const { initCallHandler } = require('./plugins/anticall');
 const config = require('./config.js');
 if (typeof global.antivvEnabled === 'undefined') global.antivvEnabled = config.ANTIVV !== false;
@@ -369,13 +370,12 @@ async function sendWelcomeMessage(sock) {
         `Use \`${prefix}menu\` for commands or say *MUSHII, ...* naturally.`
     ].join('\n');
 
-    try {
-        const ownerJid = `${config.OWNER_NUMBER.replace(/\D/g, '')}@s.whatsapp.net`;
-        await sock.sendMessage(ownerJid, { text: caption, contextInfo: globalContextInfo });
-        logMessage('SUCCESS', 'Welcome message sent to owner.');
-    } catch (e) {
-        logMessage('WARN', `Welcome message failed: ${e.message}`);
-    }
+    await deliverWelcomeMessage(sock, {
+        ownerNumber: config.OWNER_NUMBER,
+        caption,
+        contextInfo: globalContextInfo,
+        log: logMessage
+    });
 
 }
 
