@@ -57,3 +57,10 @@ To generate an access key locally, use Node.js: `node -e "console.log(require('c
 Repository: https://github.com/Kane-Hub-Dev/mushii-bot
 
 See [LICENSE](LICENSE) for the existing license and attribution.
+
+
+## Hosting sponsor
+
+MUSHII's hosting is supported by Enzonic's Community Grants program.
+
+**Powered by Enzonic**: https://enzonic.com/grants
