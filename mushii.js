@@ -127,7 +127,7 @@ function _resetReconnect() {
 
 const prefix = config.PREFIX || '.';
 const tempDir = path.join(os.tmpdir(), 'mushii-cache');
-const port = process.env.PORT || 8080;
+const port = process.env.SERVER_PORT || process.env.PORT || 8080;
 const pluginsDir = path.join(__dirname, 'plugins');
 
 // ✅ Session paths
