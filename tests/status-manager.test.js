@@ -31,7 +31,7 @@ function preserveProperties(t, object, keys) {
 
 function setupStatusTest(t, flags = { seen: false, react: false }) {
     preserveProperties(t, global, [
-        'autoStatusFlags', 'lidJidMap', 'lidPhoneCache', 'botJid', 'botNum',
+        'autoStatusFlags', 'lidJidMap', 'lidPhoneCache', 'botJid', 'botNum', 'botLid',
     ]);
     preserveProperties(t, config, [
         'AUTO_STATUS_SEEN', 'AUTO_STATUS_REACT', 'AUTO_STATUS_REPLY',
@@ -49,6 +49,7 @@ function setupStatusTest(t, flags = { seen: false, react: false }) {
     global.lidPhoneCache = new Map();
     delete global.botJid;
     delete global.botNum;
+    delete global.botLid;
 }
 
 function makeStatus(key = {}, message = { conversation: 'status test' }) {
@@ -247,6 +248,21 @@ test('an own-status echo does not consume a later legitimate status ID', async t
 
     assert.equal(calls.sent.length, 1);
     assert.deepEqual(calls.sent[0][2], { statusJidList: [AUTHOR_PHONE] });
+});
+
+test('a bare bot LID fallback is not mistaken for a phone identity', async t => {
+    setupStatusTest(t, { seen: false, react: true });
+    global.botNum = '123456789';
+    global.botLid = '987654321@lid';
+    const authorPhone = '123456789@s.whatsapp.net';
+    const { sock, calls } = makeSock({
+        user: { id: '987654321:3@lid' },
+    });
+
+    await handleStatusBroadcast(sock, makeStatus({ participantPn: authorPhone }));
+
+    assert.equal(calls.sent.length, 1);
+    assert.deepEqual(calls.sent[0][2], { statusJidList: [authorPhone] });
 });
 
 test('status unwrapping keeps View Once content opaque', () => {
