@@ -31,7 +31,16 @@ module.exports = {
     private:     true,
 
     run: async (sock, message, args, ctx) => {
-        const { jid, contextInfo } = ctx;
+        // Deliver every reply through the handler's LID-aware mechanism
+        // (ctx.safeSend) so responses reach LID chats instead of being silently
+        // dropped by a direct sock.sendMessage() call. ctx.safeSend is always
+        // provided by the command dispatcher; the fallback below only exists for
+        // direct/standalone invocation and still routes through safeSend when the
+        // dispatcher supplied one.
+        const { jid, contextInfo, safeSend } = ctx;
+        const send = typeof safeSend === 'function'
+            ? safeSend
+            : async (content, opts) => sock.sendMessage(jid, content, opts);
         const FLAGS = getFlags();
 
         // The dispatcher has already parsed wrappers and prefixes. Prefer its
@@ -39,7 +48,7 @@ module.exports = {
         const fallbackCommand = extractMessageText(message.message)
             .trim()
             .split(/\s+/)[0]
-            .replace(/^[^\w]+/, '');
+            .replace(/^[^a-z0-9]+/i, '');
         const rawCmd = String(ctx.command || fallbackCommand || '').toLowerCase();
         const sub = (args[0] || '').toLowerCase();
 
@@ -49,7 +58,7 @@ module.exports = {
             const seenSrc = hasRuntimeOverride(FLAGS.seen) ? '_(runtime override)_' : '_(from config.env)_';
             const reactSrc = hasRuntimeOverride(FLAGS.react) ? '_(runtime override)_' : '_(from config.env)_';
 
-            return sock.sendMessage(jid, {
+            return send({
                 text: [
                     `📊 *Auto-Status Settings*`,
                     ``,
@@ -63,7 +72,7 @@ module.exports = {
                     `• \`.autolike off\` — stop reacting to statuses`,
                     `• \`.autostatus\`   — show this panel`,
                 ].join('\n'),
-                contextInfo
+                contextInfo,
             }, { quoted: message });
         }
 
@@ -71,17 +80,17 @@ module.exports = {
         if (rawCmd === 'autoview') {
             if (sub !== 'on' && sub !== 'off') {
                 const statusFlags = getEffectiveStatusFlags();
-                return sock.sendMessage(jid, {
+                return send({
                     text: `👁️ *Auto View* is currently *${statusFlags.seen ? 'ON' : 'OFF'}*\n\nUsage: \`.autoview on\` or \`.autoview off\``,
-                    contextInfo
+                    contextInfo,
                 }, { quoted: message });
             }
             FLAGS.seen = sub === 'on';
-            return sock.sendMessage(jid, {
+            return send({
                 text: FLAGS.seen
                     ? `👁️ *Auto View: ON*\n\n✅ Bot will now *view every status* as soon as it arrives — no exceptions.`
                     : `👁️ *Auto View: OFF*\n\n❌ Bot will stop automatically viewing statuses.`,
-                contextInfo
+                contextInfo,
             }, { quoted: message });
         }
 
@@ -89,18 +98,18 @@ module.exports = {
         if (rawCmd === 'autolike' || rawCmd === 'autoreact') {
             if (sub !== 'on' && sub !== 'off') {
                 const statusFlags = getEffectiveStatusFlags();
-                return sock.sendMessage(jid, {
+                return send({
                     text: `❤️ *Auto Like* is currently *${statusFlags.react ? 'ON' : 'OFF'}*\n\nUsage: \`.autolike on\` or \`.autolike off\``,
-                    contextInfo
+                    contextInfo,
                 }, { quoted: message });
             }
             FLAGS.react = sub === 'on';
-            return sock.sendMessage(jid, {
+            return send({
                 text: FLAGS.react
                     ? `❤️ *Auto Like: ON*\n\n✅ Bot will now *react to every status* with an emoji — no exceptions.`
                     : `❤️ *Auto Like: OFF*\n\n❌ Bot will stop automatically reacting to statuses.`,
-                contextInfo
+                contextInfo,
             }, { quoted: message });
         }
-    }
+    },
 };

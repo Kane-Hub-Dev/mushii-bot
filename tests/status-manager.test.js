@@ -332,8 +332,11 @@ test('status diagnostics omit IDs, JIDs, message text, and raw errors', async t 
 test('owner controls parse wrapped commands and keep the settings panel in sync', async t => {
     setupStatusTest(t, { seen: true, react: false });
     const sent = [];
-    const sock = { sendMessage: async (...args) => { sent.push(args); } };
-    const context = { jid: 'owner@s.whatsapp.net', contextInfo: {} };
+    // The plugin must route replies through the LID-aware safeSend helper,
+    // never a raw sock.sendMessage.
+    const safeSend = async (content, opts) => { sent.push({ content, opts }); return { id: 'x' }; };
+    const sock = { sendMessage: async () => { throw new Error('must use safeSend'); } };
+    const context = { jid: 'owner@s.whatsapp.net', contextInfo: {}, safeSend };
     const wrappedCommand = {
         message: {
             ephemeralMessage: {
@@ -344,7 +347,8 @@ test('owner controls parse wrapped commands and keep the settings panel in sync'
 
     await autoStatusPlugin.run(sock, wrappedCommand, ['off'], context);
     assert.equal(global.autoStatusFlags.seen, false);
-    assert.match(sent[0][1].text, /Auto View: OFF/);
+    assert.match(sent[0].content.text, /Auto View: OFF/);
+    assert.equal(sent[0].opts.quoted, wrappedCommand);
 
     await autoStatusPlugin.run(sock, wrappedCommand, ['on'], {
         ...context,
@@ -356,8 +360,161 @@ test('owner controls parse wrapped commands and keep the settings panel in sync'
         ...context,
         command: 'autostatus',
     });
-    const panel = sent.at(-1)[1].text;
+    const panel = sent.at(-1).content.text;
     assert.match(panel, /Auto View:/);
     assert.match(panel, /Auto Like:/);
     assert.match(panel, /runtime override/);
+});
+
+// ─── Requirements: senderLid identification + diagnostics + failure handling ───
+
+test('resolves phone JID from a key carrying only senderLid via existing LID mappings', t => {
+    setupStatusTest(t);
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    assert.equal(resolvePhoneJid({ senderLid: AUTHOR_LID }), AUTHOR_PHONE);
+    // An unmapped LID must resolve to null (no phone guessed from the LID itself).
+    assert.equal(resolvePhoneJid({ senderLid: '987654321:5@lid' }), null);
+    // The bare-phone cache form used by some keys must also resolve.
+    global.lidPhoneCache.set('987654321', '250788123456');
+    assert.equal(resolvePhoneJid({ senderLid: '987654321:5@lid' }), AUTHOR_PHONE);
+});
+
+test('statuses carrying only a sender LID are processed (not silently discarded)', async t => {
+    setupStatusTest(t, { seen: true, react: true });
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    const { sock, calls } = makeSock();
+    const message = {
+        key: { id: 'lid-only-1', remoteJid: 'status@broadcast', senderLid: AUTHOR_LID, fromMe: false },
+        message: { conversation: 'lid status' },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    // The view receipt is addressed to the LID participant that the status is keyed by.
+    assert.equal(calls.receipts.length, 1);
+    assert.deepEqual(calls.receipts[0], ['status@broadcast', AUTHOR_LID, ['lid-only-1'], 'read']);
+    // The reaction is delivered to the resolved phone, never the unresolved/incorrect LID.
+    assert.equal(calls.sent.length, 1);
+    assert.deepEqual(calls.sent[0][2], { statusJidList: [AUTHOR_PHONE] });
+});
+
+test('AutoView ON sends a read receipt for a sender-LID status', async t => {
+    setupStatusTest(t, { seen: true, react: false });
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    const { sock, calls } = makeSock();
+    const message = {
+        key: { id: 'lid-view-1', remoteJid: 'status@broadcast', senderLid: AUTHOR_LID, fromMe: false },
+        message: { conversation: 'lid status' },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.receipts.length, 1);
+    assert.deepEqual(calls.receipts[0], ['status@broadcast', AUTHOR_LID, ['lid-view-1'], 'read']);
+    assert.equal(calls.sent.length, 0);
+});
+
+test('AutoView OFF sends no receipt even when config enables viewing', async t => {
+    setupStatusTest(t, { seen: false, react: false });
+    config.AUTO_STATUS_SEEN = true;
+    const { sock, calls } = makeSock();
+    const message = {
+        key: { id: 'lid-off-1', remoteJid: 'status@broadcast', senderLid: AUTHOR_LID, fromMe: false },
+        message: { conversation: 'lid status' },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.receipts.length, 0);
+    assert.equal(calls.reads.length, 0);
+    assert.equal(calls.sent.length, 0);
+});
+
+test('AutoReact ON sends a reaction to the resolved phone for a sender-LID status', async t => {
+    setupStatusTest(t, { seen: false, react: true });
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    const { sock, calls } = makeSock();
+    const message = {
+        key: { id: 'lid-react-1', remoteJid: 'status@broadcast', senderLid: AUTHOR_LID, fromMe: false },
+        message: { conversation: 'lid status' },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.sent.length, 1);
+    assert.equal(calls.sent[0][0], 'status@broadcast');
+    assert.deepEqual(calls.sent[0][2], { statusJidList: [AUTHOR_PHONE] });
+    assert.equal(calls.sent[0][1].react.key.participant, AUTHOR_PHONE);
+    assert.equal('senderLid' in calls.sent[0][1].react.key, false);
+});
+
+test('AutoReact OFF sends no reaction even when config enables reacting', async t => {
+    setupStatusTest(t, { seen: false, react: false });
+    config.AUTO_STATUS_REACT = true;
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    const { sock, calls } = makeSock();
+    const message = {
+        key: { id: 'lid-react-off-1', remoteJid: 'status@broadcast', senderLid: AUTHOR_LID, fromMe: false },
+        message: { conversation: 'lid status' },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.sent.length, 0);
+});
+
+test('handler reports a view failure without throwing when Baileys rejects both receipt and read', async t => {
+    setupStatusTest(t, { seen: true, react: false });
+    let readAttempts = 0;
+    const { sock, calls } = makeSock({
+        sendReceipt: async () => { throw new Error('private receipt detail'); },
+        readMessages: async (...args) => { readAttempts += 1; throw new Error('private read detail'); },
+    });
+    // must not throw
+    await handleStatusBroadcast(sock, makeStatus({ participantPn: AUTHOR_PHONE }));
+    assert.equal(readAttempts, 1, 'fallback readMessages was attempted');
+    assert.equal(calls.reads.length, 0, 'override did not record, but the attempt count proves fallback ran');
+    assert.equal(calls.sent.length, 0);
+});
+
+test('handler reports a reaction failure without throwing when sendMessage rejects', async t => {
+    setupStatusTest(t, { seen: false, react: true });
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    const { sock, calls } = makeSock({
+        sendMessage: async () => { throw new Error('private reaction detail'); },
+    });
+    // must not throw
+    await handleStatusBroadcast(sock, makeStatus({
+        participantPn: AUTHOR_PHONE,
+        senderLid: AUTHOR_LID,
+    }));
+    assert.equal(calls.sent.length, 0, 'no successful reaction was recorded');
+});
+
+test('diagnostics report event receipt, enabled features, and resolution without PII', async t => {
+    setupStatusTest(t, { seen: true, react: true });
+    global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
+    const lines = [];
+    const original = { log: console.log, warn: console.warn, error: console.error };
+    for (const level of ['log', 'warn', 'error']) {
+        console[level] = (...args) => lines.push(args.map(String).join(' '));
+    }
+    const { sock } = makeSock();
+    await handleStatusBroadcast(sock, makeStatus(
+        { participantPn: AUTHOR_PHONE, senderLid: AUTHOR_LID },
+        { conversation: 'private text' }
+    ));
+    Object.assign(console, original);
+
+    const output = lines.join('\n');
+    assert.match(output, /STATUS EVENT RECEIVED/);
+    assert.match(output, /view=true react=true/);
+    assert.match(output, /SENDER RESOLVED=true/);
+    assert.match(output, /VIEW OK/);
+    assert.match(output, /REACT OK/);
+    assert.match(output, /PROCESSED view=true react=true/);
+    // No phone numbers, LIDs, status ids, or message text must leak.
+    for (const pii of [AUTHOR_PHONE, AUTHOR_LID, '250788123456', 'private text', 'lid-only', 'lid-react']) {
+        assert.equal(output.includes(pii), false, `diagnostic output exposed ${pii}`);
+    }
 });
