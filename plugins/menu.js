@@ -26,7 +26,11 @@ const MENU_LINES = [
     '.8ball Will I have a great day?',
     '.ship Alice and Bob',
     '```',
-    '_Type .menu anytime to explore MUSHII ELITE._'
+    '_Type .menu anytime to explore MUSHII ELITE._',
+    '',
+    '🌐 *POWERED BY ENZONIC*',
+    'MUSHII is hosted with support from Enzonic.',
+    'https://enzonic.com/grants'
 ];
 
 const COMMAND_HELP = {
