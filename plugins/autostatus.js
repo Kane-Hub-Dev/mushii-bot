@@ -1,15 +1,26 @@
 'use strict';
 
-// Runtime toggles — override config values without editing config.env
-// Read by mushii.js status handler when present
-if (global.autoStatusFlags === undefined) {
-    global.autoStatusFlags = {
-        seen:  null,   // null = use config default, true/false = runtime override
-        react: null,
-    };
+const { extractMessageText } = require('../lib/message-utils');
+const { getEffectiveStatusFlags } = require('../lib/statusManager');
+
+// Runtime toggles — override config values without editing config.env.
+// Resolve the global object on every command so a later initialization or test
+// harness cannot leave this plugin reading a stale flags object.
+function getFlags() {
+    if (!global.autoStatusFlags || typeof global.autoStatusFlags !== 'object') {
+        global.autoStatusFlags = { seen: null, react: null };
+    }
+    const flags = global.autoStatusFlags;
+    if (flags.seen === undefined) flags.seen = null;
+    if (flags.react === undefined) flags.react = null;
+    return flags;
 }
 
-const FLAGS = global.autoStatusFlags;
+getFlags();
+
+function hasRuntimeOverride(value) {
+    return value !== null && value !== undefined && value !== '';
+}
 
 module.exports = {
     commands:    ['autoview', 'autolike', 'autoreact', 'autostatus', 'statusconfig'],
@@ -21,26 +32,29 @@ module.exports = {
 
     run: async (sock, message, args, ctx) => {
         const { jid, contextInfo } = ctx;
+        const FLAGS = getFlags();
 
-        const rawCmd = (message.message?.extendedTextMessage?.text
-            || message.message?.conversation || '').trim().split(/\s+/)[0].replace(/^\./, '').toLowerCase();
-
+        // The dispatcher has already parsed wrappers and prefixes. Prefer its
+        // command value, while retaining a safe fallback for direct plugin use.
+        const fallbackCommand = extractMessageText(message.message)
+            .trim()
+            .split(/\s+/)[0]
+            .replace(/^[^\w]+/, '');
+        const rawCmd = String(ctx.command || fallbackCommand || '').toLowerCase();
         const sub = (args[0] || '').toLowerCase();
 
         // ── .autostatus / .statusconfig — show current state ─────────────────
         if (rawCmd === 'autostatus' || rawCmd === 'statusconfig') {
-            const config = require('../config');
-            const seenEff  = FLAGS.seen  !== null ? FLAGS.seen  : config.AUTO_STATUS_SEEN;
-            const reactEff = FLAGS.react !== null ? FLAGS.react : config.AUTO_STATUS_REACT;
-            const seenSrc  = FLAGS.seen  !== null ? '_(runtime override)_' : '_(from config.env)_';
-            const reactSrc = FLAGS.react !== null ? '_(runtime override)_' : '_(from config.env)_';
+            const statusFlags = getEffectiveStatusFlags();
+            const seenSrc = hasRuntimeOverride(FLAGS.seen) ? '_(runtime override)_' : '_(from config.env)_';
+            const reactSrc = hasRuntimeOverride(FLAGS.react) ? '_(runtime override)_' : '_(from config.env)_';
 
             return sock.sendMessage(jid, {
                 text: [
                     `📊 *Auto-Status Settings*`,
                     ``,
-                    `👁️ *Auto View:*   ${seenEff  ? '✅ ON' : '❌ OFF'}  ${seenSrc}`,
-                    `❤️ *Auto Like:*   ${reactEff ? '✅ ON' : '❌ OFF'}  ${reactSrc}`,
+                    `👁️ *Auto View:*   ${statusFlags.seen ? '✅ ON' : '❌ OFF'}  ${seenSrc}`,
+                    `❤️ *Auto Like:*   ${statusFlags.react ? '✅ ON' : '❌ OFF'}  ${reactSrc}`,
                     ``,
                     `*Commands:*`,
                     `• \`.autoview on\`  — force view all statuses`,
@@ -56,10 +70,9 @@ module.exports = {
         // ── .autoview on/off ──────────────────────────────────────────────────
         if (rawCmd === 'autoview') {
             if (sub !== 'on' && sub !== 'off') {
-                const config = require('../config');
-                const eff = FLAGS.seen !== null ? FLAGS.seen : config.AUTO_STATUS_SEEN;
+                const statusFlags = getEffectiveStatusFlags();
                 return sock.sendMessage(jid, {
-                    text: `👁️ *Auto View* is currently *${eff ? 'ON' : 'OFF'}*\n\nUsage: \`.autoview on\` or \`.autoview off\``,
+                    text: `👁️ *Auto View* is currently *${statusFlags.seen ? 'ON' : 'OFF'}*\n\nUsage: \`.autoview on\` or \`.autoview off\``,
                     contextInfo
                 }, { quoted: message });
             }
@@ -75,10 +88,9 @@ module.exports = {
         // ── .autolike / .autoreact on/off ─────────────────────────────────────
         if (rawCmd === 'autolike' || rawCmd === 'autoreact') {
             if (sub !== 'on' && sub !== 'off') {
-                const config = require('../config');
-                const eff = FLAGS.react !== null ? FLAGS.react : config.AUTO_STATUS_REACT;
+                const statusFlags = getEffectiveStatusFlags();
                 return sock.sendMessage(jid, {
-                    text: `❤️ *Auto Like* is currently *${eff ? 'ON' : 'OFF'}*\n\nUsage: \`.autolike on\` or \`.autolike off\``,
+                    text: `❤️ *Auto Like* is currently *${statusFlags.react ? 'ON' : 'OFF'}*\n\nUsage: \`.autolike on\` or \`.autolike off\``,
                     contextInfo
                 }, { quoted: message });
             }
