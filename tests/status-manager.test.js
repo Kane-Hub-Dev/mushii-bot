@@ -117,17 +117,20 @@ test('runtime flags override config and null flags use config values', t => {
     assert.equal(getAutoStatusSettings().autoLikeStatus, 'true');
 });
 
-test('runtime Auto View ON overrides disabled config and sends a read receipt', async t => {
+test('runtime Auto View ON overrides disabled config and reads the original status key', async t => {
     setupStatusTest(t, { seen: true, react: false });
     const { sock, calls } = makeSock();
     const message = makeStatus();
 
     await handleStatusBroadcast(sock, message);
 
-    assert.deepEqual(calls.receipts, [[
-        'status@broadcast', AUTHOR_LID, [message.key.id], 'read',
-    ]]);
-    assert.equal(calls.reads.length, 0);
+    assert.equal(calls.reads.length, 1);
+    assert.deepEqual(calls.reads[0], [{
+        ...message.key,
+        remoteJid: 'status@broadcast',
+        fromMe: false,
+    }]);
+    assert.equal(calls.receipts.length, 0);
     assert.equal(calls.sent.length, 0);
     assert.equal(getAutoStatusSettings().autoviewStatus, 'true');
 });
@@ -144,25 +147,22 @@ test('runtime Auto View OFF suppresses receipts even when config enables them', 
     assert.equal(calls.sent.length, 0);
 });
 
-test('Auto View falls back to readMessages when sendReceipt fails', async t => {
+test('Auto View falls back to sendReceipt when readMessages fails', async t => {
     setupStatusTest(t, { seen: true, react: false });
     const { sock, calls } = makeSock({
-        sendReceipt: async () => { throw new Error('private receipt detail'); },
+        readMessages: async () => { throw new Error('private receipt detail'); },
     });
     const message = makeStatus({ participantPn: AUTHOR_PHONE });
 
     await handleStatusBroadcast(sock, message);
 
-    assert.equal(calls.reads.length, 1);
-    assert.deepEqual(calls.reads[0][0], [{
-        remoteJid: 'status@broadcast',
-        id: message.key.id,
-        participant: AUTHOR_LID,
-        fromMe: false,
-    }]);
+    assert.equal(calls.receipts.length, 1);
+    assert.deepEqual(calls.receipts[0], [
+        'status@broadcast', AUTHOR_PHONE, [message.key.id], 'read',
+    ]);
 });
 
-test('runtime Auto React ON uses only the resolved author phone JID', async t => {
+test('runtime Auto React ON uses the original status key without statusJidList', async t => {
     setupStatusTest(t, { seen: false, react: true });
     global.lidJidMap.set(AUTHOR_LID, AUTHOR_PHONE);
     const { sock, calls } = makeSock();
@@ -177,14 +177,12 @@ test('runtime Auto React ON uses only the resolved author phone JID', async t =>
     assert.equal(calls.sent.length, 1);
     const [jid, content, options] = calls.sent[0];
     assert.equal(jid, 'status@broadcast');
-    assert.deepEqual(options, { statusJidList: [AUTHOR_PHONE] });
-    assert.equal(content.react.key.remoteJid, 'status@broadcast');
-    assert.equal(content.react.key.participant, AUTHOR_PHONE);
-    assert.equal(content.react.key.fromMe, false);
-    assert.equal('participantPn' in content.react.key, false);
-    assert.equal('senderPn' in content.react.key, false);
-    assert.equal('senderLid' in content.react.key, false);
-    assert.equal(message.key.participant, AUTHOR_LID, 'the incoming key must not be mutated');
+    assert.equal(options, undefined);
+    assert.deepEqual(content.react.key, message.key);
+    assert.equal(content.react.key.participant, AUTHOR_LID);
+    assert.equal(content.react.key.participantPn, AUTHOR_PHONE);
+    assert.equal(content.react.key.senderPn, AUTHOR_PHONE);
+    assert.equal(content.react.key.senderLid, AUTHOR_LID);
     assert.equal(getAutoStatusSettings().autoLikeStatus, 'true');
 });
 
@@ -390,12 +388,14 @@ test('statuses carrying only a sender LID are processed (not silently discarded)
 
     await handleStatusBroadcast(sock, message);
 
-    // The view receipt is addressed to the LID participant that the status is keyed by.
-    assert.equal(calls.receipts.length, 1);
-    assert.deepEqual(calls.receipts[0], ['status@broadcast', AUTHOR_LID, ['lid-only-1'], 'read']);
-    // The reaction is delivered to the resolved phone, never the unresolved/incorrect LID.
+    // A sender-LID status without an alternate key is read using its LID participant.
+    assert.equal(calls.reads.length, 1);
+    assert.equal(calls.reads[0][0].participant, AUTHOR_LID);
+    assert.equal(calls.receipts.length, 0);
+    // Reaction uses the original key, without a statusJidList option.
     assert.equal(calls.sent.length, 1);
-    assert.deepEqual(calls.sent[0][2], { statusJidList: [AUTHOR_PHONE] });
+    assert.equal(calls.sent[0][2], undefined);
+    assert.equal(calls.sent[0][1].react.key.participant, AUTHOR_LID);
 });
 
 test('AutoView ON sends a read receipt for a sender-LID status', async t => {
@@ -409,9 +409,26 @@ test('AutoView ON sends a read receipt for a sender-LID status', async t => {
 
     await handleStatusBroadcast(sock, message);
 
-    assert.equal(calls.receipts.length, 1);
-    assert.deepEqual(calls.receipts[0], ['status@broadcast', AUTHOR_LID, ['lid-view-1'], 'read']);
+    assert.equal(calls.reads.length, 1);
+    assert.equal(calls.reads[0][0].participant, AUTHOR_LID);
+    assert.equal(calls.receipts.length, 0);
     assert.equal(calls.sent.length, 0);
+});
+
+test('participantAlt is preferred for AutoView receipts and phone resolution', async t => {
+    setupStatusTest(t, { seen: true, react: false });
+    const { sock, calls } = makeSock();
+    const message = makeStatus({
+        participant: AUTHOR_LID,
+        participantAlt: AUTHOR_PHONE,
+    });
+
+    assert.equal(resolvePhoneJid(message.key), AUTHOR_PHONE);
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.reads.length, 1);
+    assert.equal(calls.reads[0][0].participant, AUTHOR_PHONE);
+    assert.equal(calls.receipts.length, 0);
 });
 
 test('AutoView OFF sends no receipt even when config enables viewing', async t => {
@@ -443,9 +460,9 @@ test('AutoReact ON sends a reaction to the resolved phone for a sender-LID statu
 
     assert.equal(calls.sent.length, 1);
     assert.equal(calls.sent[0][0], 'status@broadcast');
-    assert.deepEqual(calls.sent[0][2], { statusJidList: [AUTHOR_PHONE] });
-    assert.equal(calls.sent[0][1].react.key.participant, AUTHOR_PHONE);
-    assert.equal('senderLid' in calls.sent[0][1].react.key, false);
+    assert.equal(calls.sent[0][2], undefined);
+    assert.equal(calls.sent[0][1].react.key.participant, AUTHOR_LID);
+    assert.equal(calls.sent[0][1].react.key.senderLid, AUTHOR_LID);
 });
 
 test('AutoReact OFF sends no reaction even when config enables reacting', async t => {
@@ -467,13 +484,13 @@ test('handler reports a view failure without throwing when Baileys rejects both 
     setupStatusTest(t, { seen: true, react: false });
     let readAttempts = 0;
     const { sock, calls } = makeSock({
+        readMessages: async () => { readAttempts += 1; throw new Error('private read detail'); },
         sendReceipt: async () => { throw new Error('private receipt detail'); },
-        readMessages: async (...args) => { readAttempts += 1; throw new Error('private read detail'); },
     });
     // must not throw
     await handleStatusBroadcast(sock, makeStatus({ participantPn: AUTHOR_PHONE }));
-    assert.equal(readAttempts, 1, 'fallback readMessages was attempted');
-    assert.equal(calls.reads.length, 0, 'override did not record, but the attempt count proves fallback ran');
+    assert.equal(readAttempts, 1, 'primary readMessages was attempted');
+    assert.equal(calls.receipts.length, 0, 'fallback receipt was rejected');
     assert.equal(calls.sent.length, 0);
 });
 
