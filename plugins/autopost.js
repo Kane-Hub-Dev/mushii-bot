@@ -60,7 +60,7 @@ module.exports = {
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
                 '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
-                '• .autopost time text 19:00 — change text posting time.',
+                '• .autopost time text 23:00 — change text posting time.',
                 '',
                 '*Controls:*',
                 '• .autopost video on/off',
@@ -183,7 +183,7 @@ module.exports = {
                 publisher.setTime(kind, value);
                 return reply('⏰ ' + kind + ' status time set to ' + value + ' Africa/Kigali.');
             } catch (error) {
-                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time text 19:00.');
+                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time text 23:00.');
             }
         }
 
