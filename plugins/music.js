@@ -1,7 +1,7 @@
 'use strict';
 
 const yts = require('yt-search');
-const { isYoutubeUrl, createTunelioDownload } = require('../lib/tunelio-downloader');
+const { isYoutubeUrl, downloadYoutubeMedia } = require('../lib/youtube-downloader');
 
 const FALLBACK_THUMBNAIL = 'https://files.catbox.moe/5uli5p.jpeg';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -178,9 +178,9 @@ async function searchYoutube(query, options = {}) {
 
 function createMusicPlugin(deps = {}) {
     const searchTrack = typeof deps.searchYoutube === 'function' ? deps.searchYoutube : searchYoutube;
-    const downloadMedia = typeof deps.createTunelioDownload === 'function'
-        ? deps.createTunelioDownload
-        : createTunelioDownload;
+    const downloadMedia = typeof deps.downloadYoutubeMedia === 'function'
+        ? deps.downloadYoutubeMedia
+        : downloadYoutubeMedia;
 
     return {
         commands:    ['play', 'music', 'song', 'ytmp3', 'ytsong', 'ytaudio'],
@@ -224,18 +224,17 @@ function createMusicPlugin(deps = {}) {
                 }, { quoted: message });
 
                 const safeName = String(track.title || 'Audio').replace(/[^\w\s-]/g, '').trim().slice(0, 50) || 'audio';
-                const media = await downloadMedia(track.url, 'audio');
-                const mediaUrl = media.url;
+                const media = await downloadMedia(track.url, 'audio', { title: track.title });
                 const filename = media.filename || `${safeName}.mp3`;
                 await sock.sendMessage(sender, {
-                    audio:    { url: mediaUrl },
+                    audio:    { url: media.path },
                     mimetype: 'audio/mpeg',
                     ptt:      false,
                     contextInfo
                 }, { quoted: message });
 
                 await sock.sendMessage(sender, {
-                    document: { url: mediaUrl },
+                    document: { url: media.path },
                     mimetype: 'audio/mpeg',
                     fileName: filename,
                     contextInfo
@@ -246,6 +245,12 @@ function createMusicPlugin(deps = {}) {
                     text: `❌ *Download failed:* ${err.message}`,
                     contextInfo
                 }, { quoted: message });
+            } finally {
+                // The media is stored only in a temporary directory on the Enzonic server.
+                // Remove it after Baileys finishes uploading both message copies.
+                if (typeof media?.cleanup === 'function') {
+                    await media.cleanup().catch(() => {});
+                }
             }
         }
     };
