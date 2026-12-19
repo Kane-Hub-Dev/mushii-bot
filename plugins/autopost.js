@@ -142,7 +142,12 @@ module.exports = {
             const kind = action;
             try {
                 const result = await publisher.postNow(kind, sock);
-                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + result.recipientCount + ' contact(s). Check Updates → My Status.');
+                const syncedContacts = Math.max(0, result.recipientCount - 1);
+                const unresolved = Number(global.mushiiStatusUnresolvedContacts) || 0;
+                const audienceNote = unresolved > 0
+                    ? '\\n⚠️ ' + unresolved + ' synced contact(s) still have no LID mapping. This list is not your full phone address book.'
+                    : '';
+                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + syncedContacts + ' synced contact(s) + your account.' + audienceNote + '\\nCheck Updates → My Status.');
             } catch (error) {
                 return reply('❌ ' + error.message);
             }
