@@ -44,7 +44,15 @@ test('defaults to an enabled English evening text rotation at 23:00 Kigali time'
     assert.equal(state.textTime, '23:00');
     assert.equal(state.textEnabled, true);
     assert.equal(state.texts.length, 7);
-    assert.ok(state.texts.every(value => /^[\\x00-\\x7F]*$/.test(value)));
+    assert.deepEqual(state.texts, [
+        'As this day comes to an end, be thankful for the good moments and the lessons. Good night. 🌙',
+        'Small steps still move you forward. Keep going, even when progress feels slow. 🌱',
+        'Leave today’s worries behind. Tomorrow is a fresh opportunity to begin again. ✨',
+        'May your night be calm, your heart be grateful, and your dreams be filled with hope. 🙏',
+        'You did what you could today. Rest well and give tomorrow a fresh start. 🌙',
+        'Stay consistent. Every day is another chance to become better than yesterday. 💪',
+        'Thank You, God, for today’s blessings. Grant us peace tonight and strength for tomorrow. 🙏',
+    ]);
 });
 
 test('clearing the evening rotation stays cleared after a reload', t => {
