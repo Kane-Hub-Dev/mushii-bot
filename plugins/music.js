@@ -1,7 +1,7 @@
 'use strict';
 
 const yts = require('yt-search');
-const { isYoutubeUrl, withDownloadedMedia } = require('../lib/youtube-media');
+const { isYoutubeUrl, withCobaltMedia } = require('../lib/cobalt-downloader');
 
 const FALLBACK_THUMBNAIL = 'https://files.catbox.moe/5uli5p.jpeg';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -178,9 +178,9 @@ async function searchYoutube(query, options = {}) {
 
 function createMusicPlugin(deps = {}) {
     const searchTrack = typeof deps.searchYoutube === 'function' ? deps.searchYoutube : searchYoutube;
-    const downloadMedia = typeof deps.withDownloadedMedia === 'function'
-        ? deps.withDownloadedMedia
-        : withDownloadedMedia;
+    const downloadMedia = typeof deps.withCobaltMedia === 'function'
+        ? deps.withCobaltMedia
+        : withCobaltMedia;
 
     return {
         commands:    ['play', 'music', 'song', 'ytmp3', 'ytsong', 'ytaudio'],
