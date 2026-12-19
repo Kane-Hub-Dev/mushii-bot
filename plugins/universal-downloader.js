@@ -94,7 +94,7 @@ module.exports = {
         const command = String(ctx.command || '').toLowerCase();
         if (command === 'autodl') {
             if (!API_ORIGIN && ['on', 'enable'].includes(String(args[0] || '').toLowerCase())) {
-                return reply('⏳ Social auto-download requires DOWNLOADER_API_URL. YouTube commands use the separate Cobalt API configured with COBALT_API_URL.');
+                return reply('⏳ Social auto-download requires DOWNLOADER_API_URL. YouTube commands use the separate Tunelio API configured with TUNELIO_API_KEY.');
             }
             if (isGroup ? (!isAdmin && !isOwner) : !isOwner) {
                 return reply('⛔ Only group admins or the owner can change auto-download settings.');
