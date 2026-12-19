@@ -514,6 +514,7 @@ async function connectToWhatsApp() {
     const CACHE_DIR_EARLY = path.join(__dirname, 'data');
     const LID_CACHE_EARLY = path.join(CACHE_DIR_EARLY, 'lid-phone-cache.json');
     const NAME_CACHE_EARLY = path.join(CACHE_DIR_EARLY, 'push-names.json');
+    const STATUS_CONTACTS_EARLY = path.join(CACHE_DIR_EARLY, 'status-contacts.json');
     try {
         if (fs.existsSync(LID_CACHE_EARLY)) {
             const raw = JSON.parse(fs.readFileSync(LID_CACHE_EARLY, 'utf8'));
@@ -531,6 +532,15 @@ async function connectToWhatsApp() {
             logMessage('INFO', `[Cache] Early-loaded ${Object.keys(raw).length} push names`);
         }
     } catch {}
+    try {
+        if (fs.existsSync(STATUS_CONTACTS_EARLY)) {
+            const raw = JSON.parse(fs.readFileSync(STATUS_CONTACTS_EARLY, 'utf8'));
+            if (Array.isArray(raw)) {
+                for (const jid of raw) rememberMushiiStatusContact(jid);
+                logMessage('INFO', `[AutoStatus] Restored ${global.mushiiStatusContacts.size} synced contacts`);
+            }
+        }
+    } catch {}
 
     function atomicWriteJson(filePath, data) {
         const tmp = filePath + '.tmp';
@@ -545,6 +555,7 @@ async function connectToWhatsApp() {
             atomicWriteJson(LID_CACHE_EARLY, lidObj);
             const nameObj = {}; global.pushNameCache.forEach((v, k) => { nameObj[k] = v; });
             atomicWriteJson(NAME_CACHE_EARLY, nameObj);
+            atomicWriteJson(STATUS_CONTACTS_EARLY, [...global.mushiiStatusContacts]);
         } catch (e) { logMessage('WARN', `[Cache] flush error: ${e.message}`); }
     }
 
@@ -563,40 +574,78 @@ async function connectToWhatsApp() {
         process.once('SIGTERM', () => { flushCachesToDisk(); process.exit(0); });
     }
 
+    const normalizeContactJid = value => {
+        if (typeof value !== 'string') return null;
+        const match = value.trim().match(/^([^@]+)@(s\.whatsapp\.net|lid)$/);
+        if (!match) return null;
+        const user = match[1].split(':')[0];
+        return user ? user + '@' + match[2] : null;
+    };
+
     const trackContacts = (contacts, source) => {
         let mapped = 0;
+        let added = 0;
         for (const c of contacts) {
-            const lid = c.lid;
-            const jid = c.id;
-            rememberMushiiStatusContact(jid);
-            rememberMushiiStatusContact(lid);
-            rememberMushiiStatusContact(c.phoneNumber);
-            if (lid && jid && lid.endsWith('@lid') && jid.includes('@s.whatsapp.net')) {
-                global.lidJidMap.set(lid, jid);
-                if (_globalLidMapping) _globalLidMapping.set(lid, jid);
-                const normLid = lid.split(':')[0].split('@')[0];
-                const phone = jid.split('@')[0].replace(/:/g, '').replace(/\D/g, '');
+            // Baileys 7 Contact shape:
+            // id may be a LID with phoneNumber, or a PN with lid.
+            const id = normalizeContactJid(c.id);
+            const lidField = normalizeContactJid(c.lid);
+            const phoneField = normalizeContactJid(c.phoneNumber);
+            const contactLid = id?.endsWith('@lid') ? id : lidField;
+            const contactPn = id?.endsWith('@s.whatsapp.net') ? id : phoneField;
+
+            if (contactLid && contactPn) {
+                global.lidJidMap.set(contactLid, contactPn);
+                if (_globalLidMapping) {
+                    try {
+                        _globalLidMapping.set(contactLid, contactPn);
+                    } catch {}
+                }
+                const normLid = contactLid.split('@')[0];
+                const phone = contactPn.split('@')[0].replace(/:/g, '').replace(/\D/g, '');
                 if (normLid && phone && phone.length >= 7) {
                     global.lidPhoneCache.set(normLid, phone);
                     global.lidPhoneCache.set(normLid + '@lid', phone);
-                    global.lidPhoneCache.set(lid, phone);
+                    global.lidPhoneCache.set(contactLid, phone);
                 }
                 mapped++;
             }
+
+            const preferredJid = contactLid || id || contactPn || phoneField;
+            const before = global.mushiiStatusContacts.size;
+            rememberMushiiStatusContact(preferredJid);
+            if (contactLid) rememberMushiiStatusContact(contactLid);
+            if (!contactLid && contactPn) rememberMushiiStatusContact(contactPn);
+            if (global.mushiiStatusContacts.size > before) added++;
+
             if (c.name || c.notify || c.pushName || c.verifiedName) {
                 const name = c.name || c.notify || c.pushName || c.verifiedName;
-                if (jid) { global.pushNameCache.set(jid, name); }
-                if (lid) { global.pushNameCache.set(lid, name); const n = lid.split(':')[0].split('@')[0] + '@lid'; if (n !== lid) global.pushNameCache.set(n, name); }
+                if (id) global.pushNameCache.set(id, name);
+                if (contactLid) global.pushNameCache.set(contactLid, name);
             }
         }
-        if (contacts.length > 0 && mapped > 0) {
-            logMessage('INFO', `[LID] ${source}: mapped ${mapped}/${contacts.length} LID→JID (total: ${global.lidJidMap.size})`);
+
+        if (contacts.length > 0) {
+            logMessage('INFO', `[AutoStatus] ${source}: received ${contacts.length}, cached ${global.mushiiStatusContacts.size} contacts (+${added}); LID mappings ${mapped}`);
             scheduleCacheSave();
         }
     };
-    sock.ev.on('contacts.upsert', (c) => trackContacts(c, 'contacts.upsert'));
-    sock.ev.on('contacts.update', (c) => trackContacts(c, 'contacts.update'));
-    sock.ev.on('messaging-history.set', ({ contacts }) => { if (contacts?.length) trackContacts(contacts, 'messaging-history.set'); });
+    sock.ev.on('contacts.upsert', c => trackContacts(c, 'contacts.upsert'));
+    sock.ev.on('contacts.update', c => trackContacts(c, 'contacts.update'));
+    sock.ev.on('messaging-history.set', ({ contacts }) => {
+        if (contacts?.length) trackContacts(contacts, 'messaging-history.set');
+    });
+
+    sock.ev.on('message-receipt.update', updates => {
+        let newViews = 0;
+        for (const { key, receipt } of updates || []) {
+            if (autoStatusPublisher.recordStatusViewReceipt(key, receipt)) newViews++;
+        }
+        if (newViews > 0) {
+            const stats = autoStatusPublisher.getStatusViewStats();
+            logMessage('INFO', `[AutoStatus] Received ${newViews} new Status view receipt(s); latest view count ${stats?.viewerCount || 0}`);
+        }
+    });
 
     // keep handler's setup in place if your handler requires connection hooks
     try {
