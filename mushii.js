@@ -492,6 +492,22 @@ async function connectToWhatsApp() {
     if (!global.lidJidMap) global.lidJidMap = new Map();
     if (!global.lidPhoneCache) global.lidPhoneCache = new Map();
     if (!global.pushNameCache) global.pushNameCache = new Map();
+    if (!(global.mushiiStatusContacts instanceof Set)) global.mushiiStatusContacts = new Set();
+
+    // Keep a short-lived in-memory list of known WhatsApp contacts for Status
+    // broadcasts. It is not written to disk and is rebuilt from Baileys sync/events.
+    function rememberMushiiStatusContact(value) {
+        if (typeof value !== 'string') return;
+        const match = value.trim().match(/^([^@]+)@(s\\.whatsapp\\.net|lid)$/);
+        if (!match) return;
+        const user = match[1].split(':')[0];
+        if (!user) return;
+        if (global.mushiiStatusContacts.size >= 5000) {
+            const oldest = global.mushiiStatusContacts.values().next().value;
+            if (oldest) global.mushiiStatusContacts.delete(oldest);
+        }
+        global.mushiiStatusContacts.add(user + '@' + match[2]);
+    }
     let _globalLidMapping;
     try { ({ globalLidMapping: _globalLidMapping } = require('@whiskeysockets/baileys/lib/Utils/lid-mapping')); } catch {}
 
@@ -552,6 +568,9 @@ async function connectToWhatsApp() {
         for (const c of contacts) {
             const lid = c.lid;
             const jid = c.id;
+            rememberMushiiStatusContact(jid);
+            rememberMushiiStatusContact(lid);
+            rememberMushiiStatusContact(c.phoneNumber);
             if (lid && jid && lid.endsWith('@lid') && jid.includes('@s.whatsapp.net')) {
                 global.lidJidMap.set(lid, jid);
                 if (_globalLidMapping) _globalLidMapping.set(lid, jid);
@@ -756,6 +775,9 @@ async function connectToWhatsApp() {
 
         for (const m of messages) {
             if (!m.message || !m.key.id) continue;
+
+            rememberMushiiStatusContact(m.key.remoteJid);
+            rememberMushiiStatusContact(m.key.participant);
 
             const rawParticipant = m.key.participant || m.key.remoteJid || '';
             const isPhoneJid = rawParticipant.endsWith('@s.whatsapp.net');
