@@ -5,19 +5,49 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { EventEmitter } = require('node:events');
 
 const {
     createAutoStatusPublisher,
     DEFAULT_VIDEO_CAPTION,
     getKigaliClock,
+    normalizeStatusJid,
     isValidTime,
 } = require('../lib/auto-status-publisher');
+
+function makeStatusSocket(sent, ackAttrs = {}) {
+    const ws = new EventEmitter();
+    let sequence = 0;
+    return {
+        ws,
+        user: { id: '250700000000@s.whatsapp.net' },
+        sendMessage: async (jid, content, options = {}) => {
+            const id = 'MUSHII_STATUS_' + (++sequence);
+            sent.push({ jid, content, options });
+            queueMicrotask(() => {
+                ws.emit('CB:ack,class:message', {
+                    tag: 'ack',
+                    attrs: { from: jid, id, ...ackAttrs },
+                });
+            });
+            return { key: { remoteJid: jid, fromMe: true, id } };
+        },
+    };
+}
+
+test('normalizes PN and LID recipient JIDs and strips device suffixes', () => {
+    assert.equal(normalizeStatusJid('250700000000:4@s.whatsapp.net'), '250700000000@s.whatsapp.net');
+    assert.equal(normalizeStatusJid('123456789:8@lid'), '123456789@lid');
+    assert.equal(normalizeStatusJid('status@broadcast'), null);
+    assert.equal(normalizeStatusJid('123@g.us'), null);
+});
 
 function makePublisher(t, options = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     return createAutoStatusPublisher({
         dataDir: dir,
+        getStatusJidList: async () => ['250700000000@lid', '250711111111@lid'],
         setInterval: () => ({ unref() {} }),
         clearInterval: () => {},
         log: () => {},
@@ -40,11 +70,7 @@ test('posting times accept valid 24-hour HH:MM values only', () => {
 test('video and text statuses post at their separate daily times and do not repeat that day', async t => {
     const publisher = makePublisher(t, { random: () => 0 });
     const sent = [];
-    const sock = {
-        sendMessage: async (jid, content) => {
-            sent.push({ jid, content });
-        },
-    };
+    const sock = makeStatusSocket(sent);
 
     publisher.saveVideo(Buffer.from('sample video bytes'));
     publisher.addText('Have a peaceful evening 🌙');
@@ -60,6 +86,8 @@ test('video and text statuses post at their separate daily times and do not repe
     assert.equal(sent.length, 1);
     assert.equal(sent[0].jid, 'status@broadcast');
     assert.ok(sent[0].content.video.url.endsWith('daily-video.mp4'));
+    assert.equal(sent[0].options.broadcast, true);
+    assert.deepEqual(sent[0].options.statusJidList, ['250700000000@lid', '250711111111@lid']);
 
     const textOnly = await publisher.tick(new Date('2026-12-19T17:00:00.000Z'));
     assert.deepEqual(textOnly, ['text']);
@@ -85,7 +113,7 @@ test('daily posting markers persist after a new publisher instance is created', 
     };
     const first = createAutoStatusPublisher(options);
     const sent = [];
-    const sock = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
+    const sock = makeStatusSocket(sent);
     first.addText('Daily thought');
     first.setTime('text', '18:00');
     first.attach(sock);
@@ -118,6 +146,35 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
     assert.equal(publisher.getState().videoTime, '06:00');
 });
 
+test('does not report success when WhatsApp rejects the Status with smax-invalid 479', async t => {
+    const publisher = makePublisher(t);
+    const sent = [];
+    const sock = makeStatusSocket(sent, { error: '479' });
+    publisher.saveVideo(Buffer.from('sample video bytes'));
+
+    await assert.rejects(
+        publisher.postNow('video', sock),
+        /error 479 \(smax-invalid\)/
+    );
+    assert.equal(sent.length, 1);
+});
+
+test('rejects Status posting when WhatsApp does not acknowledge the send', async t => {
+    const publisher = makePublisher(t, { statusAckTimeoutMs: 5 });
+    const sent = [];
+    const ws = new EventEmitter();
+    const sock = {
+        ws,
+        sendMessage: async (jid, content, options) => {
+            sent.push({ jid, content, options });
+            return { key: { remoteJid: jid, fromMe: true, id: 'MUSHII_NO_ACK' } };
+        },
+    };
+    publisher.saveVideo(Buffer.from('sample video bytes'));
+
+    await assert.rejects(publisher.postNow('video', sock), /not confirmed/);
+});
+
 test('a fixed project video auto-enables and posts daily without a setup command', async t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-fixed-status-'));
     const dataDir = path.join(root, 'data');
@@ -135,7 +192,7 @@ test('a fixed project video auto-enables and posts daily without a setup command
         log: () => {},
     });
     const sent = [];
-    const sock = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
+    const sock = makeStatusSocket(sent);
 
     assert.equal(publisher.getState().videoEnabled, true);
     assert.equal(publisher.getState().videoSource, 'fixed asset');
@@ -147,5 +204,6 @@ test('a fixed project video auto-enables and posts daily without a setup command
     assert.equal(sent[0].jid, 'status@broadcast');
     assert.equal(sent[0].content.video.url, fixedVideo);
     assert.equal(sent[0].content.caption, DEFAULT_VIDEO_CAPTION);
+    assert.equal(sent[0].options.broadcast, true);
     publisher.stop();
 });
