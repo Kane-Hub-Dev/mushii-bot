@@ -66,3 +66,7 @@ See [LICENSE](LICENSE) for the existing license and attribution.
 MUSHII's hosting is supported by Enzonic's Community Grants program.
 
 **Powered by Enzonic**: https://enzonic.com/grants
+
+## Automatic WhatsApp Status Publishing
+
+MUSHII can publish a fixed MP4 status every day at 18:00 Africa/Kigali. Add your video to `assets/auto-status/daily-video.mp4`; the publisher detects the file and enables daily posting automatically, without requiring `.autopost video`. The video file is included in deployments when committed to the repository. The evening text rotation remains configurable with `.autopost text add <message>` and defaults to 19:00 Africa/Kigali. Use `.autopost` to view status and controls.
