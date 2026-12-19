@@ -88,7 +88,7 @@ module.exports = {
             if (action === 'status' || !action) {
                 const current = publisher.getState();
                 const synced = global.mushiiStatusContacts instanceof Set ? global.mushiiStatusContacts.size : 0;
-                return reply('👥 *MUSHII contacts*\\nImported from VCF: *' + current.importedContacts + '*\\nReceived from WhatsApp sync: *' + synced + '*\\n\\nImported numbers are matched to WhatsApp LIDs where Baileys has a mapping. Numbers without a verified WhatsApp mapping are not sent in Status audience. Contacts stay private in server data.');
+                return reply('👥 *MUSHII contacts*\nImported from VCF: *' + current.importedContacts + '*\nReceived from WhatsApp sync: *' + synced + '*\n\nImported numbers are matched to WhatsApp LIDs where Baileys has a mapping. Numbers without a verified WhatsApp mapping are not sent in Status audience. Contacts stay private in server data.');
             }
             if (action === 'clear' || action === 'remove') {
                 const cleared = publisher.clearImportedContacts();
@@ -117,7 +117,7 @@ module.exports = {
                         return reply('❌ No valid phone numbers found in that VCF. Rwanda local numbers like 078XXXXXXX and international numbers like +25078XXXXXXX are supported.');
                     }
                     const result = publisher.importContacts(parsed.numbers);
-                    return reply('✅ *VCF import complete*\\nNew numbers added: *' + result.added + '*\\nTotal imported: *' + result.total + '*\\nDuplicate numbers ignored: *' + (parsed.numbers.length - result.added) + '*\\nInvalid phone fields skipped: *' + parsed.skipped + '*\\n\\nMUSHII will use imported numbers only when WhatsApp/Baileys can resolve them to valid Status recipient IDs. Existing synced contacts and your WhatsApp session were not changed.');
+                    return reply('✅ *VCF import complete*\nNew numbers added: *' + result.added + '*\nTotal imported: *' + result.total + '*\nDuplicate numbers ignored: *' + (parsed.numbers.length - result.added) + '*\nInvalid phone fields skipped: *' + parsed.skipped + '*\n\nMUSHII will use imported numbers only when WhatsApp/Baileys can resolve them to valid Status recipient IDs. Existing synced contacts and your WhatsApp session were not changed.');
                 } catch (error) {
                     return reply('❌ Could not import the VCF: ' + error.message);
                 }
@@ -213,9 +213,9 @@ module.exports = {
                 const syncedContacts = Math.max(0, result.recipientCount - 1);
                 const unresolved = Number(global.mushiiStatusUnresolvedContacts) || 0;
                 const audienceNote = unresolved > 0
-                    ? '\\n⚠️ ' + unresolved + ' synced contact(s) still have no LID mapping. This list is not your full phone address book.'
+                    ? '\n⚠️ ' + unresolved + ' synced contact(s) still have no LID mapping. This list is not your full phone address book.'
                     : '';
-                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + syncedContacts + ' synced contact(s) + your account.' + audienceNote + '\\nCheck Updates → My Status.');
+                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + syncedContacts + ' synced contact(s) + your account.' + audienceNote + '\nCheck Updates → My Status.');
             } catch (error) {
                 return reply('❌ ' + error.message);
             }
