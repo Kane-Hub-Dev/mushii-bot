@@ -234,3 +234,34 @@ test('rejects non-YouTube URLs before starting yt-dlp', async t => {
     assert.equal(calls.length, 0);
     assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
+
+test('passes a private cookies file to yt-dlp without exposing its contents', async t => {
+    const tempRoot = await createTempRoot(t);
+    const cookiesFile = path.join(tempRoot, 'youtube-cookies.txt');
+    await fs.writeFile(cookiesFile, '# Netscape HTTP Cookie File\\n.youtube.com\\tTRUE\\t/\\tTRUE\\t0\\tVISITOR_INFO1_LIVE\\tfake-session-value\\n');
+    const { calls, execFileImpl } = fakeExecFile();
+
+    await withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, {
+        tempRoot,
+        execFileImpl,
+        cookiesFile
+    });
+
+    const cookieIndex = calls[0].args.indexOf('--cookies');
+    assert.notEqual(cookieIndex, -1);
+    assert.equal(calls[0].args[cookieIndex + 1], cookiesFile);
+    assert.equal(calls[0].args.includes('fake-session-value'), false);
+    assert.equal((await fs.stat(cookiesFile)).mode & 0o077, 0);
+});
+
+test('explains how to configure cookies when YouTube blocks the server IP', async t => {
+    const tempRoot = await createTempRoot(t);
+    const { execFileImpl } = fakeExecFile({
+        downloadError: new Error("Command failed: yt-dlp ERROR: Sign in to confirm you're not a bot.")
+    });
+
+    await assert.rejects(
+        withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, { tempRoot, execFileImpl }),
+        /YouTube blocked this server IP\\. Configure YTDLP_COOKIES_FILE/
+    );
+});
