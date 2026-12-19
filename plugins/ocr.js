@@ -1,6 +1,6 @@
 'use strict';
 const axios = require('axios');
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 module.exports = {
     commands:    ['ocr', 'readtext', 'textfromimage'],
@@ -9,9 +9,20 @@ module.exports = {
     group:       true,
     private:     true,
     run: async (sock, message, args, { sender, contextInfo }) => {
-        const quoted = message.message?.extendedTextMessage?.contextInfo?.quotedMessage
-            || message.message?.imageMessage;
-        const imgMsg = quoted?.imageMessage || (message.message?.imageMessage);
+        const quoteContext = message.message?.extendedTextMessage?.contextInfo;
+        const quoted = quoteContext?.quotedMessage;
+        const imgMsg = quoted?.imageMessage || message.message?.imageMessage;
+        const mediaMessage = quoted?.imageMessage
+            ? {
+                key: {
+                    remoteJid: message.key.remoteJid,
+                    id: quoteContext?.stanzaId || message.key.id,
+                    fromMe: false,
+                    ...(quoteContext?.participant ? { participant: quoteContext.participant } : {}),
+                },
+                message: quoted,
+            }
+            : message;
         if (!imgMsg) {
             return sock.sendMessage(sender, {
                 text: '🖼️ Please reply to an image to extract its text.\nExample: Reply to image with .ocr',
@@ -20,9 +31,13 @@ module.exports = {
         }
         await sock.sendMessage(sender, { text: '⏳ Extracting text from image...', contextInfo }, { quoted: message });
         try {
-            const stream = await downloadContentFromMessage(imgMsg, 'image');
-            let buf = Buffer.from([]);
-            for await (const chunk of stream) buf = Buffer.concat([buf, chunk]);
+            const buf = await downloadMediaMessage(
+                mediaMessage,
+                'buffer',
+                {},
+                { reuploadRequest: sock.updateMediaMessage }
+            );
+            if (!Buffer.isBuffer(buf) || buf.length === 0) throw new Error('Downloaded image is empty');
             const b64 = buf.toString('base64');
             const { data } = await axios.post(
                 'https://api.ocr.space/parse/image',
