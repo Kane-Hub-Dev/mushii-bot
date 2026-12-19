@@ -52,6 +52,26 @@ function platformLabel(platform) {
     return (platform || 'social media').replace(/^./, c => c.toUpperCase());
 }
 
+function nativeDownloaderFor(url, format) {
+    let host;
+    try {
+        host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    } catch {
+        return null;
+    }
+
+    if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return require('./tiktok');
+    if (host === 'instagram.com' || host.endsWith('.instagram.com')) {
+        const plugins = require('./instagram');
+        return Array.isArray(plugins) ? plugins.find(plugin => plugin.commands?.includes('ig')) : plugins;
+    }
+    if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.watch') return require('./facebook');
+    if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') {
+        return format === 'mp3' ? require('./music') : require('./ytmp4');
+    }
+    return null;
+}
+
 function apiErrorMessage(error) {
     const status = error?.response?.status;
     if (status === 429) return 'The downloader is busy. Please wait a moment and try again.';
@@ -101,10 +121,6 @@ module.exports = {
         const formatArg = (args.at(-1) || '').toLowerCase();
         const format = formatArg === 'mp3' || formatArg === 'mp4' ? formatArg : 'mp4';
 
-        if (!API_ORIGIN) {
-            return reply('⏳ The external social-media download connector is disabled. MUSHII direct music and YouTube commands remain available; a native downloader can be added separately.');
-        }
-
         if ((!url && !searchText) || (url && url.length > MAX_URL_LENGTH) || (searchText && searchText.length > MAX_QUERY_LENGTH)) {
             return reply([
                 `📥 *Universal Downloader*`,
@@ -119,6 +135,23 @@ module.exports = {
 
         if (url && !SUPPORTED_HOSTS.test(url)) {
             return reply('❌ Unsupported link. This API currently supports YouTube, TikTok, Instagram, Facebook, and X links.');
+        }
+
+        if (!API_ORIGIN) {
+            // Native one-off downloads work without a separate API host. Keep
+            // silent auto-download off here to avoid two duplicate fallbacks.
+            if (silent) {
+                return reply('⏳ Automatic downloads need DOWNLOADER_API_URL. Use .download <link> for a one-off native download.');
+            }
+            const nativePlugin = url ? nativeDownloaderFor(url, format) : null;
+            if (nativePlugin?.run) {
+                const isYoutube = /youtube\.com|youtu\.be/i.test(url);
+                const command = isYoutube && format === 'mp3' ? 'play' : String(ctx.command || 'download').toLowerCase();
+                return nativePlugin.run(sock, message, [url], { ...ctx, command });
+            }
+            return reply(searchMode
+                ? '⏳ YouTube search downloads need DOWNLOADER_API_URL. Use .play <song name> for native YouTube audio.'
+                : '⏳ This link has no native MUSHII downloader. Configure DOWNLOADER_API_URL for this platform.');
         }
 
         if (!silent) await reply(`⏳ Resolving ${searchMode ? 'YouTube search' : 'media'} as ${format.toUpperCase()}...`);
