@@ -11,6 +11,7 @@ const {
     createAutoStatusPublisher,
     DEFAULT_VIDEO_CAPTION,
     getKigaliClock,
+    getStatusJidList,
     normalizeStatusJid,
     isValidTime,
 } = require('../lib/auto-status-publisher');
@@ -40,6 +41,54 @@ test('normalizes PN and LID recipient JIDs and strips device suffixes', () => {
     assert.equal(normalizeStatusJid('123456789:8@lid'), '123456789@lid');
     assert.equal(normalizeStatusJid('status@broadcast'), null);
     assert.equal(normalizeStatusJid('123@g.us'), null);
+});
+
+test('Status audience uses synced contacts only and includes the sender PN', async t => {
+    const previousContacts = global.mushiiStatusContacts;
+    const previousLidMap = global.lidJidMap;
+    const previousPhoneCache = global.lidPhoneCache;
+    t.after(() => {
+        if (previousContacts === undefined) delete global.mushiiStatusContacts;
+        else global.mushiiStatusContacts = previousContacts;
+        if (previousLidMap === undefined) delete global.lidJidMap;
+        else global.lidJidMap = previousLidMap;
+        if (previousPhoneCache === undefined) delete global.lidPhoneCache;
+        else global.lidPhoneCache = previousPhoneCache;
+    });
+
+    global.mushiiStatusContacts = new Set([
+        '1111111111:4@s.whatsapp.net',
+        '2222222222@lid',
+    ]);
+    // These caches may contain historical LID mappings from messages. They
+    // must not independently add people to the Status audience.
+    global.lidJidMap = new Map([
+        ['3333333333@lid', '3333333333@s.whatsapp.net'],
+    ]);
+    global.lidPhoneCache = new Map([
+        ['4444444444@lid', '4444444444'],
+    ]);
+
+    const sock = {
+        user: {
+            id: '250700000000:10@s.whatsapp.net',
+            lid: '250700000000@lid',
+        },
+        signalRepository: {
+            lidMapping: {
+                getLIDForPN: async jid => jid === '1111111111@s.whatsapp.net'
+                    ? '1111111111:2@lid'
+                    : null,
+            },
+        },
+    };
+
+    const recipients = await getStatusJidList(sock);
+    assert.deepEqual(recipients, [
+        '1111111111@lid',
+        '2222222222@lid',
+        '250700000000@s.whatsapp.net',
+    ]);
 });
 
 function makePublisher(t, options = {}) {
