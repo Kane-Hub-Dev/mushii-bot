@@ -33,13 +33,14 @@ module.exports = {
             return reply([
                 '🌱 *MUSHII Auto Status Publisher*',
                 '',
-                '📹 *Daily video:* ' + (state.videoEnabled && state.videoReady ? 'ON' : 'OFF') + ' — ' + state.videoTime + ' Kigali time',
+                '📹 *Daily video:* ' + (state.videoEnabled && state.videoReady ? 'ON' : 'OFF') + ' — ' + state.videoTime + ' Kigali time' + (state.videoSource === 'fixed asset' ? ' (fixed project file)' : ''),
                 '📝 *Evening text:* ' + (state.textEnabled && state.texts.length ? 'ON' : 'OFF') + ' — ' + state.textTime + ' Kigali time',
                 '💬 *Saved text messages:* ' + state.texts.length,
                 '🕒 *Timezone:* Africa/Kigali',
                 '',
                 '*Setup commands:*',
-                '• Reply to a video with .autopost video to save it for daily posting.',
+                '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
+                '• Optional: reply to a video with .autopost video to save it under app data instead.',
                 '• .autopost text add <message> — add a message to the evening rotation.',
                 '• .autopost time video 18:00 — change video posting time.',
                 '• .autopost time text 19:00 — change text posting time.',
@@ -66,6 +67,9 @@ module.exports = {
                 }
             }
             if (action === 'clear' || action === 'remove') {
+                if (publisher.getState().videoSource === 'fixed asset') {
+                    return reply('📹 The fixed video is part of the project. Remove assets/auto-status/daily-video.mp4 from the repository to stop automatic posting.');
+                }
                 publisher.removeVideo();
                 return reply('🗑️ Saved daily video removed. Automatic video posting is OFF.');
             }
