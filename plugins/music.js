@@ -1,7 +1,7 @@
 'use strict';
 
 const yts = require('yt-search');
-const { isYoutubeUrl, withCobaltMedia } = require('../lib/cobalt-downloader');
+const { isYoutubeUrl, createTunelioDownload } = require('../lib/tunelio-downloader');
 
 const FALLBACK_THUMBNAIL = 'https://files.catbox.moe/5uli5p.jpeg';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -178,9 +178,9 @@ async function searchYoutube(query, options = {}) {
 
 function createMusicPlugin(deps = {}) {
     const searchTrack = typeof deps.searchYoutube === 'function' ? deps.searchYoutube : searchYoutube;
-    const downloadMedia = typeof deps.withCobaltMedia === 'function'
-        ? deps.withCobaltMedia
-        : withCobaltMedia;
+    const downloadMedia = typeof deps.createTunelioDownload === 'function'
+        ? deps.createTunelioDownload
+        : createTunelioDownload;
 
     return {
         commands:    ['play', 'music', 'song', 'ytmp3', 'ytsong', 'ytaudio'],
@@ -224,21 +224,22 @@ function createMusicPlugin(deps = {}) {
                 }, { quoted: message });
 
                 const safeName = String(track.title || 'Audio').replace(/[^\w\s-]/g, '').trim().slice(0, 50) || 'audio';
-                await downloadMedia(track.url, 'audio', async ({ filePath }) => {
-                    await sock.sendMessage(sender, {
-                        audio:    { url: filePath },
-                        mimetype: 'audio/mpeg',
-                        ptt:      false,
-                        contextInfo
-                    }, { quoted: message });
+                const media = await downloadMedia(track.url, 'audio');
+                const mediaUrl = media.url;
+                const filename = media.filename || `${safeName}.mp3`;
+                await sock.sendMessage(sender, {
+                    audio:    { url: mediaUrl },
+                    mimetype: 'audio/mpeg',
+                    ptt:      false,
+                    contextInfo
+                }, { quoted: message });
 
-                    await sock.sendMessage(sender, {
-                        document: { url: filePath },
-                        mimetype: 'audio/mpeg',
-                        fileName: `${safeName}.mp3`,
-                        contextInfo
-                    }, { quoted: message });
-                });
+                await sock.sendMessage(sender, {
+                    document: { url: mediaUrl },
+                    mimetype: 'audio/mpeg',
+                    fileName: filename,
+                    contextInfo
+                }, { quoted: message });
 
             } catch (err) {
                 await sock.sendMessage(sender, {
