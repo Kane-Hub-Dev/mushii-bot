@@ -142,7 +142,7 @@ module.exports = {
             if (silent) return;
             if (format === 'mp3') {
                 const musicPlugin = require('./music');
-                return musicPlugin.run(sock, message, searchText.split(/\\s+/), { ...ctx, command: 'play' });
+                return musicPlugin.run(sock, message, searchText.trim().split(' ').filter(Boolean), { ...ctx, command: 'play' });
             }
 
             try {
