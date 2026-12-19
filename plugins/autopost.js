@@ -42,7 +42,7 @@ module.exports = {
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
                 '• .autopost text add <message> — add a message to the evening rotation.',
-                '• .autopost time video 18:00 — change video posting time.',
+                '• .autopost time video 06:00 — change video posting time.',
                 '• .autopost time text 19:00 — change text posting time.',
                 '',
                 '*Controls:*',
@@ -125,7 +125,7 @@ module.exports = {
                 publisher.setTime(kind, value);
                 return reply('⏰ ' + kind + ' status time set to ' + value + ' Africa/Kigali.');
             } catch (error) {
-                return reply('❌ ' + error.message + '\nUsage: .autopost time video 18:00 or .autopost time text 19:00.');
+                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time text 19:00.');
             }
         }
 
