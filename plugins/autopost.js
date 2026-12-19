@@ -2,6 +2,30 @@
 
 const { dlBuffer } = require('../lib/dlmedia');
 const publisher = require('../lib/auto-status-publisher');
+const { parseVCardContacts } = require('../lib/vcard-contacts');
+const { MAX_VCARD_BYTES } = require('../lib/auto-status-publisher');
+
+function unwrapMessage(content) {
+    let current = content || {};
+    for (let i = 0; i < 4; i++) {
+        if (current.ephemeralMessage?.message) current = current.ephemeralMessage.message;
+        else if (current.viewOnceMessage?.message) current = current.viewOnceMessage.message;
+        else if (current.documentWithCaptionMessage?.message) current = current.documentWithCaptionMessage.message;
+        else break;
+    }
+    return current;
+}
+
+function getDocumentMessage(message) {
+    const content = unwrapMessage(message?.message);
+    if (content.documentMessage) return content.documentMessage;
+    const quoted = unwrapMessage(
+        content.extendedTextMessage?.contextInfo?.quotedMessage
+        || content.imageMessage?.contextInfo?.quotedMessage
+        || content.videoMessage?.contextInfo?.quotedMessage
+    );
+    return quoted.documentMessage || null;
+}
 
 function getVideoMessage(message) {
     const content = message?.message || {};
@@ -36,12 +60,15 @@ module.exports = {
                 '📹 *Daily video:* ' + (state.videoEnabled && state.videoReady ? 'ON' : 'OFF') + ' — ' + state.videoTime + ' Kigali time' + (state.videoSource === 'fixed asset' ? ' (fixed project file)' : ''),
                 '📝 *Evening text:* ' + (state.textEnabled && state.texts.length ? 'ON' : 'OFF') + ' — ' + state.textTime + ' Kigali time',
                 '💬 *Saved text messages:* ' + state.texts.length,
+                '👥 *Imported VCF contacts:* ' + state.importedContacts,
                 '🕒 *Timezone:* Africa/Kigali',
                 '',
                 '*Setup commands:*',
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
                 '• .autopost text add <message> — add a message to the evening rotation.',
+                '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
+                '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
                 '• .autopost time text 19:00 — change text posting time.',
                 '',
@@ -55,6 +82,47 @@ module.exports = {
                 '',
                 'Video and text are separate daily Status posts. Scheduled posts resume after reconnect without repeating a post already recorded for that day.'
             ].join('\n'));
+        }
+
+        if (section === 'contacts') {
+            if (action === 'status' || !action) {
+                const current = publisher.getState();
+                const synced = global.mushiiStatusContacts instanceof Set ? global.mushiiStatusContacts.size : 0;
+                return reply('👥 *MUSHII contacts*\\nImported from VCF: *' + current.importedContacts + '*\\nReceived from WhatsApp sync: *' + synced + '*\\n\\nImported numbers are matched to WhatsApp LIDs where Baileys has a mapping. Numbers without a verified WhatsApp mapping are not sent in Status audience. Contacts stay private in server data.');
+            }
+            if (action === 'clear' || action === 'remove') {
+                const cleared = publisher.clearImportedContacts();
+                return reply('🗑️ Cleared imported VCF numbers. Total imported: ' + cleared.total + '. WhatsApp-synced contacts were not changed.');
+            }
+            if (action === 'import') {
+                const document = getDocumentMessage(message);
+                if (!document) {
+                    return reply('📇 Send a .vcf file as a WhatsApp document with caption *.autopost contacts import*, or reply to the VCF document with *.autopost contacts import*.');
+                }
+                const fileName = String(document.fileName || '').toLowerCase();
+                const mimeType = String(document.mimetype || '').toLowerCase();
+                if (!fileName.endsWith('.vcf') && !['text/vcard', 'text/x-vcard', 'text/directory'].includes(mimeType)) {
+                    return reply('❌ That document does not look like a VCF contact file. Please send a .vcf file as a document.');
+                }
+                if (Number(document.fileLength) > MAX_VCARD_BYTES) {
+                    return reply('❌ VCF file is too large. Maximum supported size is 3 MB.');
+                }
+                try {
+                    const buffer = await dlBuffer(document, 'document');
+                    if (buffer.length > MAX_VCARD_BYTES) {
+                        return reply('❌ VCF file is too large. Maximum supported size is 3 MB.');
+                    }
+                    const parsed = parseVCardContacts(buffer);
+                    if (parsed.numbers.length === 0) {
+                        return reply('❌ No valid phone numbers found in that VCF. Rwanda local numbers like 078XXXXXXX and international numbers like +25078XXXXXXX are supported.');
+                    }
+                    const result = publisher.importContacts(parsed.numbers);
+                    return reply('✅ *VCF import complete*\\nNew numbers added: *' + result.added + '*\\nTotal imported: *' + result.total + '*\\nDuplicate numbers ignored: *' + (parsed.numbers.length - result.added) + '*\\nInvalid phone fields skipped: *' + parsed.skipped + '*\\n\\nMUSHII will use imported numbers only when WhatsApp/Baileys can resolve them to valid Status recipient IDs. Existing synced contacts and your WhatsApp session were not changed.');
+                } catch (error) {
+                    return reply('❌ Could not import the VCF: ' + error.message);
+                }
+            }
+            return reply('Usage: .autopost contacts import | status | clear');
         }
 
         if (section === 'video') {
