@@ -21,16 +21,26 @@ function main() {
     }
 
     try {
-        // The VCF is read locally and never copied, uploaded, or logged.
-        const input = fs.readFileSync(path.resolve(inputPath));
+        const resolvedInputPath = path.resolve(inputPath);
+        if (resolvedInputPath === outputPath) {
+            throw new Error('Input and output paths must be different.');
+        }
+
+        // The VCF is read locally. No VCF, names, or other fields are copied,
+        // uploaded, logged, or written to an intermediate file.
+        const input = fs.readFileSync(resolvedInputPath);
         const parsed = parseVCardContacts(input);
         const encrypted = encodePhoneNumbers(parsed.numbers);
-        const output = JSON.stringify(encrypted.envelope, null, 2) + '\n';
+        const serialized = JSON.stringify(encrypted.envelope, null, 2) + '\n';
 
         fs.mkdirSync(path.dirname(outputPath), { recursive: true });
         const temporaryPath = `${outputPath}.${process.pid}.${Date.now()}.tmp`;
         try {
-            fs.writeFileSync(temporaryPath, output, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+            fs.writeFileSync(temporaryPath, serialized, {
+                encoding: 'utf8',
+                mode: 0o600,
+                flag: 'wx',
+            });
             fs.renameSync(temporaryPath, outputPath);
         } finally {
             try { fs.rmSync(temporaryPath, { force: true }); } catch {}
@@ -40,7 +50,7 @@ function main() {
         process.stdout.write(`VCF cards scanned: ${parsed.cards}\n`);
         process.stdout.write(`Unique valid phone numbers encrypted: ${encrypted.count}\n`);
         process.stdout.write(`Invalid phone fields skipped: ${parsed.skipped}\n`);
-        process.stdout.write(`Encrypted output: ${outputPath}\n\n`);
+        process.stdout.write('Encrypted file saved successfully.\n\n');
         process.stdout.write('ONE-TIME ENCRYPTION KEY — copy it directly into Enzonic private environment variables. Do not commit or share it:\n');
         process.stdout.write(`${encrypted.keyHex}\n\n`);
         process.stdout.write('The key was not written to disk. Keep a secure backup; it cannot be recovered from the encrypted file.\n');
