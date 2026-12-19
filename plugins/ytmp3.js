@@ -1,11 +1,11 @@
 'use strict';
 
-const playdl = require('play-dl');
-const { isYoutubeUrl, withDownloadedMedia } = require('../lib/youtube-media');
+const path = require('node:path');
+const { isYoutubeUrl, withCobaltMedia } = require('../lib/cobalt-downloader');
 
 module.exports = {
     commands:    ['ytvid-audio', 'ytaudio2'],
-    description: 'Download YouTube audio as MP3 by URL',
+    description: 'Download YouTube audio as MP3 through the configured Cobalt API',
     permission:  'public',
     group:       true,
     private:     true,
@@ -14,37 +14,27 @@ module.exports = {
         const url = args[0];
         if (!isYoutubeUrl(url)) {
             return sock.sendMessage(sender, {
-                text: '🎵 Please provide a valid YouTube URL.\nExample: `.ytmp3 https://youtu.be/dQw4w9WgXcQ`',
+                text: '🎵 Please provide a valid YouTube URL.\\nExample: `.ytmp3 https://youtu.be/dQw4w9WgXcQ`',
                 contextInfo
             }, { quoted: message });
         }
 
-        await sock.sendMessage(sender, { text: '⏳ Fetching audio...', contextInfo }, { quoted: message });
+        await sock.sendMessage(sender, { text: '⏳ Fetching audio from the media API...', contextInfo }, { quoted: message });
 
         try {
-            let title = 'Audio', artist = 'Unknown', duration = '';
-            try {
-                const info = await playdl.video_info(url);
-                const d = info.video_details;
-                title    = d.title || title;
-                artist   = d.channel?.name || artist;
-                duration = d.durationRaw || '';
-            } catch {}
-
-            await withDownloadedMedia(url, 'audio', async ({ filePath }) => {
+            await withCobaltMedia(url, 'audio', async ({ filePath, filename, metadata }) => {
+                const title = metadata.title || path.parse(filename || 'Audio').name || 'Audio';
                 await sock.sendMessage(sender, {
                     audio:    { url: filePath },
                     mimetype: 'audio/mpeg',
                     ptt:      false,
                     contextInfo
                 }, { quoted: message });
+                await sock.sendMessage(sender, {
+                    text: `🎵 *${title}*\\n${metadata.artist || 'YouTube audio'}`,
+                    contextInfo
+                }, { quoted: message });
             });
-
-            await sock.sendMessage(sender, {
-                text: `🎵 *${title}*\n🎤 ${artist}  •  ⏱ ${duration}`,
-                contextInfo
-            }, { quoted: message });
-
         } catch (err) {
             await sock.sendMessage(sender, {
                 text: `❌ Audio download failed: ${err.message}`,
