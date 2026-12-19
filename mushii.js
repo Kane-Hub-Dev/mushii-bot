@@ -498,7 +498,7 @@ async function connectToWhatsApp() {
     // broadcasts. It is not written to disk and is rebuilt from Baileys sync/events.
     function rememberMushiiStatusContact(value) {
         if (typeof value !== 'string') return;
-        const match = value.trim().match(/^([^@]+)@(s\\.whatsapp\\.net|lid)$/);
+        const match = value.trim().match(/^([^@]+)@(s\.whatsapp\.net|lid)$/);
         if (!match) return;
         const user = match[1].split(':')[0];
         if (!user) return;
