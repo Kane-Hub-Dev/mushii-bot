@@ -7,6 +7,8 @@ const os = require('os');
 const path = require('path');
 const { EventEmitter } = require('node:events');
 
+const { parseVCardContacts, normalizePhoneNumber } = require('../lib/vcard-contacts');
+
 const {
     createAutoStatusPublisher,
     DEFAULT_VIDEO_CAPTION,
@@ -61,9 +63,11 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
         '1111111111@lid',
         '2222222222@lid',
         '250700000000@lid',
+        '250700000001@lid',
         '3333333333@s.whatsapp.net',
     ]);
 
+    global.mushiiImportedStatusContacts = new Set(['+250700000001', '+250700000002']);
     const sock = {
         user: {
             id: '250700000000:10@s.whatsapp.net',
@@ -74,6 +78,8 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
                 getLIDForPN: async jid => ({
                     '1111111111@s.whatsapp.net': '1111111111:2@lid',
                     '3333333333@s.whatsapp.net': null,
+                    '250700000001@s.whatsapp.net': '250700000001@lid',
+                    '250700000002@s.whatsapp.net': null,
                 })[jid] || null,
             },
         },
@@ -86,7 +92,7 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
         '250700000000@lid',
     ]);
     assert.ok(recipients.every(jid => jid.endsWith('@lid')));
-    assert.equal(global.mushiiStatusUnresolvedContacts, 1);
+    assert.equal(global.mushiiStatusUnresolvedContacts, 2);\n    delete global.mushiiImportedStatusContacts;
 });
 function makePublisher(t, options = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-'));
@@ -100,6 +106,35 @@ function makePublisher(t, options = {}) {
         ...options,
     });
 }
+
+test('normalizes Rwanda local and international phone numbers', () => {
+    assert.equal(normalizePhoneNumber('0788 123 456'), '+250788123456');
+    assert.equal(normalizePhoneNumber('788123456'), '+250788123456');
+    assert.equal(normalizePhoneNumber('+1 (202) 555-0123'), '+12025550123');
+    assert.equal(normalizePhoneNumber('tel:+44 20 7123 4567'), '+442071234567');
+    assert.equal(normalizePhoneNumber('123'), null);
+});
+
+test('parses and deduplicates phone numbers from folded VCF cards', () => {
+    const vcf = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'FN:Test Contact',
+        'TEL;TYPE=CELL:+250 788 123 456',
+        'TEL;TYPE=HOME:0788-123-456',
+        'END:VCARD',
+        'BEGIN:VCARD',
+        'VERSION:4.0',
+        'FN:Another Contact',
+        'item1.TEL;TYPE=cell:tel:+1-202-555-0123',
+        'END:VCARD',
+    ].join('\\r\\n');
+    const parsed = parseVCardContacts(vcf);
+    assert.equal(parsed.cards, 2);
+    assert.deepEqual(parsed.numbers, ['+250788123456', '+12025550123']);
+    assert.equal(parsed.phoneFields, 3);
+    assert.equal(parsed.skipped, 0);
+});
 
 test('Kigali clock uses the configured local timezone', () => {
     const clock = getKigaliClock(new Date('2026-12-19T16:00:00.000Z'));
@@ -144,6 +179,24 @@ test('video and text statuses post at their separate daily times and do not repe
     assert.deepEqual(duplicate, []);
     assert.equal(sent.length, 2);
     publisher.stop();
+});
+
+test('persists imported VCF contact numbers without storing names', t => {
+    const publisher = makePublisher(t);
+    const result = publisher.importContacts(['+250788123456', '0788123456', '+12025550123', 'bad']);
+    assert.deepEqual(result, { added: 2, total: 2, skipped: 1 });
+    assert.equal(publisher.getState().importedContacts, 2);
+    const restored = createAutoStatusPublisher({
+        dataDir: path.dirname(publisher.videoFile),
+        assetDir: path.join(path.dirname(publisher.videoFile), 'empty-assets'),
+        setInterval: () => ({ unref() {} }),
+        clearInterval: () => {},
+        log: () => {},
+    });
+    assert.equal(restored.getState().importedContacts, 2);
+    assert.deepEqual([...global.mushiiImportedStatusContacts].sort(), ['+12025550123', '+250788123456']);
+    restored.clearImportedContacts();
+    assert.equal(restored.getState().importedContacts, 0);
 });
 
 test('daily posting markers persist after a new publisher instance is created', async t => {
