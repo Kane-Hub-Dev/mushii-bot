@@ -73,6 +73,7 @@ const P = require('pino');
 const { handleMessages } = require('./handler');
 const { markPrimarySocket } = require('./lib/socket-authorization');
 const { handleStatusBroadcast } = require('./lib/statusManager');
+const autoStatusPublisher = require('./lib/auto-status-publisher');
 const { isDuplicateMessage, rememberMessageIfContent } = require('./lib/message-gate');
 const {
     createPrivateMessageCache,
@@ -604,6 +605,7 @@ async function connectToWhatsApp() {
             sessionPageState.pairingNumber = null;
             // Stop the keep-alive ping for this socket — a new one starts on reconnect
             if (_keepAliveTimer) { clearInterval(_keepAliveTimer); _keepAliveTimer = null; }
+            autoStatusPublisher.detach(sock);
 
             const statusCode = lastDisconnect?.error?.output?.statusCode;
             const reason     = lastDisconnect?.error?.message || '';
@@ -664,6 +666,7 @@ async function connectToWhatsApp() {
             // identifier for the bot's own account is sock.user.lid, so we store
             // it here to use as the definitive owner check in handler.js.
             global.botJid = sock.user.id;
+            autoStatusPublisher.attach(sock);
             sessionPageState.accountNumber = String(sock.user.id || '').split('@')[0].replace(/:\d+$/, '').replace(/\D/g, '');
             const rawNum = sock.user.id.includes(':')
                 ? sock.user.id.split(':')[0]
