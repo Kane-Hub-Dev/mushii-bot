@@ -92,7 +92,8 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
         '250700000000@lid',
     ]);
     assert.ok(recipients.every(jid => jid.endsWith('@lid')));
-    assert.equal(global.mushiiStatusUnresolvedContacts, 2);\n    delete global.mushiiImportedStatusContacts;
+    assert.equal(global.mushiiStatusUnresolvedContacts, 2);
+    delete global.mushiiImportedStatusContacts;
 });
 function makePublisher(t, options = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-'));
@@ -128,7 +129,7 @@ test('parses and deduplicates phone numbers from folded VCF cards', () => {
         'FN:Another Contact',
         'item1.TEL;TYPE=cell:tel:+1-202-555-0123',
         'END:VCARD',
-    ].join('\\r\\n');
+    ].join('\r\n');
     const parsed = parseVCardContacts(vcf);
     assert.equal(parsed.cards, 2);
     assert.deepEqual(parsed.numbers, ['+250788123456', '+12025550123']);
@@ -182,23 +183,31 @@ test('video and text statuses post at their separate daily times and do not repe
 });
 
 test('persists imported VCF contact numbers without storing names', t => {
-    const publisher = makePublisher(t);
-    const result = publisher.importContacts(['+250788123456', '0788123456', '+12025550123', 'bad']);
-    assert.deepEqual(result, { added: 2, total: 2, skipped: 1 });
-    assert.equal(publisher.getState().importedContacts, 2);
-    const restored = createAutoStatusPublisher({
-        dataDir: path.dirname(publisher.videoFile),
-        assetDir: path.join(path.dirname(publisher.videoFile), 'empty-assets'),
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-vcf-import-'));
+    const previousImported = global.mushiiImportedStatusContacts;
+    t.after(() => {
+        fs.rmSync(dir, { recursive: true, force: true });
+        if (previousImported === undefined) delete global.mushiiImportedStatusContacts;
+        else global.mushiiImportedStatusContacts = previousImported;
+    });
+    const options = {
+        dataDir: dir,
+        assetDir: path.join(dir, 'empty-assets'),
         setInterval: () => ({ unref() {} }),
         clearInterval: () => {},
         log: () => {},
-    });
+    };
+    const publisher = createAutoStatusPublisher(options);
+    const result = publisher.importContacts(['+250788123456', '0788123456', '+12025550123', 'bad']);
+    assert.deepEqual(result, { added: 2, total: 2, skipped: 1 });
+    assert.equal(publisher.getState().importedContacts, 2);
+
+    const restored = createAutoStatusPublisher(options);
     assert.equal(restored.getState().importedContacts, 2);
     assert.deepEqual([...global.mushiiImportedStatusContacts].sort(), ['+12025550123', '+250788123456']);
     restored.clearImportedContacts();
     assert.equal(restored.getState().importedContacts, 0);
 });
-
 test('daily posting markers persist after a new publisher instance is created', async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-persist-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
