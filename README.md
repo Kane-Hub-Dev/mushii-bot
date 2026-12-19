@@ -25,9 +25,9 @@ MUSHII brings games, music search, and public-media downloads to WhatsApp chats.
 
 Use `.help <command>` for command details.
 
-The social-media `.download` connector is optional and disabled until `DOWNLOADER_API_URL` is configured. Direct `.play`, `.ytmp3`, and `.ytmp4` commands are separate features.
+YouTube commands `.play`, `.ytmp3`, and `.ytmp4` use a Cobalt API instance configured with `COBALT_API_URL`; set `COBALT_API_KEY` when that instance requires an API key. MUSHII requests tunneled media through Cobalt and does not require a YouTube cookies file or a local `yt-dlp` executable. The official Cobalt API is intended to be self-hosted or used with an instance owner's permission; there is no generally available public API endpoint.
 
-For hosted YouTube downloads, MUSHII can use a private Netscape-format cookies file through `YTDLP_COOKIES_FILE` when YouTube blocks the server IP. Upload the file to the host's ignored `data/` directory and set the variable to its absolute path (for example, `/home/container/data/youtube-cookies.txt`). Never commit, paste into chat, or expose this file: it contains account session credentials. Export a fresh file from a browser signed in to YouTube when required.
+The social-media `.download` connector remains optional and is disabled until `DOWNLOADER_API_URL` is configured. It is separate from the Cobalt API used by YouTube commands.
 
 ## Setup
 
