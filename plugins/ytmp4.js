@@ -14,7 +14,7 @@ module.exports = {
         const url = args[0];
         if (!isYoutubeUrl(url)) {
             return sock.sendMessage(sender, {
-                text: '🎬 Please provide a valid YouTube URL.\\nExample: `.ytmp4 https://youtu.be/dQw4w9WgXcQ`',
+                text: '🎬 Please provide a valid YouTube URL.\nExample: `.ytmp4 https://youtu.be/dQw4w9WgXcQ`',
                 contextInfo
             }, { quoted: message });
         }
@@ -29,7 +29,7 @@ module.exports = {
                 await sock.sendMessage(sender, {
                     video:   { url: filePath },
                     fileName: filename,
-                    caption: `▶️ *${title}*\\n👤 ${artist}${duration ? `  •  ⏱ ${duration}` : ''}`,
+                    caption: `▶️ *${title}*\n👤 ${artist}${duration ? `  •  ⏱ ${duration}` : ''}`,
                     contextInfo
                 }, { quoted: message });
             });
