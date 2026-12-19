@@ -238,7 +238,7 @@ test('rejects non-YouTube URLs before starting yt-dlp', async t => {
 test('passes a private cookies file to yt-dlp without exposing its contents', async t => {
     const tempRoot = await createTempRoot(t);
     const cookiesFile = path.join(tempRoot, 'youtube-cookies.txt');
-    await fs.writeFile(cookiesFile, '# Netscape HTTP Cookie File\\n.youtube.com\\tTRUE\\t/\\tTRUE\\t0\\tVISITOR_INFO1_LIVE\\tfake-session-value\\n');
+    await fs.writeFile(cookiesFile, '# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tVISITOR_INFO1_LIVE\tfake-session-value\n');
     const { calls, execFileImpl } = fakeExecFile();
 
     await withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, {
@@ -262,6 +262,6 @@ test('explains how to configure cookies when YouTube blocks the server IP', asyn
 
     await assert.rejects(
         withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, { tempRoot, execFileImpl }),
-        /YouTube blocked this server IP\\. Configure YTDLP_COOKIES_FILE/
+        /YouTube blocked this server IP\. Configure YTDLP_COOKIES_FILE/
     );
 });
