@@ -798,13 +798,20 @@ async function connectToWhatsApp() {
 
     async function saveMedia(message, msgType, sockLocal, caption) {
         try {
-            const stream = await downloadContentFromMessage(
-                message.message[msgType],
-                msgType.replace('Message', '')
-            );
+            const mediaContent = message?.message?.[msgType];
+            if (!mediaContent) throw new Error('Status media payload is missing');
 
-            let buffer = Buffer.from([]);
-            for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
+            // Pass the original WAMessage key so Baileys can request a fresh
+            // upload when WhatsApp's original media URL has expired.
+            const buffer = await baileys.downloadMediaMessage(
+                message,
+                'buffer',
+                {},
+                { reuploadRequest: sockLocal.updateMediaMessage }
+            );
+            if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+                throw new Error('Downloaded status media is empty');
+            }
 
             const extMap = {
                 imageMessage: 'jpg',
