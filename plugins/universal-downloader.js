@@ -102,7 +102,7 @@ module.exports = {
             const action = String(args[0] || 'status').toLowerCase();
             if (action === 'on' || action === 'enable') {
                 autoDownloadChats.add(jid); saveAutoDownloadSettings();
-                return reply('✅ Auto-download enabled. Public social links will receive both MP4 video and MP3 audio.');
+                return reply('✅ Auto-download enabled. Public social links except YouTube will receive both MP4 video and MP3 audio. Use .download for YouTube.');
             }
             if (action === 'off' || action === 'disable') {
                 autoDownloadChats.delete(jid); saveAutoDownloadSettings();
@@ -258,7 +258,7 @@ module.exports = {
         // not trigger a second automatic video/audio pair.
         if (!input || /^[^a-zA-Z0-9]/.test(input) || /^(?:hey\s+)?(?:mushii|agent|download|dl|autodl)\b/i.test(input)) return;
         const url = extractUrl(input);
-        if (!url) return;
+        if (!url || /(?:youtube[.]com|youtu[.]be)/i.test(url)) return;
         if (typeof ctx.reply === 'function') await ctx.reply('⏳ Auto-download detected. Fetching MP4 video and MP3 audio...');
         await module.exports.run(sock, message, [url, 'mp4'], { ...ctx, silent: true, command: 'download' });
         await module.exports.run(sock, message, [url, 'mp3'], { ...ctx, silent: true, command: 'download' });
