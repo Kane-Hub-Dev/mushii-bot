@@ -132,8 +132,8 @@ module.exports = {
         if (section === 'test') {
             const kind = action;
             try {
-                await publisher.postNow(kind, sock);
-                return reply('✅ Test ' + kind + ' status published now.');
+                const result = await publisher.postNow(kind, sock);
+                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + result.recipientCount + ' contact(s). Check Updates → My Status.');
             } catch (error) {
                 return reply('❌ ' + error.message);
             }
