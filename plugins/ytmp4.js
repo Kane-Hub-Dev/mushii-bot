@@ -14,7 +14,7 @@ module.exports = {
         const url = args[0];
         if (!isYoutubeUrl(url)) {
             return sock.sendMessage(sender, {
-                text: '🎬 Please provide a valid YouTube URL.\\nExample: `.ytmp4 https://youtu.be/dQw4w9WgXcQ`',
+                text: '🎬 Please provide a valid YouTube URL.\nExample: `.ytmp4 https://youtu.be/dQw4w9WgXcQ`',
                 contextInfo
             }, { quoted: message });
         }
@@ -27,7 +27,7 @@ module.exports = {
             await sock.sendMessage(sender, {
                 video:   { url: media.url },
                 fileName: media.filename,
-                caption: `▶️ *${title}*\\nQuality: ${media.quality || '720p'}`,
+                caption: `▶️ *${title}*\nQuality: ${media.quality || '720p'}`,
                 contextInfo
             }, { quoted: message });
         } catch (err) {
