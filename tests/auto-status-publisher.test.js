@@ -43,7 +43,7 @@ test('normalizes PN and LID recipient JIDs and strips device suffixes', () => {
     assert.equal(normalizeStatusJid('123@g.us'), null);
 });
 
-test('Status audience uses synced contacts only and includes the sender PN', async t => {
+test('Status audience prefers known PN JIDs, keeps unmapped LIDs, ignores historical caches, and includes the sender once', async t => {
     const previousContacts = global.mushiiStatusContacts;
     const previousLidMap = global.lidJidMap;
     const previousPhoneCache = global.lidPhoneCache;
@@ -57,16 +57,18 @@ test('Status audience uses synced contacts only and includes the sender PN', asy
     });
 
     global.mushiiStatusContacts = new Set([
-        '1111111111:4@s.whatsapp.net',
+        '1111111111@s.whatsapp.net',
+        '1111111111@lid',
         '2222222222@lid',
+        '250700000000@lid',
+        '3333333333@lid',
     ]);
-    // These caches may contain historical LID mappings from messages. They
-    // must not independently add people to the Status audience.
+    // Historical caches must not independently add people to the audience.
     global.lidJidMap = new Map([
-        ['3333333333@lid', '3333333333@s.whatsapp.net'],
+        ['4444444444@lid', '4444444444@s.whatsapp.net'],
     ]);
     global.lidPhoneCache = new Map([
-        ['4444444444@lid', '4444444444'],
+        ['5555555555@lid', '5555555555'],
     ]);
 
     const sock = {
@@ -76,21 +78,25 @@ test('Status audience uses synced contacts only and includes the sender PN', asy
         },
         signalRepository: {
             lidMapping: {
-                getLIDForPN: async jid => jid === '1111111111@s.whatsapp.net'
-                    ? '1111111111:2@lid'
-                    : null,
+                getPNForLID: async jid => ({
+                    '1111111111@lid': '1111111111@s.whatsapp.net',
+                    '2222222222@lid': '2222222222@s.whatsapp.net',
+                })[jid] || null,
+                getLIDForPN: async () => {
+                    throw new Error('Status recipient resolution must not convert PN JIDs to LIDs.');
+                },
             },
         },
     };
 
     const recipients = await getStatusJidList(sock);
     assert.deepEqual(recipients, [
-        '1111111111@lid',
-        '2222222222@lid',
+        '1111111111@s.whatsapp.net',
+        '2222222222@s.whatsapp.net',
+        '3333333333@lid',
         '250700000000@s.whatsapp.net',
     ]);
 });
-
 function makePublisher(t, options = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -205,6 +211,19 @@ test('does not report success when WhatsApp rejects the Status with smax-invalid
     await assert.rejects(
         publisher.postNow('video', sock),
         /error 479 \(smax-invalid\)/
+    );
+    assert.equal(sent.length, 1);
+});
+
+test('reports recipient address types when WhatsApp rejects a Status with error 400', async t => {
+    const publisher = makePublisher(t);
+    const sent = [];
+    const sock = makeStatusSocket(sent, { error: '400' });
+    publisher.saveVideo(Buffer.from('sample video bytes'));
+
+    await assert.rejects(
+        publisher.postNow('video', sock),
+        /server error 400\. Status recipients: 0 PN, 2 LID\./
     );
     assert.equal(sent.length, 1);
 });
