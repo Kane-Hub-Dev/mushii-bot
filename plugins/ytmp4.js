@@ -1,11 +1,11 @@
 'use strict';
 
-const playdl = require('play-dl');
-const { isYoutubeUrl, withDownloadedMedia } = require('../lib/youtube-media');
+const path = require('node:path');
+const { isYoutubeUrl, withCobaltMedia } = require('../lib/cobalt-downloader');
 
 module.exports = {
     commands:    ['ytmp4', 'ytvideo', 'ytv', 'yt', 'youtube'],
-    description: 'Download YouTube video (up to 10 min)',
+    description: 'Download YouTube video through the configured Cobalt API',
     permission:  'public',
     group:       true,
     private:     true,
@@ -14,39 +14,25 @@ module.exports = {
         const url = args[0];
         if (!isYoutubeUrl(url)) {
             return sock.sendMessage(sender, {
-                text: '🎬 Please provide a valid YouTube URL.\nExample: `.ytmp4 https://youtu.be/dQw4w9WgXcQ`',
+                text: '🎬 Please provide a valid YouTube URL.\\nExample: `.ytmp4 https://youtu.be/dQw4w9WgXcQ`',
                 contextInfo
             }, { quoted: message });
         }
 
-        await sock.sendMessage(sender, { text: '⏳ Fetching video...', contextInfo }, { quoted: message });
+        await sock.sendMessage(sender, { text: '⏳ Fetching video from the media API...', contextInfo }, { quoted: message });
 
         try {
-            let title = 'Video', artist = 'Unknown', duration = '', durationSec = 0;
-            try {
-                const info = await playdl.video_info(url);
-                const d = info.video_details;
-                title       = d.title || title;
-                artist      = d.channel?.name || artist;
-                duration    = d.durationRaw || '';
-                durationSec = d.durationInSec || 0;
-            } catch {}
-
-            if (durationSec > 600) {
-                return sock.sendMessage(sender, {
-                    text: '❌ Video too long (max 10 minutes). Use `.play` for audio only.',
-                    contextInfo
-                }, { quoted: message });
-            }
-
-            await withDownloadedMedia(url, 'video', async ({ filePath }) => {
+            await withCobaltMedia(url, 'video', async ({ filePath, filename, metadata }) => {
+                const title = metadata.title || path.parse(filename || 'Video').name || 'Video';
+                const artist = metadata.artist || 'Unknown';
+                const duration = metadata.duration || '';
                 await sock.sendMessage(sender, {
                     video:   { url: filePath },
-                    caption: `▶️ *${title}*\n👤 ${artist}  •  ⏱ ${duration}`,
+                    fileName: filename,
+                    caption: `▶️ *${title}*\\n👤 ${artist}${duration ? `  •  ⏱ ${duration}` : ''}`,
                     contextInfo
                 }, { quoted: message });
             });
-
         } catch (err) {
             await sock.sendMessage(sender, {
                 text: `❌ Video download failed: ${err.message}`,
