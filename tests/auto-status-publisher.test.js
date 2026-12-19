@@ -89,6 +89,7 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
     assert.deepEqual(recipients, [
         '1111111111@lid',
         '2222222222@lid',
+        '250700000001@lid',
         '250700000000@lid',
     ]);
     assert.ok(recipients.every(jid => jid.endsWith('@lid')));
