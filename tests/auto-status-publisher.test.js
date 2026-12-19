@@ -38,6 +38,26 @@ function makeStatusSocket(sent, ackAttrs = {}) {
     };
 }
 
+test('defaults to an enabled English evening text rotation at 23:00 Kigali time', t => {
+    const publisher = makePublisher(t);
+    const state = publisher.getState();
+    assert.equal(state.textTime, '23:00');
+    assert.equal(state.textEnabled, true);
+    assert.equal(state.texts.length, 7);
+    assert.ok(state.texts.every(value => /^[\\x00-\\x7F]*$/.test(value)));
+});
+
+test('clearing the evening rotation stays cleared after a reload', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-clear-text-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const options = { dataDir: dir, assetDir: path.join(dir, 'empty'), setInterval: () => ({ unref() {} }), clearInterval: () => {}, log: () => {} };
+    const publisher = createAutoStatusPublisher(options);
+    publisher.clearTexts();
+    const restored = createAutoStatusPublisher(options);
+    assert.equal(restored.getState().texts.length, 0);
+    assert.equal(restored.getState().textEnabled, false);
+});
+
 test('normalizes PN and LID recipient JIDs and strips device suffixes', () => {
     assert.equal(normalizeStatusJid('250700000000:4@s.whatsapp.net'), '250700000000@s.whatsapp.net');
     assert.equal(normalizeStatusJid('123456789:8@lid'), '123456789@lid');
@@ -151,7 +171,7 @@ test('posting times accept valid 24-hour HH:MM values only', () => {
 });
 
 test('video and text statuses post at their separate daily times and do not repeat that day', async t => {
-    const publisher = makePublisher(t, { random: () => 0 });
+    const publisher = makePublisher(t, { random: () => 0.8 });
     const sent = [];
     const sock = makeStatusSocket(sent);
 
@@ -172,12 +192,12 @@ test('video and text statuses post at their separate daily times and do not repe
     assert.equal(sent[0].options.broadcast, true);
     assert.deepEqual(sent[0].options.statusJidList, ['250700000000@lid', '250711111111@lid']);
 
-    const textOnly = await publisher.tick(new Date('2026-12-19T17:00:00.000Z'));
+    const textOnly = await publisher.tick(new Date('2026-12-19T21:00:00.000Z'));
     assert.deepEqual(textOnly, ['text']);
     assert.equal(sent.length, 2);
     assert.equal(sent[1].content.text, 'Have a peaceful evening 🌙');
 
-    const duplicate = await publisher.tick(new Date('2026-12-19T18:00:00.000Z'));
+    const duplicate = await publisher.tick(new Date('2026-12-19T21:30:00.000Z'));
     assert.deepEqual(duplicate, []);
     assert.equal(sent.length, 2);
     publisher.stop();
@@ -254,6 +274,9 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
         log: () => {},
     });
     assert.equal(publisher.getState().videoTime, '06:00');
+    assert.equal(publisher.getState().textTime, '23:00');
+    assert.equal(publisher.getState().textEnabled, true);
+    assert.equal(publisher.getState().texts.length, 7);
 });
 
 test('does not report success when WhatsApp rejects the Status with smax-invalid 479', async t => {
