@@ -1,5 +1,5 @@
 'use strict';
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 module.exports = {
     commands:    ['tojpeg', 'toimg', 'stickertoimg', 'unwebp'],
@@ -11,6 +11,17 @@ module.exports = {
         const ctx        = message.message?.extendedTextMessage?.contextInfo;
         const quoted     = ctx?.quotedMessage;
         const stickerMsg = quoted?.stickerMessage || message.message?.stickerMessage;
+        const mediaMessage = quoted?.stickerMessage
+            ? {
+                key: {
+                    remoteJid: message.key.remoteJid,
+                    id: ctx?.stanzaId || message.key.id,
+                    fromMe: false,
+                    ...(ctx?.participant ? { participant: ctx.participant } : {}),
+                },
+                message: quoted,
+            }
+            : message;
         if (!stickerMsg) {
             return sock.sendMessage(sender, {
                 text: '🖼️ Reply to a sticker with .tojpeg to convert it.',
@@ -18,9 +29,13 @@ module.exports = {
             }, { quoted: message });
         }
         try {
-            const stream = await downloadContentFromMessage(stickerMsg, 'sticker');
-            let buf = Buffer.from([]);
-            for await (const chunk of stream) buf = Buffer.concat([buf, chunk]);
+            const buf = await downloadMediaMessage(
+                mediaMessage,
+                'buffer',
+                {},
+                { reuploadRequest: sock.updateMediaMessage }
+            );
+            if (!Buffer.isBuffer(buf) || buf.length === 0) throw new Error('Downloaded sticker is empty');
             await sock.sendMessage(sender, {
                 image:    buf,
                 mimetype: 'image/webp',
