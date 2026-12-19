@@ -128,7 +128,8 @@ module.exports = {
                 `Usage: ${prefix}download <url> [mp3|mp4]`,
                 `YouTube search: ${prefix}download search <name> [mp3|mp4]`,
                 '',
-                'Supported by this API: YouTube, TikTok, Instagram, Facebook, and X.',
+                'YouTube uses MUSHII’s local yt-dlp downloader (no API credits).',
+                'TikTok, Instagram, Facebook, and X require DOWNLOADER_API_URL.',
                 'Only public, accessible posts can be downloaded.'
             ].join('\n'));
         }
