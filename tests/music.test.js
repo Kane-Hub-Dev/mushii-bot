@@ -213,7 +213,7 @@ test('play reports search failures gracefully without attempting a download', as
         searchYoutube: async () => {
             throw Object.assign(new Error('network unavailable'), { code: 'SEARCH_FAILED' });
         },
-        createTunelioDownload: async () => { downloaded = true; }
+        downloadYoutubeMedia: async () => { downloaded = true; }
     });
 
     await plugin.run(sock, { key: { id: 'm1' } }, ['test', 'song'], {
@@ -233,7 +233,7 @@ test('play reports empty search results separately from failures', async () => {
         searchYoutube: async () => {
             throw Object.assign(new Error('No results found for: unknown song'), { code: 'NO_RESULTS' });
         },
-        createTunelioDownload: async () => {
+        downloadYoutubeMedia: async () => {
             throw new Error('download should not start');
         }
     });
@@ -258,9 +258,9 @@ test('play keeps the existing download and send workflow for successful searches
             thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
             duration: '3:33'
         }),
-        createTunelioDownload: async (url, type) => {
+        downloadYoutubeMedia: async (url, type) => {
             downloadCalls.push({ url, type });
-            return { url: 'https://download.tunelio.dev/audio.mp3', filename: 'TestSong Name.mp3' };
+            return { path: '/tmp/TestSong Name.mp3', filename: 'TestSong Name.mp3', cleanup: async () => {} };
         }
     });
 
@@ -275,9 +275,9 @@ test('play keeps the existing download and send workflow for successful searches
     assert.equal(sent[1].content.image.url, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
     assert.match(sent[1].content.caption, /Test\/Song: Name\?/);
     assert.match(sent[1].content.caption, /Duration:\* 3:33/);
-    assert.equal(sent[2].content.audio.url, 'https://download.tunelio.dev/audio.mp3');
+    assert.equal(sent[2].content.audio.url, '/tmp/TestSong Name.mp3');
     assert.equal(sent[2].content.mimetype, 'audio/mpeg');
-    assert.equal(sent[3].content.document.url, 'https://download.tunelio.dev/audio.mp3');
+    assert.equal(sent[3].content.document.url, '/tmp/TestSong Name.mp3');
     assert.equal(sent[3].content.fileName, 'TestSong Name.mp3');
 });
 
@@ -308,8 +308,8 @@ test('play reports download failures after a successful search', async () => {
             thumbnail: '',
             duration: '1:00'
         }),
-        createTunelioDownload: async () => {
-            throw new Error('Tunelio API is unavailable');
+        downloadYoutubeMedia: async () => {
+            throw new Error('Local yt-dlp is unavailable');
         }
     });
 
@@ -320,7 +320,7 @@ test('play reports download failures after a successful search', async () => {
 
     assert.equal(sent.length, 3);
     assert.equal(sent[1].content.image.url, 'https://files.catbox.moe/5uli5p.jpeg');
-    assert.equal(sent[2].content.text, '❌ *Download failed:* Tunelio API is unavailable');
+    assert.equal(sent[2].content.text, '❌ *Download failed:* Local yt-dlp is unavailable');
 });
 
 test('music plugin keeps its command registration and metadata', () => {
