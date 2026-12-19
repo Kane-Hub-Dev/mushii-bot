@@ -105,3 +105,34 @@ test('surfaces provider response errors without leaking the API key', async () =
         error => error.message === 'Video cannot be resolved.' && !error.message.includes('must-not-be-shown')
     );
 });
+
+test('surfaces plain-text provider status errors', async () => {
+    const httpClient = { get: async () => ({ data: { status: 'This video is unavailable.' } }) };
+    await assert.rejects(
+        createTunelioDownload('https://youtu.be/dQw4w9WgXcQ', 'audio', {
+            apiKey: 'private-test-key',
+            httpClient
+        }),
+        /This video is unavailable/
+    );
+});
+
+test('rejects a video larger than the WhatsApp video limit when the provider reports its size', async () => {
+    const httpClient = {
+        get: async () => ({
+            data: {
+                status: 'ok',
+                url: 'https://download.tunelio.dev/large.mp4',
+                filename: 'Large video.mp4',
+                file_size: 80 * 1024 * 1024
+            }
+        })
+    };
+    await assert.rejects(
+        createTunelioDownload('https://youtu.be/dQw4w9WgXcQ', 'video', {
+            apiKey: 'private-test-key',
+            httpClient
+        }),
+        /64 MiB WhatsApp video limit/
+    );
+});
