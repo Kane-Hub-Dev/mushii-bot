@@ -30,3 +30,9 @@ replit.md
 /auth_info_baileys/
 /auth_info/
 **/creds.json
+
+# Contact exports and plaintext contact lists must never be committed.
+*.vcf
+*.VCF
+/assets/private/status-contacts.json
+/assets/private/status-contacts.plain.json
