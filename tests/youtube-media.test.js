@@ -175,6 +175,8 @@ test('keeps the validated local file available until sending completes, then cle
         '--no-update', '--js-runtimes', 'node', '--no-playlist', '--no-progress', '-f'
     ]);
     assert.equal(calls[0].options.shell, undefined);
+    assert.equal(calls[0].options.env.TMPDIR, path.join(tempRoot, 'yt-dlp-runtime'));
+    assert.equal(calls[0].options.env.TEMP, path.join(tempRoot, 'yt-dlp-runtime'));
     await assert.rejects(fs.access(sentFile), { code: 'ENOENT' });
     assert.deepEqual(await fs.readdir(tempRoot), []);
 });
