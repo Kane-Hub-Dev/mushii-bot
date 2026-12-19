@@ -776,9 +776,8 @@ async function connectToWhatsApp() {
         for (const m of messages) {
             if (!m.message || !m.key.id) continue;
 
-            rememberMushiiStatusContact(m.key.remoteJid);
-            rememberMushiiStatusContact(m.key.participant);
-
+            // Do not add group-message senders to the Status audience.
+            // Audience membership comes only from contacts/history sync events.
             const rawParticipant = m.key.participant || m.key.remoteJid || '';
             const isPhoneJid = rawParticipant.endsWith('@s.whatsapp.net');
             const senderPhone = isPhoneJid ? rawParticipant.split('@')[0] : '';
