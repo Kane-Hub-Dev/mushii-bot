@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { withDownloadedMedia } = require('../lib/youtube-media');
+const { withDownloadedMedia, ensureYtDlpBinary, ytDlpAssetName } = require('../lib/youtube-media');
 
 async function createTempRoot(t) {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'mushii-youtube-test-'));
@@ -37,6 +37,58 @@ function fakeExecFile({
     };
     return { calls, execFileImpl };
 }
+
+test('selects the standalone yt-dlp asset for supported server platforms', () => {
+    assert.equal(ytDlpAssetName('linux', 'x64'), 'yt-dlp_linux');
+    assert.equal(ytDlpAssetName('linux', 'arm64'), 'yt-dlp_linux_aarch64');
+    assert.equal(ytDlpAssetName('win32', 'x64'), 'yt-dlp.exe');
+    assert.equal(ytDlpAssetName('darwin', 'arm64'), 'yt-dlp_macos');
+    assert.throws(() => ytDlpAssetName('linux', 'ia32'), /not supported/);
+});
+
+test('downloads and caches the standalone yt-dlp binary without requiring a system install', async t => {
+    const binDir = await createTempRoot(t);
+    const urls = [];
+    const fetchImpl = async url => {
+        urls.push(url);
+        return new Response(Buffer.alloc(2048, 1), { status: 200 });
+    };
+
+    const binaryPath = await ensureYtDlpBinary({
+        binDir,
+        platform: 'linux',
+        arch: 'x64',
+        fetchImpl
+    });
+
+    assert.equal(path.basename(binaryPath), 'yt-dlp');
+    assert.equal(urls[0], 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux');
+    assert.equal((await fs.stat(binaryPath)).size, 2048);
+    assert.equal((await fs.stat(binaryPath)).mode & 0o111, 0o111);
+
+    const secondPath = await ensureYtDlpBinary({
+        binDir,
+        platform: 'linux',
+        arch: 'x64',
+        fetchImpl: async () => { throw new Error('should use cached binary'); }
+    });
+    assert.equal(secondPath, binaryPath);
+    assert.equal(urls.length, 1);
+});
+
+test('reports a clear error when the standalone binary cannot be downloaded', async t => {
+    const binDir = await createTempRoot(t);
+    await assert.rejects(
+        ensureYtDlpBinary({
+            binDir,
+            platform: 'linux',
+            arch: 'x64',
+            fetchImpl: async () => new Response('not found', { status: 404 })
+        }),
+        /Could not install yt-dlp automatically: GitHub returned HTTP 404/
+    );
+    assert.deepEqual(await fs.readdir(binDir), []);
+});
 
 test('reports yt-dlp errors and removes the temporary download directory', async t => {
     const tempRoot = await createTempRoot(t);
