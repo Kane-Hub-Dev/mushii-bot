@@ -25,11 +25,13 @@ test('selects official Linux binaries for x64 and arm64 hosts', () => {
     assert.deepEqual(getLinuxAssets('linux', 'x64'), {
         ytDlp: 'yt-dlp_linux',
         ffmpeg: 'ffmpeg-linux-x64.gz',
+        ffprobe: 'ffprobe-linux-x64.gz',
         ffmpegLicense: 'linux-x64.LICENSE'
     });
     assert.deepEqual(getLinuxAssets('linux', 'arm64'), {
         ytDlp: 'yt-dlp_linux_aarch64',
         ffmpeg: 'ffmpeg-linux-arm64.gz',
+        ffprobe: 'ffprobe-linux-arm64.gz',
         ffmpegLicense: 'linux-arm64.LICENSE'
     });
     assert.throws(() => getLinuxAssets('win32', 'x64'), /requires a Linux host/);
