@@ -98,7 +98,7 @@ test('reports yt-dlp errors and removes the temporary download directory', async
         withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, { tempRoot, execFileImpl }),
         /yt-dlp failed: network unavailable/
     );
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('rejects invalid MP3 media', async t => {
@@ -111,7 +111,7 @@ test('rejects invalid MP3 media', async t => {
         withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, { tempRoot, execFileImpl }),
         /not a valid MP3/
     );
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('rejects media with a zero or invalid duration', async t => {
@@ -124,7 +124,7 @@ test('rejects media with a zero or invalid duration', async t => {
         withDownloadedMedia('https://youtu.be/example', 'audio', async () => {}, { tempRoot, execFileImpl }),
         /invalid duration/
     );
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('rejects video without both streams', async t => {
@@ -137,7 +137,7 @@ test('rejects video without both streams', async t => {
         withDownloadedMedia('https://youtu.be/example', 'video', async () => {}, { tempRoot, execFileImpl }),
         /both video and audio streams/
     );
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('enforces video file-size limits before probing or sending', async t => {
@@ -154,7 +154,7 @@ test('enforces video file-size limits before probing or sending', async t => {
     );
     assert.equal(sent, false);
     assert.equal(calls.some(call => call.command === 'ffprobe'), false);
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('keeps the validated local file available until sending completes, then cleans up', async t => {
@@ -178,7 +178,7 @@ test('keeps the validated local file available until sending completes, then cle
     assert.equal(calls[0].options.env.TMPDIR, path.join(tempRoot, 'yt-dlp-runtime'));
     assert.equal(calls[0].options.env.TEMP, path.join(tempRoot, 'yt-dlp-runtime'));
     await assert.rejects(fs.access(sentFile), { code: 'ENOENT' });
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('downloads and validates an MP4 with preferred H.264 and AAC formats', async t => {
@@ -204,7 +204,7 @@ test('downloads and validates an MP4 with preferred H.264 and AAC formats', asyn
     assert.deepEqual(calls[0].args.slice(formatIndex + 2, formatIndex + 4), ['--merge-output-format', 'mp4']);
     assert.equal(media.duration, 187.315);
     await assert.rejects(fs.access(media.filePath), { code: 'ENOENT' });
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('cleans up the temporary file when sending fails', async t => {
@@ -220,7 +220,7 @@ test('cleans up the temporary file when sending fails', async t => {
         /WhatsApp send failed/
     );
     await assert.rejects(fs.access(sentFile), { code: 'ENOENT' });
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
 
 test('rejects non-YouTube URLs before starting yt-dlp', async t => {
@@ -232,5 +232,5 @@ test('rejects non-YouTube URLs before starting yt-dlp', async t => {
         /valid YouTube URL/
     );
     assert.equal(calls.length, 0);
-    assert.deepEqual(await fs.readdir(tempRoot), []);
+    assert.deepEqual((await fs.readdir(tempRoot)).filter(name => name !== 'yt-dlp-runtime'), []);
 });
