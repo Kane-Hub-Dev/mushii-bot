@@ -25,9 +25,9 @@ MUSHII brings games, music search, and public-media downloads to WhatsApp chats.
 
 Use `.help <command>` for command details.
 
-YouTube commands `.play`, `.ytmp3`, and `.ytmp4` use a Cobalt API instance configured with `COBALT_API_URL`; set `COBALT_API_KEY` when that instance requires an API key. MUSHII requests tunneled media through Cobalt and does not require a YouTube cookies file or a local `yt-dlp` executable. The official Cobalt API is intended to be self-hosted or used with an instance owner's permission; there is no generally available public API endpoint.
+YouTube commands `.play`, `.ytmp3`, and `.ytmp4` use the Tunelio developer API. Set `TUNELIO_API_KEY` in your hosting provider's private variables. MUSHII receives a signed media URL and sends it through WhatsApp; no personal YouTube cookies or local `yt-dlp` executable are needed. Keep the API key secret. Tunelio's free trial has a limited credit allowance, so public downloads may require a paid plan after the trial balance is used.
 
-The social-media `.download` connector remains optional and is disabled until `DOWNLOADER_API_URL` is configured. It is separate from the Cobalt API used by YouTube commands.
+The social-media `.download` connector remains optional and is disabled until `DOWNLOADER_API_URL` is configured. It is separate from the Tunelio API used by YouTube commands.
 
 ## Setup
 
