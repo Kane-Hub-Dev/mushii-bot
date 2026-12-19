@@ -6,6 +6,8 @@ const test = require('node:test');
 const {
     BGUTIL_VERSION,
     MAX_VIDEO_BYTES,
+    TOOL_ROOT,
+    DOWNLOAD_ROOT,
     isYoutubeUrl,
     getLinuxAssets,
     buildYtDlpArgs,
@@ -93,4 +95,19 @@ test('maps YouTube server-IP bot checks into a clear user-facing error', () => {
     );
     assert.match(mapYtDlpError(new Error('HTTP Error 403: Forbidden')), /server IP/);
     assert.match(mapYtDlpError(new Error('Requested format is not available')), /compatible media format/);
+});
+
+test('keeps downloader tools and media under the app data directory, not system tmp', () => {
+    const path = require('node:path');
+    const os = require('node:os');
+    assert.equal(TOOL_ROOT, path.join(__dirname, '..', 'data', 'youtube-tools'));
+    assert.equal(DOWNLOAD_ROOT, path.join(__dirname, '..', 'data', 'youtube-downloads'));
+    assert.notEqual(TOOL_ROOT, path.join(os.tmpdir(), 'mushii-youtube-tools-v1'));
+});
+
+test('maps ENOSPC into an actionable Enzonic storage message', () => {
+    assert.match(
+        mapYtDlpError(Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })),
+        /Enzonic storage is full/
+    );
 });
