@@ -51,7 +51,11 @@ test('video and text statuses post at their separate daily times and do not repe
     publisher.addText('Keep moving forward 🌱');
     publisher.attach(sock);
 
-    const videoOnly = await publisher.tick(new Date('2026-12-19T16:00:00.000Z'));
+    assert.equal(publisher.getState().videoTime, '06:00');
+    const beforeVideo = await publisher.tick(new Date('2026-12-19T03:59:00.000Z'));
+    assert.deepEqual(beforeVideo, []);
+
+    const videoOnly = await publisher.tick(new Date('2026-12-19T04:00:00.000Z'));
     assert.deepEqual(videoOnly, ['video']);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].jid, 'status@broadcast');
@@ -94,6 +98,24 @@ test('daily posting markers persist after a new publisher instance is created', 
     second.stop();
 });
 
+test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-migrate-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(dir, 'auto-status-publisher.json'), JSON.stringify({
+        videoTime: '18:00',
+        textTime: '19:00',
+        videoEnabled: true,
+    }));
+
+    const publisher = createAutoStatusPublisher({
+        dataDir: dir,
+        setInterval: () => ({ unref() {} }),
+        clearInterval: () => {},
+        log: () => {},
+    });
+    assert.equal(publisher.getState().videoTime, '06:00');
+});
+
 test('a fixed project video auto-enables and posts daily without a setup command', async t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-fixed-status-'));
     const dataDir = path.join(root, 'data');
@@ -117,7 +139,7 @@ test('a fixed project video auto-enables and posts daily without a setup command
     assert.equal(publisher.getState().videoSource, 'fixed asset');
     publisher.attach(sock);
 
-    const posted = await publisher.tick(new Date('2026-12-19T16:00:00.000Z'));
+    const posted = await publisher.tick(new Date('2026-12-19T04:00:00.000Z'));
     assert.deepEqual(posted, ['video']);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].jid, 'status@broadcast');
