@@ -105,6 +105,7 @@ test('daily posting markers persist after a new publisher instance is created', 
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const options = {
         dataDir: dir,
+        getStatusJidList: async () => ['250700000000@lid', '250711111111@lid'],
         // Isolate this persistence test from the repository's real fixed video asset.
         assetDir: path.join(dir, 'empty-project-assets'),
         setInterval: () => ({ unref() {} }),
@@ -187,6 +188,7 @@ test('a fixed project video auto-enables and posts daily without a setup command
     const publisher = createAutoStatusPublisher({
         dataDir,
         assetDir,
+        getStatusJidList: async () => ['250700000000@lid', '250711111111@lid'],
         setInterval: () => ({ unref() {} }),
         clearInterval: () => {},
         log: () => {},
