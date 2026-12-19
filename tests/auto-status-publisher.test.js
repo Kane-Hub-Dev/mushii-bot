@@ -25,7 +25,7 @@ function makePublisher(t, options = {}) {
 }
 
 test('Kigali clock uses the configured local timezone', () => {
-    const clock = getKigaliClock(new Date('2026-12-19T15:00:00.000Z'));
+    const clock = getKigaliClock(new Date('2026-12-19T16:00:00.000Z'));
     assert.deepEqual(clock, { date: '2026-12-19', time: '18:00' });
 });
 
@@ -50,18 +50,18 @@ test('video and text statuses post at their separate daily times and do not repe
     publisher.addText('Keep moving forward 🌱');
     publisher.attach(sock);
 
-    const videoOnly = await publisher.tick(new Date('2026-12-19T15:00:00.000Z'));
+    const videoOnly = await publisher.tick(new Date('2026-12-19T16:00:00.000Z'));
     assert.deepEqual(videoOnly, ['video']);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].jid, 'status@broadcast');
     assert.ok(sent[0].content.video.url.endsWith('daily-video.mp4'));
 
-    const textOnly = await publisher.tick(new Date('2026-12-19T16:00:00.000Z'));
+    const textOnly = await publisher.tick(new Date('2026-12-19T17:00:00.000Z'));
     assert.deepEqual(textOnly, ['text']);
     assert.equal(sent.length, 2);
     assert.equal(sent[1].content.text, 'Have a peaceful evening 🌙');
 
-    const duplicate = await publisher.tick(new Date('2026-12-19T17:00:00.000Z'));
+    const duplicate = await publisher.tick(new Date('2026-12-19T18:00:00.000Z'));
     assert.deepEqual(duplicate, []);
     assert.equal(sent.length, 2);
     publisher.stop();
@@ -82,12 +82,12 @@ test('daily posting markers persist after a new publisher instance is created', 
     first.addText('Daily thought');
     first.setTime('text', '18:00');
     first.attach(sock);
-    await first.tick(new Date('2026-12-19T15:00:00.000Z'));
+    await first.tick(new Date('2026-12-19T16:00:00.000Z'));
     first.stop();
 
     const second = createAutoStatusPublisher(options);
     second.attach(sock);
-    const again = await second.tick(new Date('2026-12-19T16:00:00.000Z'));
+    const again = await second.tick(new Date('2026-12-19T17:00:00.000Z'));
     assert.deepEqual(again, []);
     assert.equal(sent.length, 1);
     second.stop();
