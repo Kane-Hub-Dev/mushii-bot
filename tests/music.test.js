@@ -320,7 +320,7 @@ test('play reports download failures after a successful search', async () => {
 
     assert.equal(sent.length, 3);
     assert.equal(sent[1].content.image.url, 'https://files.catbox.moe/5uli5p.jpeg');
-    assert.equal(sent[2].content.text, '❌ *Download failed:* yt-dlp failed: network unavailable');
+    assert.equal(sent[2].content.text, '❌ *Download failed:* Cobalt API is unavailable');
 });
 
 test('music plugin keeps its command registration and metadata', () => {
