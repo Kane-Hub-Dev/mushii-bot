@@ -216,6 +216,7 @@ function createMusicPlugin(deps = {}) {
                 }, { quoted: message });
             }
 
+            let media;
             try {
                 await sock.sendMessage(sender, {
                     image:   { url: track.thumbnail || FALLBACK_THUMBNAIL },
@@ -224,7 +225,7 @@ function createMusicPlugin(deps = {}) {
                 }, { quoted: message });
 
                 const safeName = String(track.title || 'Audio').replace(/[^\w\s-]/g, '').trim().slice(0, 50) || 'audio';
-                const media = await downloadMedia(track.url, 'audio', { title: track.title });
+                media = await downloadMedia(track.url, 'audio', { title: track.title });
                 const filename = media.filename || `${safeName}.mp3`;
                 await sock.sendMessage(sender, {
                     audio:    { url: media.path },
