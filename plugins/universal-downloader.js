@@ -137,6 +137,30 @@ module.exports = {
             return reply('❌ Unsupported link. This API currently supports YouTube, TikTok, Instagram, Facebook, and X links.');
         }
 
+        // YouTube search is local too: never send a YouTube search to a credit-based API.
+        if (searchMode) {
+            if (silent) return;
+            if (format === 'mp3') {
+                const musicPlugin = require('./music');
+                return musicPlugin.run(sock, message, searchText.split(/\\s+/), { ...ctx, command: 'play' });
+            }
+
+            try {
+                const yts = require('yt-search');
+                const results = await yts(searchText);
+                const video = Array.isArray(results?.videos)
+                    ? results.videos.find(item => typeof item?.url === 'string' && /(?:youtube[.]com|youtu[.]be)/i.test(item.url))
+                    : null;
+                if (!video) return reply('❌ No YouTube search results were found.');
+                const localPlugin = nativeDownloaderFor(video.url, 'mp4');
+                if (!localPlugin?.run) return reply('❌ MUSHII local YouTube video downloader is unavailable.');
+                return localPlugin.run(sock, message, [video.url], { ...ctx, command: 'ytmp4' });
+            } catch (error) {
+                console.warn('[UniversalDownloader] Local YouTube search failed: ' + error.message);
+                return reply('❌ YouTube search failed: ' + error.message);
+            }
+        }
+
         // YouTube always uses MUSHII's local yt-dlp pipeline for manual requests,
         // even when a separate social-media downloader API is configured.
         if (url && /(?:youtube[.]com|youtu[.]be)/i.test(url)) {
