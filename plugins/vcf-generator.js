@@ -188,7 +188,8 @@ module.exports = {
 
                 buffer = await downloadMediaMessage(
                     { key: quotedKey, message: { documentMessage: docMsg } },
-                    'buffer', {}
+                    'buffer', {},
+                    { reuploadRequest: sock.updateMediaMessage }
                 );
             } catch {
                 try {
