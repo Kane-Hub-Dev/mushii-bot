@@ -40,7 +40,7 @@
     "@replit/connectors-sdk": "^0.2.0",
     "@shineiichijo/marika": "^3.0.1",
     "@vitalets/google-translate-api": "^9.2.1",
-    "@whiskeysockets/baileys": "6.7.24",
+    "@whiskeysockets/baileys": "7.2.3",
     "@xct007/frieren-scraper": "^0.0.2",
     "@xct007/tiktok-scraper": "^1.0.2",
     "axios": "^1.18.0",
