@@ -5,26 +5,16 @@ const publisher = require('../lib/auto-status-publisher');
 const { parseVCardContacts } = require('../lib/vcard-contacts');
 const { MAX_VCARD_BYTES } = require('../lib/auto-status-publisher');
 
-function unwrapMessage(content) {
-    let current = content || {};
-    for (let i = 0; i < 4; i++) {
-        if (current.ephemeralMessage?.message) current = current.ephemeralMessage.message;
-        else if (current.viewOnceMessage?.message) current = current.viewOnceMessage.message;
-        else if (current.documentWithCaptionMessage?.message) current = current.documentWithCaptionMessage.message;
-        else break;
-    }
-    return current;
-}
+const { unwrapMessageContent } = require('../lib/message-utils');
 
 function getDocumentMessage(message) {
-    const content = unwrapMessage(message?.message);
-    if (content.documentMessage) return content.documentMessage;
-    const quoted = unwrapMessage(
-        content.extendedTextMessage?.contextInfo?.quotedMessage
-        || content.imageMessage?.contextInfo?.quotedMessage
-        || content.videoMessage?.contextInfo?.quotedMessage
-    );
-    return quoted.documentMessage || null;
+    const content = unwrapMessageContent(message?.message);
+    if (content?.documentMessage) return content.documentMessage;
+    const quotedRaw = content?.extendedTextMessage?.contextInfo?.quotedMessage
+        || content?.imageMessage?.contextInfo?.quotedMessage
+        || content?.videoMessage?.contextInfo?.quotedMessage;
+    const quoted = unwrapMessageContent(quotedRaw);
+    return quoted?.documentMessage || null;
 }
 
 function getVideoMessage(message) {
