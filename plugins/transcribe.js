@@ -42,7 +42,7 @@ module.exports = {
                 message: quoted
             };
 
-            const buffer = await downloadMediaMessage(quotedMsg, 'buffer', {});
+            const buffer = await downloadMediaMessage(quotedMsg, 'buffer', {}, { reuploadRequest: sock.updateMediaMessage });
             const durationSec = isAudio.seconds || 0;
             const fileSize = buffer.length;
 
