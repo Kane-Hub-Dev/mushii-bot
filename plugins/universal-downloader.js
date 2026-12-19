@@ -146,6 +146,9 @@ module.exports = {
             const nativePlugin = url ? nativeDownloaderFor(url, format) : null;
             if (nativePlugin?.run) {
                 const isYoutube = /youtube\.com|youtu\.be/i.test(url);
+                if (format === 'mp3' && !isYoutube) {
+                    return reply('🎵 MP3 extraction is currently supported for YouTube links only. Use .download <link> mp4 for this platform.');
+                }
                 const command = isYoutube && format === 'mp3' ? 'play' : String(ctx.command || 'download').toLowerCase();
                 return nativePlugin.run(sock, message, [url], { ...ctx, command });
             }
