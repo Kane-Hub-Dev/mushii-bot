@@ -8,6 +8,7 @@ const path = require('path');
 
 const {
     createAutoStatusPublisher,
+    DEFAULT_VIDEO_CAPTION,
     getKigaliClock,
     isValidTime,
 } = require('../lib/auto-status-publisher');
@@ -121,5 +122,6 @@ test('a fixed project video auto-enables and posts daily without a setup command
     assert.equal(sent.length, 1);
     assert.equal(sent[0].jid, 'status@broadcast');
     assert.equal(sent[0].content.video.url, fixedVideo);
+    assert.equal(sent[0].content.caption, DEFAULT_VIDEO_CAPTION);
     publisher.stop();
 });
