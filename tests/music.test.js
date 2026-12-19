@@ -213,7 +213,7 @@ test('play reports search failures gracefully without attempting a download', as
         searchYoutube: async () => {
             throw Object.assign(new Error('network unavailable'), { code: 'SEARCH_FAILED' });
         },
-        withDownloadedMedia: async () => { downloaded = true; }
+        withCobaltMedia: async () => { downloaded = true; }
     });
 
     await plugin.run(sock, { key: { id: 'm1' } }, ['test', 'song'], {
@@ -233,7 +233,7 @@ test('play reports empty search results separately from failures', async () => {
         searchYoutube: async () => {
             throw Object.assign(new Error('No results found for: unknown song'), { code: 'NO_RESULTS' });
         },
-        withDownloadedMedia: async () => {
+        withCobaltMedia: async () => {
             throw new Error('download should not start');
         }
     });
@@ -258,7 +258,7 @@ test('play keeps the existing download and send workflow for successful searches
             thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
             duration: '3:33'
         }),
-        withDownloadedMedia: async (url, type, send) => {
+        withCobaltMedia: async (url, type, send) => {
             downloadCalls.push({ url, type });
             await send({ filePath: '/tmp/mushii-test/media.mp3', duration: 213 });
         }
@@ -308,8 +308,8 @@ test('play reports download failures after a successful search', async () => {
             thumbnail: '',
             duration: '1:00'
         }),
-        withDownloadedMedia: async () => {
-            throw new Error('yt-dlp failed: network unavailable');
+        withCobaltMedia: async () => {
+            throw new Error('Cobalt API is unavailable');
         }
     });
 
