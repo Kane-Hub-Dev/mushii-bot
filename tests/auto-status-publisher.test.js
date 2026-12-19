@@ -92,3 +92,34 @@ test('daily posting markers persist after a new publisher instance is created', 
     assert.equal(sent.length, 1);
     second.stop();
 });
+
+test('a fixed project video auto-enables and posts daily without a setup command', async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-fixed-status-'));
+    const dataDir = path.join(root, 'data');
+    const assetDir = path.join(root, 'assets', 'auto-status');
+    fs.mkdirSync(assetDir, { recursive: true });
+    const fixedVideo = path.join(assetDir, 'daily-video.mp4');
+    fs.writeFileSync(fixedVideo, Buffer.from('fixed video asset'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    const publisher = createAutoStatusPublisher({
+        dataDir,
+        assetDir,
+        setInterval: () => ({ unref() {} }),
+        clearInterval: () => {},
+        log: () => {},
+    });
+    const sent = [];
+    const sock = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
+
+    assert.equal(publisher.getState().videoEnabled, true);
+    assert.equal(publisher.getState().videoSource, 'fixed asset');
+    publisher.attach(sock);
+
+    const posted = await publisher.tick(new Date('2026-12-19T16:00:00.000Z'));
+    assert.deepEqual(posted, ['video']);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].jid, 'status@broadcast');
+    assert.equal(sent[0].content.video.url, fixedVideo);
+    publisher.stop();
+});
