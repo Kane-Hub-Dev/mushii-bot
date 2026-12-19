@@ -77,6 +77,8 @@ test('daily posting markers persist after a new publisher instance is created', 
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const options = {
         dataDir: dir,
+        // Isolate this persistence test from the repository's real fixed video asset.
+        assetDir: path.join(dir, 'empty-project-assets'),
         setInterval: () => ({ unref() {} }),
         clearInterval: () => {},
         log: () => {},
