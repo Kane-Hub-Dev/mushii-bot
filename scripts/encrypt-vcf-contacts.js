@@ -22,7 +22,10 @@ function main() {
 
     try {
         const resolvedInputPath = path.resolve(inputPath);
-        if (resolvedInputPath === outputPath) {
+        const samePath = process.platform === 'win32'
+            ? resolvedInputPath.toLowerCase() === outputPath.toLowerCase()
+            : resolvedInputPath === outputPath;
+        if (samePath) {
             throw new Error('Input and output paths must be different.');
         }
 
