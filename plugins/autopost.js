@@ -129,6 +129,15 @@ module.exports = {
             }
         }
 
+        if (section === 'views' || section === 'viewers') {
+            const stats = publisher.getStatusViewStats();
+            if (!stats) {
+                return reply('👁️ No WhatsApp Status viewer receipts have reached MUSHII yet. A viewer must open the Status with their own Read receipts enabled for WhatsApp to report the view.');
+            }
+            const postedAt = new Date(stats.sentAt).toLocaleString('en-GB', { timeZone: 'Africa/Kigali' });
+            return reply('👁️ *Latest ' + stats.kind + ' Status views*\nConfirmed viewer receipts received by MUSHII: *' + stats.viewerCount + '*\nPosted: ' + postedAt + ' (Africa/Kigali)\n\nOnly viewers whose Read receipts are enabled can be reported by WhatsApp.');
+        }
+
         if (section === 'test') {
             const kind = action;
             try {
