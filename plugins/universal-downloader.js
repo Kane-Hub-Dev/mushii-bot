@@ -139,7 +139,9 @@ module.exports = {
 
         // YouTube always uses MUSHII's local yt-dlp pipeline for manual requests,
         // even when a separate social-media downloader API is configured.
-        if (url && !silent && /(?:youtube[.]com|youtu[.]be)/i.test(url)) {
+        if (url && /(?:youtube[.]com|youtu[.]be)/i.test(url)) {
+            // Never send a silent YouTube auto-download through the external social API.
+            if (silent) return;
             const localPlugin = nativeDownloaderFor(url, format);
             if (localPlugin?.run) {
                 const localCommand = format === 'mp3' ? 'play' : 'download';
