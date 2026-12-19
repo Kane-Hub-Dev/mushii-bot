@@ -43,7 +43,7 @@ test('normalizes PN and LID recipient JIDs and strips device suffixes', () => {
     assert.equal(normalizeStatusJid('123@g.us'), null);
 });
 
-test('Status audience prefers known PN JIDs, keeps unmapped LIDs, ignores historical caches, and includes the sender once', async t => {
+test('Status audience resolves synced PN contacts to LIDs and never mixes namespaces for a LID account', async t => {
     const previousContacts = global.mushiiStatusContacts;
     const previousLidMap = global.lidJidMap;
     const previousPhoneCache = global.lidPhoneCache;
@@ -61,14 +61,7 @@ test('Status audience prefers known PN JIDs, keeps unmapped LIDs, ignores histor
         '1111111111@lid',
         '2222222222@lid',
         '250700000000@lid',
-        '3333333333@lid',
-    ]);
-    // Historical caches must not independently add people to the audience.
-    global.lidJidMap = new Map([
-        ['4444444444@lid', '4444444444@s.whatsapp.net'],
-    ]);
-    global.lidPhoneCache = new Map([
-        ['5555555555@lid', '5555555555'],
+        '3333333333@s.whatsapp.net',
     ]);
 
     const sock = {
@@ -78,24 +71,22 @@ test('Status audience prefers known PN JIDs, keeps unmapped LIDs, ignores histor
         },
         signalRepository: {
             lidMapping: {
-                getPNForLID: async jid => ({
-                    '1111111111@lid': '1111111111@s.whatsapp.net',
-                    '2222222222@lid': '2222222222@s.whatsapp.net',
+                getLIDForPN: async jid => ({
+                    '1111111111@s.whatsapp.net': '1111111111:2@lid',
+                    '3333333333@s.whatsapp.net': null,
                 })[jid] || null,
-                getLIDForPN: async () => {
-                    throw new Error('Status recipient resolution must not convert PN JIDs to LIDs.');
-                },
             },
         },
     };
 
     const recipients = await getStatusJidList(sock);
     assert.deepEqual(recipients, [
-        '1111111111@s.whatsapp.net',
-        '2222222222@s.whatsapp.net',
-        '3333333333@lid',
-        '250700000000@s.whatsapp.net',
+        '1111111111@lid',
+        '2222222222@lid',
+        '250700000000@lid',
     ]);
+    assert.ok(recipients.every(jid => jid.endsWith('@lid')));
+    assert.equal(global.mushiiStatusUnresolvedContacts, 1);
 });
 function makePublisher(t, options = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-'));
@@ -226,6 +217,30 @@ test('reports recipient address types when WhatsApp rejects a Status with error 
         /server error 400\. Status recipients: 0 PN, 2 LID\./
     );
     assert.equal(sent.length, 1);
+});
+
+test('tracks unique read receipts for the most recently posted own Status', async t => {
+    const publisher = makePublisher(t);
+    const sent = [];
+    const sock = makeStatusSocket(sent);
+    publisher.saveVideo(Buffer.from('sample video bytes'));
+    const result = await publisher.postNow('video', sock);
+
+    assert.equal(result.messageId, 'MUSHII_STATUS_1');
+    assert.equal(publisher.getStatusViewStats().viewerCount, 0);
+    assert.equal(publisher.recordStatusViewReceipt(
+        { remoteJid: 'status@broadcast', id: result.messageId, fromMe: true },
+        { userJid: '123456789@lid', readTimestamp: 1766180000 }
+    ), true);
+    assert.equal(publisher.recordStatusViewReceipt(
+        { remoteJid: 'status@broadcast', id: result.messageId, fromMe: true },
+        { userJid: '123456789@lid', readTimestamp: 1766180001 }
+    ), false);
+    assert.equal(publisher.getStatusViewStats().viewerCount, 1);
+    assert.equal(publisher.recordStatusViewReceipt(
+        { remoteJid: 'status@broadcast', id: result.messageId, fromMe: true },
+        { userJid: '987654321@lid', receiptTimestamp: 1766180002 }
+    ), false);
 });
 
 test('rejects Status posting when WhatsApp does not acknowledge the send', async t => {
