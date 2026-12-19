@@ -1,5 +1,5 @@
 'use strict';
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 module.exports = {
     commands:    ['togif', 'gif', 'mp4togif'],
@@ -14,6 +14,17 @@ module.exports = {
         const videoMsg   = quoted?.videoMessage   || message.message?.videoMessage;
         const target     = stickerMsg || videoMsg;
         const typeHint   = stickerMsg ? 'sticker' : 'video';
+        const mediaMessage = target && quoted
+            ? {
+                key: {
+                    remoteJid: message.key.remoteJid,
+                    id: ctx?.stanzaId || message.key.id,
+                    fromMe: false,
+                    ...(ctx?.participant ? { participant: ctx.participant } : {}),
+                },
+                message: quoted,
+            }
+            : message;
         if (!target) {
             return sock.sendMessage(sender, {
                 text: '🎞️ Reply to a sticker or video with .togif to convert it to GIF.',
@@ -22,9 +33,13 @@ module.exports = {
         }
         await sock.sendMessage(sender, { text: '⏳ Converting to GIF...', contextInfo }, { quoted: message });
         try {
-            const stream = await downloadContentFromMessage(target, typeHint);
-            let buf = Buffer.from([]);
-            for await (const chunk of stream) buf = Buffer.concat([buf, chunk]);
+            const buf = await downloadMediaMessage(
+                mediaMessage,
+                'buffer',
+                {},
+                { reuploadRequest: sock.updateMediaMessage }
+            );
+            if (!Buffer.isBuffer(buf) || buf.length === 0) throw new Error('Downloaded media is empty');
             await sock.sendMessage(sender, {
                 video:     buf,
                 gifPlayback: true,
