@@ -137,6 +137,17 @@ module.exports = {
             return reply('❌ Unsupported link. This API currently supports YouTube, TikTok, Instagram, Facebook, and X links.');
         }
 
+        // YouTube always uses MUSHII's local yt-dlp pipeline for manual requests,
+        // even when a separate social-media downloader API is configured.
+        if (url && !silent && /(?:youtube\\.com|youtu\\.be)/i.test(url)) {
+            const localPlugin = nativeDownloaderFor(url, format);
+            if (localPlugin?.run) {
+                const localCommand = format === 'mp3' ? 'play' : 'download';
+                return localPlugin.run(sock, message, [url], { ...ctx, command: localCommand });
+            }
+            return reply('❌ MUSHII local YouTube downloader is unavailable.');
+        }
+
         if (!API_ORIGIN) {
             // Native one-off downloads work without a separate API host. Keep
             // silent auto-download off here to avoid two duplicate fallbacks.
