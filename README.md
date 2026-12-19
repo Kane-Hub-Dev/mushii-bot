@@ -25,7 +25,7 @@ MUSHII brings games, music search, and public-media downloads to WhatsApp chats.
 
 Use `.help <command>` for command details.
 
-YouTube commands `.play`, `.ytmp3`, and `.ytmp4` use a self-hosted downloader on the same Enzonic server. MUSHII installs the official yt-dlp Linux executable and a static FFmpeg binary into the host's temporary directory on first use. A local BgUtils PO-token provider is started on loopback to support YouTube's current verification flow. No third-party downloader API, API key, per-download credits, or personal YouTube cookies are used. Downloads are created as temporary local files, uploaded through WhatsApp, and deleted after sending. The first download can take longer while the local tools are installed.
+YouTube commands `.play`, `.ytmp3`, and `.ytmp4` use a self-hosted downloader on the same Enzonic server. MUSHII installs the official yt-dlp Linux executable and matching static FFmpeg/FFprobe binaries into the host's temporary directory on first use. A local BgUtils PO-token provider is started on loopback to support YouTube's current verification flow. No third-party downloader API, API key, per-download credits, or personal YouTube cookies are used. Downloads are created as temporary local files, uploaded through WhatsApp, and deleted after sending. The first download can take longer while the local tools are installed.
 
 The social-media `.download` connector remains optional and is disabled until `DOWNLOADER_API_URL` is configured. It is separate from the self-hosted YouTube downloader. YouTube may still restrict requests from a hosting-provider IP; PO tokens do not guarantee that every video will be accessible.
 
