@@ -197,13 +197,17 @@ test('runtime Auto React OFF suppresses reactions when config enables them', asy
     assert.equal(getAutoStatusSettings().autoLikeStatus, 'false');
 });
 
-test('unresolved LID authors skip reactions instead of sending invalid recipients', async t => {
+test('LID authors can be reacted to using the original status key without a phone map', async t => {
     setupStatusTest(t, { seen: false, react: true });
     const { sock, calls } = makeSock();
+    const message = makeStatus();
 
-    await handleStatusBroadcast(sock, makeStatus());
+    await handleStatusBroadcast(sock, message);
 
-    assert.equal(calls.sent.length, 0);
+    assert.equal(calls.sent.length, 1);
+    assert.equal(calls.sent[0][0], 'status@broadcast');
+    assert.equal(calls.sent[0][2], undefined);
+    assert.deepEqual(calls.sent[0][1].react.key, message.key);
 });
 
 test('own status echoes and status reactions do not trigger another reaction', async t => {
@@ -245,7 +249,7 @@ test('an own-status echo does not consume a later legitimate status ID', async t
     await handleStatusBroadcast(sock, legitimate);
 
     assert.equal(calls.sent.length, 1);
-    assert.deepEqual(calls.sent[0][2], { statusJidList: [AUTHOR_PHONE] });
+    assert.equal(calls.sent[0][2], undefined);
 });
 
 test('a bare bot LID fallback is not mistaken for a phone identity', async t => {
@@ -260,7 +264,7 @@ test('a bare bot LID fallback is not mistaken for a phone identity', async t => 
     await handleStatusBroadcast(sock, makeStatus({ participantPn: authorPhone }));
 
     assert.equal(calls.sent.length, 1);
-    assert.deepEqual(calls.sent[0][2], { statusJidList: [authorPhone] });
+    assert.equal(calls.sent[0][2], undefined);
 });
 
 test('status unwrapping keeps View Once content opaque', () => {
