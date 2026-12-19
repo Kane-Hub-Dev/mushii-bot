@@ -27,6 +27,8 @@ Use `.help <command>` for command details.
 
 The social-media `.download` connector is optional and disabled until `DOWNLOADER_API_URL` is configured. Direct `.play`, `.ytmp3`, and `.ytmp4` commands are separate features.
 
+For hosted YouTube downloads, MUSHII can use a private Netscape-format cookies file through `YTDLP_COOKIES_FILE` when YouTube blocks the server IP. Upload the file to the host's ignored `data/` directory and set the variable to its absolute path (for example, `/home/container/data/youtube-cookies.txt`). Never commit, paste into chat, or expose this file: it contains account session credentials. Export a fresh file from a browser signed in to YouTube when required.
+
 ## Setup
 
 1. Use Node.js 24.x.
