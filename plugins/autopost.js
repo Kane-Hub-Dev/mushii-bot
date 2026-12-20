@@ -96,12 +96,12 @@ module.exports = {
                 if (args[2] === 'status') {
                     const status = contactVerifier.getStatus(imported);
                     return reply(
-                        '🔎 *WhatsApp contact verification*\\n' +
-                        'Total imported numbers: *' + status.total + '*\\n' +
-                        'Checked so far: *' + status.checked + '*\\n' +
-                        'WhatsApp accounts found: *' + status.whatsapp + '*\\n' +
-                        'Not returned by WhatsApp directory: *' + status.notFound + '*\\n' +
-                        'Still unchecked: *' + status.remaining + '*\\n' +
+                        '🔎 *WhatsApp contact verification*\n' +
+                        'Total imported numbers: *' + status.total + '*\n' +
+                        'Checked so far: *' + status.checked + '*\n' +
+                        'WhatsApp accounts found: *' + status.whatsapp + '*\n' +
+                        'Not returned by WhatsApp directory: *' + status.notFound + '*\n' +
+                        'Still unchecked: *' + status.remaining + '*\n' +
                         'State: *' + (status.complete ? 'COMPLETE' : 'IN PROGRESS') + '*'
                     );
                 }
@@ -109,7 +109,7 @@ module.exports = {
                 if (args[2] === 'reset') {
                     const status = contactVerifier.reset(imported);
                     return reply(
-                        '↩️ Verification progress reset. No imported contacts were deleted.\\n' +
+                        '↩️ Verification progress reset. No imported contacts were deleted.\n' +
                         'Numbers ready to check: *' + status.total + '*'
                     );
                 }
@@ -125,24 +125,24 @@ module.exports = {
                     const result = await contactVerifier.verifyNext(sock, imported, batchSize);
                     if (result.processed === 0 && result.complete) {
                         return reply(
-                            '✅ Verification is already complete.\\n' +
-                            'Total checked: *' + result.checked + '*\\n' +
-                            'WhatsApp accounts found: *' + result.whatsapp + '*\\n' +
+                            '✅ Verification is already complete.\n' +
+                            'Total checked: *' + result.checked + '*\n' +
+                            'WhatsApp accounts found: *' + result.whatsapp + '*\n' +
                             'Not returned by WhatsApp directory: *' + result.notFound + '*'
                         );
                     }
                     return reply(
-                        '🔎 *WhatsApp verification batch complete*\\n' +
-                        'Checked in this batch: *' + result.processed + '*\\n' +
-                        'Total checked: *' + result.checked + ' / ' + result.total + '*\\n' +
-                        'WhatsApp accounts found: *' + result.whatsapp + '*\\n' +
-                        'Not returned by WhatsApp directory: *' + result.notFound + '*\\n' +
-                        'New LID mappings cached: *' + result.mapped + '*\\n' +
-                        'Still unchecked: *' + result.remaining + '*\\n\\n' +
+                        '🔎 *WhatsApp verification batch complete*\n' +
+                        'Checked in this batch: *' + result.processed + '*\n' +
+                        'Total checked: *' + result.checked + ' / ' + result.total + '*\n' +
+                        'WhatsApp accounts found: *' + result.whatsapp + '*\n' +
+                        'Not returned by WhatsApp directory: *' + result.notFound + '*\n' +
+                        'New LID mappings cached: *' + result.mapped + '*\n' +
+                        'Still unchecked: *' + result.remaining + '*\n\n' +
                         (result.complete
                             ? '✅ *Verification complete.*'
                             : 'Send *.autopost contacts verify* again to check the next ' + contactVerifier.DEFAULT_BATCH_SIZE + ' numbers.') +
-                        '\\n\\nNumbers not returned by the directory are not confirmed WhatsApp accounts; this is not proof that a number can never register.'
+                        '\n\nNumbers not returned by the directory are not confirmed WhatsApp accounts; this is not proof that a number can never register.'
                     );
                 } catch (error) {
                     return reply('❌ Contact verification stopped without advancing progress: ' + error.message);
