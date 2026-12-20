@@ -71,7 +71,7 @@ function makeSock(overrides = {}) {
     const sock = {
         user: { id: '250700000000:3@s.whatsapp.net' },
         sendReceipt: async (...args) => { calls.receipts.push(args); },
-        readMessages: async (...args) => { calls.reads.push(args); },
+        readMessages: async keys => { calls.reads.push(keys); },
         sendMessage: async (...args) => { calls.sent.push(args); },
         ...overrides,
     };
