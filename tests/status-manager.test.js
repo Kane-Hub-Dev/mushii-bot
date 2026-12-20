@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const config = require('../config');
 const {
     handleStatusBroadcast,
+    getIncomingStatusKind,
+    isIncomingStatusMessage,
     getAutoStatusSettings,
     getEffectiveStatusFlags,
     normalizePhoneJid,
@@ -77,6 +79,100 @@ function makeSock(overrides = {}) {
     };
     return { sock, calls };
 }
+
+test('detects Baileys 7.2 personal and group Status events independently of remoteJid', () => {
+    const personal = {
+        statusKind: 'personal',
+        key: { id: 'personal-top-level', remoteJid: AUTHOR_PHONE, participant: AUTHOR_LID },
+        message: { conversation: 'personal status' },
+    };
+    const group = {
+        statusKind: 'group',
+        key: { id: 'group-top-level', remoteJid: '12345-67890@g.us', participant: AUTHOR_LID },
+        message: { groupStatusMessageV2: { message: { conversation: 'group status' } } },
+    };
+    const legacy = {
+        key: { id: 'legacy-status', remoteJid: 'status@broadcast', participant: AUTHOR_LID },
+        message: { conversation: 'legacy status' },
+    };
+    const channel = {
+        statusKind: 'channel',
+        key: { id: 'channel-status', remoteJid: '12345@newsletter' },
+        message: { conversation: 'channel status' },
+    };
+
+    assert.equal(getIncomingStatusKind(personal), 'personal');
+    assert.equal(isIncomingStatusMessage(personal), true);
+    assert.equal(getIncomingStatusKind(group), 'group');
+    assert.equal(isIncomingStatusMessage(group), true);
+    assert.equal(getIncomingStatusKind(legacy), 'personal');
+    assert.equal(isIncomingStatusMessage(legacy), true);
+    assert.equal(getIncomingStatusKind(channel), null);
+    assert.equal(isIncomingStatusMessage(channel), false);
+    assert.equal(isIncomingStatusMessage({
+        key: { remoteJid: '12345-67890@g.us' },
+        message: { conversation: 'ordinary group message' },
+    }), false);
+});
+
+test('new top-level personal Status uses its Baileys key for view and status reaction', async t => {
+    setupStatusTest(t, { seen: true, react: true });
+    const { sock, calls } = makeSock();
+    const message = {
+        statusKind: 'personal',
+        key: {
+            id: 'top-level-personal-status',
+            remoteJid: AUTHOR_PHONE,
+            participant: AUTHOR_LID,
+            fromMe: false,
+        },
+        message: { conversation: 'new personal status' },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.reads.length, 1);
+    assert.deepEqual(calls.reads[0], [{
+        ...message.key,
+        participant: AUTHOR_LID,
+        fromMe: false,
+    }]);
+    assert.equal(calls.receipts.length, 0);
+    assert.equal(calls.sent.length, 1);
+    assert.equal(calls.sent[0][0], 'status@broadcast');
+    assert.deepEqual(calls.sent[0][1].react.key, message.key);
+    assert.equal(calls.sent[0][2], undefined);
+});
+
+test('new group Status is read and reacted to in its group context', async t => {
+    setupStatusTest(t, { seen: true, react: true });
+    const { sock, calls } = makeSock();
+    const message = {
+        statusKind: 'group',
+        isGroupStatus: true,
+        key: {
+            id: 'top-level-group-status',
+            remoteJid: '12345-67890@g.us',
+            participant: AUTHOR_LID,
+            fromMe: false,
+        },
+        message: {
+            groupStatusMessageV2: {
+                message: { conversation: 'new group status' },
+            },
+        },
+    };
+
+    await handleStatusBroadcast(sock, message);
+
+    assert.equal(calls.reads.length, 1);
+    assert.deepEqual(calls.reads[0], [message.key]);
+    assert.equal(calls.receipts.length, 0);
+    assert.equal(calls.sent.length, 1);
+    assert.equal(calls.sent[0][0], '12345-67890@g.us');
+    assert.equal(calls.sent[0][1].react.key.participant, AUTHOR_LID);
+    assert.deepEqual(calls.sent[0][2], { groupStatus: true });
+});
 
 test('normalizes phone JIDs without converting LID or broadcast identities', () => {
     assert.equal(
