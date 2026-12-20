@@ -72,7 +72,7 @@ const { createSessionApi } = require('./lib/session-api');
 const P = require('pino');
 const { handleMessages } = require('./handler');
 const { markPrimarySocket } = require('./lib/socket-authorization');
-const { handleStatusBroadcast } = require('./lib/statusManager');
+const { enqueueStatusBroadcast, isIncomingStatusMessage } = require('./lib/statusManager');
 const autoStatusPublisher = require('./lib/auto-status-publisher');
 const { isDuplicateMessage, rememberMessageIfContent } = require('./lib/message-gate');
 const {
@@ -956,9 +956,10 @@ async function connectToWhatsApp() {
 
             for (let m of messages) {
                 const remoteJid = m.key?.remoteJid || '';
+                const isStatusEvent = isIncomingStatusMessage(m);
 
                 // ── Raw arrival log (always on, before any filter) ──────────────
-                if (remoteJid && remoteJid !== 'status@broadcast') {
+                if (!isStatusEvent && remoteJid && remoteJid !== 'status@broadcast') {
                     const _who  = (m.key.participant || remoteJid).split('@')[0];
                     const _chat = remoteJid.endsWith('@g.us') ? `group:${remoteJid.split('@')[0]}` : `dm:${remoteJid.split('@')[0]}`;
                     const hasText = Boolean(m.message?.conversation || m.message?.extendedTextMessage?.text);
@@ -980,9 +981,12 @@ async function connectToWhatsApp() {
                     cacheLidPhone(m.key.senderLid, m.key.senderPn);
                 }
 
-                // ---- STATUS handling (status@broadcast)
-                if (remoteJid === 'status@broadcast') {
-                    await handleStatusBroadcast(sock, m, saveMedia);
+                // ---- Personal and group Status updates. Baileys 7.2.x can
+                // deliver them as top-level <status> stanzas with statusKind,
+                // where key.remoteJid is not necessarily status@broadcast.
+                // Queue view/react work so it cannot stall ordinary message upserts.
+                if (isStatusEvent) {
+                    void enqueueStatusBroadcast(sock, m, saveMedia);
                     continue;
                 }
 
