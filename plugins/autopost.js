@@ -103,13 +103,13 @@ module.exports = {
                     const result = publisher.importContacts(parsed.numbers);
                     const ignored = parsed.numbers.length - result.added;
                     return reply(
-                        '✅ *Server VCF import complete*\\n' +
-                        'VCF cards read: *' + parsed.cards + '*\\n' +
-                        'Unique valid numbers found: *' + parsed.unique + '*\\n' +
-                        'New numbers added: *' + result.added + '*\\n' +
-                        'Total imported in MUSHII: *' + result.total + '*\\n' +
-                        'Duplicates already stored: *' + ignored + '*\\n' +
-                        'Invalid phone fields skipped: *' + parsed.skipped + '*\\n\\n' +
+                        '✅ *Server VCF import complete*\n' +
+                        'VCF cards read: *' + parsed.cards + '*\n' +
+                        'Unique valid numbers found: *' + parsed.unique + '*\n' +
+                        'New numbers added: *' + result.added + '*\n' +
+                        'Total imported in MUSHII: *' + result.total + '*\n' +
+                        'Duplicates already stored: *' + ignored + '*\n' +
+                        'Invalid phone fields skipped: *' + parsed.skipped + '*\n\n' +
                         'Only normalized phone numbers are saved in MUSHII data; contact names are not imported. Numbers will enter the Status audience only when a verified WhatsApp LID mapping exists. The original VCF remains in Enzonic data/private/contacts.vcf.'
                     );
                 } catch (error) {
