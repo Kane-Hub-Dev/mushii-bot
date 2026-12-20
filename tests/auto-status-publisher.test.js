@@ -124,6 +124,46 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
     assert.equal(global.mushiiStatusUnresolvedContacts, 2);
     delete global.mushiiImportedStatusContacts;
 });
+test('resolves imported VCF numbers through MUSHII persisted LID-to-phone cache', async t => {
+    const previousContacts = global.mushiiStatusContacts;
+    const previousImported = global.mushiiImportedStatusContacts;
+    const previousLidCache = global.lidPhoneCache;
+    const previousLidMap = global.lidJidMap;
+    t.after(() => {
+        if (previousContacts === undefined) delete global.mushiiStatusContacts;
+        else global.mushiiStatusContacts = previousContacts;
+        if (previousImported === undefined) delete global.mushiiImportedStatusContacts;
+        else global.mushiiImportedStatusContacts = previousImported;
+        if (previousLidCache === undefined) delete global.lidPhoneCache;
+        else global.lidPhoneCache = previousLidCache;
+        if (previousLidMap === undefined) delete global.lidJidMap;
+        else global.lidJidMap = previousLidMap;
+    });
+
+    global.mushiiStatusContacts = new Set();
+    global.mushiiImportedStatusContacts = new Set(['+250700000001', '+250700000002']);
+    global.lidPhoneCache = new Map([
+        ['250700000001@lid', '250700000001'],
+        ['250700000000@lid', '250700000000'],
+    ]);
+    delete global.lidJidMap;
+
+    const sock = {
+        user: {
+            id: '250700000000:10@s.whatsapp.net',
+            lid: '250700000000@lid',
+        },
+        signalRepository: { lidMapping: {} },
+    };
+
+    const recipients = await getStatusJidList(sock);
+    assert.deepEqual(recipients, [
+        '250700000001@lid',
+        '250700000000@lid',
+    ]);
+    assert.equal(global.mushiiStatusUnresolvedContacts, 1);
+});
+
 function makePublisher(t, options = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
