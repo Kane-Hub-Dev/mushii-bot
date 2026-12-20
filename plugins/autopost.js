@@ -104,14 +104,14 @@ module.exports = {
                         ? '⚠️ *This import exceeds the safety limit. No contacts were imported.*'
                         : '✅ *This import is within the safety limit.* Run .autopost contacts import-server to save it.';
                     return reply(
-                        '📇 *Server VCF preview — nothing imported*\\n' +
-                        'VCF cards read: *' + parsed.cards + '*\\n' +
-                        'Unique valid numbers in file: *' + preview.valid + '*\\n' +
-                        'Already stored in MUSHII: *' + (preview.valid - preview.added) + '*\\n' +
-                        'New numbers to add: *' + preview.added + '*\\n' +
-                        'Current imported total: *' + preview.total + '*\\n' +
-                        'Projected total: *' + preview.projectedTotal + ' / ' + preview.limit + '*\\n' +
-                        'Invalid phone fields skipped: *' + parsed.skipped + '*\\n\\n' +
+                        '📇 *Server VCF preview — nothing imported*\n' +
+                        'VCF cards read: *' + parsed.cards + '*\n' +
+                        'Unique valid numbers in file: *' + preview.valid + '*\n' +
+                        'Already stored in MUSHII: *' + (preview.valid - preview.added) + '*\n' +
+                        'New numbers to add: *' + preview.added + '*\n' +
+                        'Current imported total: *' + preview.total + '*\n' +
+                        'Projected total: *' + preview.projectedTotal + ' / ' + preview.limit + '*\n' +
+                        'Invalid phone fields skipped: *' + parsed.skipped + '*\n\n' +
                         limitStatus
                     );
                 } catch (error) {
