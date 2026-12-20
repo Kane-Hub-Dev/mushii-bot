@@ -123,6 +123,15 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
     ]);
     assert.ok(recipients.every(jid => jid.endsWith('@lid')));
     assert.equal(global.mushiiStatusUnresolvedContacts, 2);
+    assert.deepEqual(global.mushiiStatusAudienceStats, {
+        importedTotal: 2,
+        importedReady: 1,
+        importedUnresolved: 1,
+        syncedContacts: 6,
+        audienceRecipients: 3,
+        selfIncluded: true,
+        addressingMode: 'LID',
+    });
     delete global.mushiiImportedStatusContacts;
 });
 test('resolves imported VCF numbers through MUSHII persisted LID-to-phone cache', async t => {
@@ -163,6 +172,15 @@ test('resolves imported VCF numbers through MUSHII persisted LID-to-phone cache'
         '250700000000@lid',
     ]);
     assert.equal(global.mushiiStatusUnresolvedContacts, 1);
+    assert.deepEqual(global.mushiiStatusAudienceStats, {
+        importedTotal: 2,
+        importedReady: 1,
+        importedUnresolved: 1,
+        syncedContacts: 0,
+        audienceRecipients: 1,
+        selfIncluded: true,
+        addressingMode: 'LID',
+    });
 });
 
 function makePublisher(t, options = {}) {
