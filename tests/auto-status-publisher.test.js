@@ -16,6 +16,7 @@ const {
     getStatusJidList,
     normalizeStatusJid,
     isValidTime,
+    MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
@@ -277,6 +278,52 @@ test('persists imported VCF contact numbers without storing names', t => {
     restored.clearImportedContacts();
     assert.equal(restored.getState().importedContacts, 0);
 });
+test('previews VCF capacity and rejects over-limit imports without partial changes', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-vcf-limit-'));
+    const previousImported = global.mushiiImportedStatusContacts;
+    t.after(() => {
+        fs.rmSync(dir, { recursive: true, force: true });
+        if (previousImported === undefined) delete global.mushiiImportedStatusContacts;
+        else global.mushiiImportedStatusContacts = previousImported;
+    });
+
+    const options = {
+        dataDir: dir,
+        assetDir: path.join(dir, 'empty-assets'),
+        setInterval: () => ({ unref() {} }),
+        clearInterval: () => {},
+        log: () => {},
+    };
+    const publisher = createAutoStatusPublisher(options);
+    const existingNumbers = Array.from(
+        { length: MAX_IMPORTED_CONTACTS - 1 },
+        (_, index) => '+1' + String(2_000_000_000 + index)
+    );
+    const initial = publisher.importContacts(existingNumbers);
+    assert.equal(initial.total, MAX_IMPORTED_CONTACTS - 1);
+
+    const additions = ['+12010000001', '+12010000002'];
+    const preview = publisher.previewContacts(additions);
+    assert.deepEqual(preview, {
+        valid: 2,
+        added: 2,
+        total: MAX_IMPORTED_CONTACTS - 1,
+        projectedTotal: MAX_IMPORTED_CONTACTS + 1,
+        skipped: 0,
+        limit: MAX_IMPORTED_CONTACTS,
+        exceedsLimit: true,
+    });
+
+    assert.throws(
+        () => publisher.importContacts(additions),
+        /Nothing was imported/
+    );
+    assert.equal(publisher.getState().importedContacts, MAX_IMPORTED_CONTACTS - 1);
+
+    const restored = createAutoStatusPublisher(options);
+    assert.equal(restored.getState().importedContacts, MAX_IMPORTED_CONTACTS - 1);
+});
+
 test('daily posting markers persist after a new publisher instance is created', async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-persist-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
