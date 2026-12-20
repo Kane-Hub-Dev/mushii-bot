@@ -231,8 +231,48 @@ module.exports = {
 
             if (action === 'status' || !action) {
                 const current = publisher.getState();
-                const synced = global.mushiiStatusContacts instanceof Set ? global.mushiiStatusContacts.size : 0;
-                return reply('👥 *MUSHII contacts*\nImported from VCF: *' + current.importedContacts + '*\nReceived from WhatsApp sync: *' + synced + '*\n\nImported numbers are matched to WhatsApp LIDs where Baileys has a mapping. Numbers without a verified WhatsApp mapping are not sent in Status audience. Contacts stay private in server data.');
+                const imported = global.mushiiImportedStatusContacts instanceof Set
+                    ? [...global.mushiiImportedStatusContacts]
+                    : [];
+                const verification = contactVerifier.getStatus(imported);
+                delete global.mushiiStatusAudienceStats;
+
+                let previewError = null;
+                try {
+                    // Build the exact current recipient list without publishing a Status.
+                    await publisher.getStatusJidList(sock);
+                } catch (error) {
+                    previewError = error;
+                }
+
+                const audience = global.mushiiStatusAudienceStats || null;
+                const ready = audience ? audience.importedReady : 0;
+                const unresolved = audience ? audience.importedUnresolved : current.importedContacts;
+                const plannedRecipients = audience ? audience.audienceRecipients : 'Unavailable';
+                const addressLabel = audience?.addressingMode === 'LID'
+                    ? 'LID mapping'
+                    : audience?.addressingMode === 'phone'
+                        ? 'phone-number addressing'
+                        : 'not available';
+
+                const lines = [
+                    '👥 *MUSHII contacts and Status audience preview*',
+                    'Imported from VCF: *' + current.importedContacts + '*',
+                    'Verified by WhatsApp directory: *' + verification.whatsapp + '*',
+                    'Not returned by directory: *' + verification.notFound + '*',
+                    'Received from WhatsApp sync: *' + (audience?.syncedContacts ?? (global.mushiiStatusContacts instanceof Set ? global.mushiiStatusContacts.size : 0)) + '*',
+                    'Imported numbers with usable recipient address: *' + ready + ' / ' + current.importedContacts + '*',
+                    'Imported numbers not currently resolvable: *' + unresolved + '*',
+                    'Addressing method: *' + addressLabel + '*',
+                    'Estimated unique Status recipients (excluding your account): *' + plannedRecipients + '*',
+                    '',
+                    'Directory verification and recipient mapping are different checks. Numbers not returned by the directory are not proven permanently inactive.',
+                    'This is a preview only. No Status was sent; contacts remain private in server data.'
+                ];
+                if (previewError && !audience) {
+                    lines.push('', 'Audience preview unavailable: ' + previewError.message);
+                }
+                return reply(lines.join('\\n'));
             }
             if (action === 'clear' || action === 'remove') {
                 const cleared = publisher.clearImportedContacts();
