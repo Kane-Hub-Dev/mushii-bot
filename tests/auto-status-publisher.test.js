@@ -131,6 +131,7 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
         audienceRecipients: 3,
         selfIncluded: true,
         addressingMode: 'LID',
+        lookupMode: 'cached+synced-live',
     });
     delete global.mushiiImportedStatusContacts;
 });
@@ -180,6 +181,61 @@ test('resolves imported VCF numbers through MUSHII persisted LID-to-phone cache'
         audienceRecipients: 1,
         selfIncluded: true,
         addressingMode: 'LID',
+        lookupMode: 'cached+synced-live',
+    });
+});
+
+test('cache-only Status audience preview avoids live lookups for large VCF imports', async t => {
+    const previousContacts = global.mushiiStatusContacts;
+    const previousImported = global.mushiiImportedStatusContacts;
+    const previousLidCache = global.lidPhoneCache;
+    const previousLidMap = global.lidJidMap;
+    t.after(() => {
+        if (previousContacts === undefined) delete global.mushiiStatusContacts;
+        else global.mushiiStatusContacts = previousContacts;
+        if (previousImported === undefined) delete global.mushiiImportedStatusContacts;
+        else global.mushiiImportedStatusContacts = previousImported;
+        if (previousLidCache === undefined) delete global.lidPhoneCache;
+        else global.lidPhoneCache = previousLidCache;
+        if (previousLidMap === undefined) delete global.lidJidMap;
+        else global.lidJidMap = previousLidMap;
+    });
+
+    global.mushiiStatusContacts = new Set(['250700000010@s.whatsapp.net']);
+    global.mushiiImportedStatusContacts = new Set([
+        '+250700000010',
+        ...Array.from({ length: 11000 }, (_, index) => '+2507' + String(10000000 + index)),
+    ]);
+    global.lidPhoneCache = new Map([
+        ['250700000010@lid', '250700000010'],
+        ['250700000000@lid', '250700000000'],
+    ]);
+    global.lidJidMap = new Map();
+    let liveLookups = 0;
+    const sock = {
+        user: { id: '250700000000@s.whatsapp.net', lid: '250700000000@lid' },
+        signalRepository: {
+            lidMapping: {
+                getLIDForPN: async () => {
+                    liveLookups++;
+                    return null;
+                },
+            },
+        },
+    };
+
+    const recipients = await getStatusJidList(sock, { allowLiveLookup: false });
+    assert.deepEqual(recipients, ['250700000010@lid', '250700000000@lid']);
+    assert.equal(liveLookups, 0);
+    assert.deepEqual(global.mushiiStatusAudienceStats, {
+        importedTotal: 11001,
+        importedReady: 1,
+        importedUnresolved: 11000,
+        syncedContacts: 1,
+        audienceRecipients: 1,
+        selfIncluded: true,
+        addressingMode: 'LID',
+        lookupMode: 'cached-only',
     });
 });
 
