@@ -240,7 +240,7 @@ module.exports = {
                 let previewError = null;
                 try {
                     // Build the exact current recipient list without publishing a Status.
-                    await publisher.getStatusJidList(sock);
+                    await publisher.getStatusJidList(sock, { allowLiveLookup: false });
                 } catch (error) {
                     previewError = error;
                 }
@@ -264,10 +264,10 @@ module.exports = {
                     'Imported numbers with usable recipient address: *' + ready + ' / ' + current.importedContacts + '*',
                     'Imported numbers not currently resolvable: *' + unresolved + '*',
                     'Addressing method: *' + addressLabel + '*',
-                    'Estimated unique Status recipients (excluding your account): *' + plannedRecipients + '*',
+                    'Currently resolvable cached Status recipients (excluding your account): *' + plannedRecipients + '*',
                     '',
                     'Directory verification and recipient mapping are different checks. Numbers not returned by the directory are not proven permanently inactive.',
-                    'This is a preview only. No Status was sent; contacts remain private in server data.'
+                    'This is a fast cache-only preview. No Status was sent; the live publisher may resolve some additional WhatsApp-synced contacts at posting time. Contacts remain private in server data.'
                 ];
                 if (previewError && !audience) {
                     lines.push('', 'Audience preview unavailable: ' + previewError.message);
