@@ -141,7 +141,7 @@ module.exports = {
                         'Still unchecked: *' + result.remaining + '*\n\n' +
                         (result.complete
                             ? '✅ *Verification complete.*'
-                            : 'Send *.autopost contacts verify* again to check the next ' + contactVerifier.DEFAULT_BATCH_SIZE + ' numbers.') +
+                            : 'Send *.autopost contacts verify ' + batchSize + '* again to check the next batch.') +
                         '\n\nNumbers not returned by the directory are not confirmed WhatsApp accounts; this is not proof that a number can never register.'
                     );
                 } catch (error) {
