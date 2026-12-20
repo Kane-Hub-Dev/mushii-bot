@@ -1,9 +1,14 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
 const { dlBuffer } = require('../lib/dlmedia');
 const publisher = require('../lib/auto-status-publisher');
 const { parseVCardContacts } = require('../lib/vcard-contacts');
 const { MAX_VCARD_BYTES } = require('../lib/auto-status-publisher');
+
+// Private upload location on Enzonic; never copied into the GitHub repository.
+const SERVER_VCF_PATH = path.join(__dirname, '..', 'data', 'private', 'contacts.vcf');
 
 const { unwrapMessageContent } = require('../lib/message-utils');
 
@@ -57,6 +62,7 @@ module.exports = {
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
                 '• .autopost text add <message> — add a message to the evening rotation.',
+                '• Upload data/private/contacts.vcf in Enzonic, then use .autopost contacts import-server.',
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
                 '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
@@ -75,6 +81,45 @@ module.exports = {
         }
 
         if (section === 'contacts') {
+            if (['import-server', 'import-file', 'server'].includes(action)) {
+                try {
+                    const stat = fs.statSync(SERVER_VCF_PATH);
+                    if (!stat.isFile()) {
+                        return reply('❌ The server VCF path is not a regular file. Expected data/private/contacts.vcf.');
+                    }
+                    if (stat.size <= 0) {
+                        return reply('❌ The uploaded VCF file is empty.');
+                    }
+                    if (stat.size > MAX_VCARD_BYTES) {
+                        return reply('❌ VCF file is too large. Maximum supported size is 3 MB.');
+                    }
+
+                    const buffer = fs.readFileSync(SERVER_VCF_PATH);
+                    const parsed = parseVCardContacts(buffer);
+                    if (parsed.numbers.length === 0) {
+                        return reply('❌ No valid phone numbers were found in data/private/contacts.vcf. Rwanda local numbers like 078XXXXXXX and international numbers like +25078XXXXXXX are supported.');
+                    }
+
+                    const result = publisher.importContacts(parsed.numbers);
+                    const ignored = parsed.numbers.length - result.added;
+                    return reply(
+                        '✅ *Server VCF import complete*\\n' +
+                        'VCF cards read: *' + parsed.cards + '*\\n' +
+                        'Unique valid numbers found: *' + parsed.unique + '*\\n' +
+                        'New numbers added: *' + result.added + '*\\n' +
+                        'Total imported in MUSHII: *' + result.total + '*\\n' +
+                        'Duplicates already stored: *' + ignored + '*\\n' +
+                        'Invalid phone fields skipped: *' + parsed.skipped + '*\\n\\n' +
+                        'Only normalized phone numbers are saved in MUSHII data; contact names are not imported. Numbers will enter the Status audience only when a verified WhatsApp LID mapping exists. The original VCF remains in Enzonic data/private/contacts.vcf.'
+                    );
+                } catch (error) {
+                    if (error.code === 'ENOENT') {
+                        return reply('❌ VCF file not found. Upload it in Enzonic File Manager to data/private/contacts.vcf, then run .autopost contacts import-server.');
+                    }
+                    return reply('❌ Could not import the server VCF: ' + error.message);
+                }
+            }
+
             if (action === 'status' || !action) {
                 const current = publisher.getState();
                 const synced = global.mushiiStatusContacts instanceof Set ? global.mushiiStatusContacts.size : 0;
@@ -112,7 +157,7 @@ module.exports = {
                     return reply('❌ Could not import the VCF: ' + error.message);
                 }
             }
-            return reply('Usage: .autopost contacts import | status | clear');
+            return reply('Usage: .autopost contacts import-server | import | status | clear');
         }
 
         if (section === 'video') {
