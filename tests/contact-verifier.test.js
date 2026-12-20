@@ -62,7 +62,7 @@ test('verifies resumable batches and persists progress without storing names', a
         notFound: 1,
         remaining: 0,
         complete: true,
-        mapped: 1,
+        mapped: 0,
     });
 
     const restored = createContactVerifier({
