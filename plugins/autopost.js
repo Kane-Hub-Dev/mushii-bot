@@ -272,7 +272,7 @@ module.exports = {
                 if (previewError && !audience) {
                     lines.push('', 'Audience preview unavailable: ' + previewError.message);
                 }
-                return reply(lines.join('\\n'));
+                return reply(lines.join('\n'));
             }
             if (action === 'clear' || action === 'remove') {
                 const cleared = publisher.clearImportedContacts();
