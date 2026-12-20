@@ -6,6 +6,11 @@ const { dlBuffer } = require('../lib/dlmedia');
 const publisher = require('../lib/auto-status-publisher');
 const { parseVCardContacts } = require('../lib/vcard-contacts');
 const { MAX_VCARD_BYTES } = require('../lib/auto-status-publisher');
+const { createContactVerifier } = require('../lib/contact-verifier');
+
+const contactVerifier = createContactVerifier({
+    filePath: path.join(__dirname, '..', 'data', 'private', 'contacts-verification.json'),
+});
 
 // Private upload location on Enzonic; never copied into the GitHub repository.
 const SERVER_VCF_PATH = path.join(__dirname, '..', 'data', 'private', 'contacts.vcf');
@@ -64,6 +69,8 @@ module.exports = {
                 '• .autopost text add <message> — add a message to the evening rotation.',
                 '• Upload data/private/contacts.vcf in Enzonic, preview with .autopost contacts preview-server, then import with .autopost contacts import-server.',
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
+                '• .autopost contacts verify [1-200] — check the next batch for WhatsApp accounts; repeat to continue.',
+                '• .autopost contacts verify status/reset — view progress or restart verification.',
                 '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
                 '• .autopost time text 23:00 — change text posting time.',
@@ -81,6 +88,67 @@ module.exports = {
         }
 
         if (section === 'contacts') {
+            if (action === 'verify') {
+                const imported = global.mushiiImportedStatusContacts instanceof Set
+                    ? [...global.mushiiImportedStatusContacts]
+                    : [];
+
+                if (args[2] === 'status') {
+                    const status = contactVerifier.getStatus(imported);
+                    return reply(
+                        '🔎 *WhatsApp contact verification*\\n' +
+                        'Total imported numbers: *' + status.total + '*\\n' +
+                        'Checked so far: *' + status.checked + '*\\n' +
+                        'WhatsApp accounts found: *' + status.whatsapp + '*\\n' +
+                        'Not returned by WhatsApp directory: *' + status.notFound + '*\\n' +
+                        'Still unchecked: *' + status.remaining + '*\\n' +
+                        'State: *' + (status.complete ? 'COMPLETE' : 'IN PROGRESS') + '*'
+                    );
+                }
+
+                if (args[2] === 'reset') {
+                    const status = contactVerifier.reset(imported);
+                    return reply(
+                        '↩️ Verification progress reset. No imported contacts were deleted.\\n' +
+                        'Numbers ready to check: *' + status.total + '*'
+                    );
+                }
+
+                if (imported.length === 0) {
+                    return reply('❌ No imported VCF contacts are loaded. Run .autopost contacts status first.');
+                }
+
+                const batchSize = args[2] === undefined
+                    ? contactVerifier.DEFAULT_BATCH_SIZE
+                    : Number(args[2]);
+                try {
+                    const result = await contactVerifier.verifyNext(sock, imported, batchSize);
+                    if (result.processed === 0 && result.complete) {
+                        return reply(
+                            '✅ Verification is already complete.\\n' +
+                            'Total checked: *' + result.checked + '*\\n' +
+                            'WhatsApp accounts found: *' + result.whatsapp + '*\\n' +
+                            'Not returned by WhatsApp directory: *' + result.notFound + '*'
+                        );
+                    }
+                    return reply(
+                        '🔎 *WhatsApp verification batch complete*\\n' +
+                        'Checked in this batch: *' + result.processed + '*\\n' +
+                        'Total checked: *' + result.checked + ' / ' + result.total + '*\\n' +
+                        'WhatsApp accounts found: *' + result.whatsapp + '*\\n' +
+                        'Not returned by WhatsApp directory: *' + result.notFound + '*\\n' +
+                        'New LID mappings cached: *' + result.mapped + '*\\n' +
+                        'Still unchecked: *' + result.remaining + '*\\n\\n' +
+                        (result.complete
+                            ? '✅ *Verification complete.*'
+                            : 'Send *.autopost contacts verify* again to check the next ' + contactVerifier.DEFAULT_BATCH_SIZE + ' numbers.') +
+                        '\\n\\nNumbers not returned by the directory are not confirmed WhatsApp accounts; this is not proof that a number can never register.'
+                    );
+                } catch (error) {
+                    return reply('❌ Contact verification stopped without advancing progress: ' + error.message);
+                }
+            }
+
             if (action === 'preview-server') {
                 try {
                     const stat = fs.statSync(SERVER_VCF_PATH);
@@ -198,7 +266,7 @@ module.exports = {
                     return reply('❌ Could not import the VCF: ' + error.message);
                 }
             }
-            return reply('Usage: .autopost contacts preview-server | import-server | import | status | clear');
+            return reply('Usage: .autopost contacts preview-server | import-server | import | verify [1-200] | verify status/reset | status | clear');
         }
 
         if (section === 'video') {
