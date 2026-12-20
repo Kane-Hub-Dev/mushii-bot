@@ -62,7 +62,7 @@ module.exports = {
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
                 '• .autopost text add <message> — add a message to the evening rotation.',
-                '• Upload data/private/contacts.vcf in Enzonic, then use .autopost contacts import-server.',
+                '• Upload data/private/contacts.vcf in Enzonic, preview with .autopost contacts preview-server, then import with .autopost contacts import-server.',
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
                 '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
@@ -81,6 +81,47 @@ module.exports = {
         }
 
         if (section === 'contacts') {
+            if (action === 'preview-server') {
+                try {
+                    const stat = fs.statSync(SERVER_VCF_PATH);
+                    if (!stat.isFile()) {
+                        return reply('❌ The server VCF path is not a regular file. Expected data/private/contacts.vcf.');
+                    }
+                    if (stat.size <= 0) {
+                        return reply('❌ The uploaded VCF file is empty.');
+                    }
+                    if (stat.size > MAX_VCARD_BYTES) {
+                        return reply('❌ VCF file is too large. Maximum supported size is 3 MB.');
+                    }
+
+                    const parsed = parseVCardContacts(fs.readFileSync(SERVER_VCF_PATH));
+                    if (parsed.numbers.length === 0) {
+                        return reply('❌ No valid phone numbers were found in data/private/contacts.vcf.');
+                    }
+
+                    const preview = publisher.previewContacts(parsed.numbers);
+                    const limitStatus = preview.exceedsLimit
+                        ? '⚠️ *This import exceeds the safety limit. No contacts were imported.*'
+                        : '✅ *This import is within the safety limit.* Run .autopost contacts import-server to save it.';
+                    return reply(
+                        '📇 *Server VCF preview — nothing imported*\\n' +
+                        'VCF cards read: *' + parsed.cards + '*\\n' +
+                        'Unique valid numbers in file: *' + preview.valid + '*\\n' +
+                        'Already stored in MUSHII: *' + (preview.valid - preview.added) + '*\\n' +
+                        'New numbers to add: *' + preview.added + '*\\n' +
+                        'Current imported total: *' + preview.total + '*\\n' +
+                        'Projected total: *' + preview.projectedTotal + ' / ' + preview.limit + '*\\n' +
+                        'Invalid phone fields skipped: *' + parsed.skipped + '*\\n\\n' +
+                        limitStatus
+                    );
+                } catch (error) {
+                    if (error.code === 'ENOENT') {
+                        return reply('❌ VCF file not found. Expected data/private/contacts.vcf in Enzonic File Manager.');
+                    }
+                    return reply('❌ Could not preview the server VCF: ' + error.message);
+                }
+            }
+
             if (['import-server', 'import-file', 'server'].includes(action)) {
                 try {
                     const stat = fs.statSync(SERVER_VCF_PATH);
@@ -157,7 +198,7 @@ module.exports = {
                     return reply('❌ Could not import the VCF: ' + error.message);
                 }
             }
-            return reply('Usage: .autopost contacts import-server | import | status | clear');
+            return reply('Usage: .autopost contacts preview-server | import-server | import | status | clear');
         }
 
         if (section === 'video') {
