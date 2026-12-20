@@ -70,3 +70,29 @@ MUSHII's hosting is supported by Enzonic's Community Grants program.
 ## Automatic WhatsApp Status Publishing
 
 MUSHII can publish a fixed MP4 status every day at 06:00 Africa/Kigali. Add your video to `assets/auto-status/daily-video.mp4`; the publisher detects the file and enables daily posting automatically, without requiring `.autopost video`. The video file is included in deployments when committed to the repository. The evening text rotation remains configurable with `.autopost text add <message>` and defaults to 19:00 Africa/Kigali. Use `.autopost` to view status and controls.
+
+## SIKE Discovery Radar
+
+The optional SIKE Discovery Radar sends a daily creator-intelligence email in **English and Kinyarwanda**. It monitors:
+- Infrastructure news across ports/shipping, subsea cables/internet, power grids, water systems and resource corridors.
+- Editing and visual-storytelling discoveries, including animated maps, motion graphics and data visualisation.
+- GitHub repositories that may help with maps, charts, animation and editing.
+- New developments connected to the 30 working ideas in the SIKE Production Playbook.
+
+Each selected item includes an English explanation, a Kinyarwanda explanation, a practical SIKE application and a direct source/repository link. Publication dates are distinguished from event dates; uncertain details and missing repository licences are flagged. The report is a research lead, not approval to publish. Keep SIKE's fact sheet, claim audit and red-team review.
+
+### Enable on Enzonic
+
+1. Keep the credentials below in Enzonic's private environment/secrets settings, never in GitHub:
+   - `GEMINI_API_KEY` (or the existing `GOOGLE_API_KEY`) for bilingual research summaries.
+   - `SIKE_RADAR_GMAIL_CLIENT_ID`, `SIKE_RADAR_GMAIL_CLIENT_SECRET`, and `SIKE_RADAR_GMAIL_REFRESH_TOKEN` for Gmail sending.
+   - `SIKE_RADAR_EMAIL_TO` for the destination inbox.
+2. Create a Google OAuth client, enable the Gmail API, and authorize the sender with the narrow `https://www.googleapis.com/auth/gmail.send` scope. Store the resulting refresh token privately on Enzonic. The ChatGPT Gmail connection is separate and is not automatically available to MUSHII.
+3. Set `SIKE_RADAR_ENABLED=true`. The default schedule is 06:30 Africa/Kigali.
+4. Restart MUSHII. The scheduler is independent of WhatsApp Status processing and stores its deduplication state under the ignored `data/sike-discovery/` directory.
+
+Owner-only WhatsApp controls:
+- `.sikeradar status` — check schedule and credential readiness.
+- `.sikeradar run` — collect new discoveries and send a report immediately.
+
+Research uses public Google News RSS results and the GitHub repository search API. Coverage and availability are not guaranteed; source links must be checked before scripting. The feature is disabled by default and makes no AI or email requests until enabled or manually run after configuration.
