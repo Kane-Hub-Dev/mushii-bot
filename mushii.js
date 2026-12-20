@@ -85,6 +85,7 @@ const { initDatabase } = require('./lib/database');
 const { sendWelcomeMessage: deliverWelcomeMessage } = require('./lib/welcome-message');
 const { initCallHandler } = require('./plugins/anticall');
 const config = require('./config.js');
+const { startSikeDiscoveryRadar } = require('./lib/sike-discovery-radar');
 if (typeof global.antivvEnabled === 'undefined') global.antivvEnabled = config.ANTIVV !== false;
 const getOwnerJid = () => `${(config.OWNER_NUMBER || '').replace(/\D/g, '')}@s.whatsapp.net`;
 const resolveLidPhone = lid => {
@@ -1319,6 +1320,12 @@ process.on('unhandledRejection', (reason, promise) => {
 (async () => {
     try {
         logMessage('INFO', 'Booting MUSHII...');
+
+        try {
+            startSikeDiscoveryRadar({ logger: (level, message) => logMessage(level, message) });
+        } catch (error) {
+            logMessage('WARN', 'SIKE Discovery Radar could not start: ' + error.message);
+        }
 
         // Database is optional: users can run the bot without Postgres.
         // When configured, it initializes encrypted user/chat/developer storage
