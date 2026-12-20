@@ -97,6 +97,10 @@ test('Status audience resolves synced PN contacts to LIDs and never mixes namesp
     ]);
 
     global.mushiiImportedStatusContacts = new Set(['+250700000001', '+250700000002']);
+    global.lidPhoneCache = new Map([
+        ['250700000001@lid', '250700000001'],
+        ['250700000000@lid', '250700000000'],
+    ]);
     const sock = {
         user: {
             id: '250700000000:10@s.whatsapp.net',
