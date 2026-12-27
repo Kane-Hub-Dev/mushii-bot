@@ -77,11 +77,15 @@ The primary owner can manage additional WhatsApp numbers without replacing the p
 - `.accounts list` — list managed accounts and connection states.
 - `.accounts info <id>` — inspect one managed account.
 - `.accounts stop <id>` — stop only that account and preserve its auth files. An explicitly stopped account stays offline after a server restart.
+- `.accounts settings <id>` — view that account's independent Status settings.
+- `.accounts settings <id> autoview on|off` — control AutoView for that account only.
+- `.accounts settings <id> autolike on|off` — control AutoLike for that account only.
+- `.accounts settings <id> autoreply on|off` — explicitly control Status replies for that account.
 - `.accounts restart <id>` — restart only the selected account.
 
 Each managed account has a generated UUID and a separate multi-file auth directory under `data/accounts/<account-id>/auth/`. Pairing codes and QR images are sent only to the primary owner's private WhatsApp chat and must not be shared. Saved accounts that were not explicitly stopped or logged out are restored serially after the primary connection starts.
 
-Managed accounts can process private and group messages through their own WhatsApp socket. Until the remaining plugins and automations are individually audited for account-scoped state, additional numbers have a conservative allowlist of stateless commands; use `.menu` on each additional number to see the supported commands. Primary-owner controls, lending tools, Status automation, shared contact caches and group automation remain primary-only. The app has no arbitrary account-count ceiling, but actual concurrent use is limited by server resources and WhatsApp limits.
+Managed accounts can process private and group messages through their own WhatsApp socket. AutoView, AutoLike and Status replies have independent per-account switches stored in `data/accounts/<account-id>/settings.json`; all default to OFF and are controlled by the primary owner with `.accounts settings`. Status events use per-socket queues and deduplication, and managed accounts do not read the primary account's global AutoStatus flags or LID caches. The Auto Status Publisher scheduler, general contact caches, AI auto-reply and other passive automations remain disabled until they are separately audited and migrated. Other commands keep a conservative allowlist; use `.menu` on each additional number to see supported commands. The app has no arbitrary account-count ceiling, but actual concurrent use is limited by server resources and WhatsApp limits.
 
 ## Automatic WhatsApp Status Publishing
 
