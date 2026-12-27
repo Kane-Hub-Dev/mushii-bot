@@ -141,10 +141,10 @@ Before deployment:
 
 ## Implementation sequence
 
-- Phase A: account store + lifecycle manager + tests.
+- Phase A (implemented on this feature branch): isolated account metadata store + injected lifecycle manager + unit tests. GitHub Actions test workflow now includes this feature branch. Tests are committed but have not yet been observed passing in CI.
 - Phase B: owner pairing commands and protected account-specific pairing UI.
 - Phase C: handler/plugin account context and authorization isolation.
 - Phase D: account-scoped automation and plugin compatibility audit.
 - Phase E: dashboard integration, load test and deployment.
 
-The feature branch is intentionally separate from `main`. Do not merge or deploy this plan by itself. Implementation should proceed in small, testable commits on this branch, preserving the current production primary session.
+The feature branch is intentionally separate from `main`. Phase A does not create sockets, pair numbers, or touch existing auth folders. Do not merge or deploy this plan by itself. Implementation should proceed in small, testable commits on this branch, preserving the current production primary session.
