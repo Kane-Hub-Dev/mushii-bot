@@ -785,7 +785,12 @@ async function connectToWhatsApp() {
             // These auth directories are separate from session/ and data/subbots/.
             setTimeout(async () => {
                 try {
-                    const accountsPlugin = require('./plugins/accounts');
+                    const handlerModule = require('./handler');
+                    const accountsPlugin = (handlerModule.plugins || []).find(plugin =>
+                        plugin?.commands?.includes('accounts')
+                        && typeof plugin.restoreManagedAccounts === 'function'
+                    );
+                    if (!accountsPlugin) throw new Error('The managed-account plugin is unavailable.');
                     const restored = await accountsPlugin.restoreManagedAccounts(sock);
                     if (restored.length) logMessage('INFO', '[Accounts] Queued ' + restored.length + ' saved managed account(s) for independent reconnection.');
                 } catch (e) {
