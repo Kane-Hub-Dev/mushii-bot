@@ -121,7 +121,6 @@ module.exports = {
             const id = String(args[1] || '').toLowerCase();
             const account = id ? service.get(id) : null;
             if (!account) return reply(fmt('Usage: .accounts restart <id>'));
-            if (account.status === 'connected') return reply(fmt('✅ This account is already connected.'));
             await reply(fmt('♻️ Restarting *' + account.label + '*…'));
             try {
                 await service.restart(id);
