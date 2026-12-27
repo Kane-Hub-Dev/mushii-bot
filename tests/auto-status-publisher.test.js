@@ -46,17 +46,17 @@ test('defaults to an enabled premium Today Action text rotation at 11:00 Kigali 
     assert.equal(state.textEnabled, true);
     assert.equal(state.texts.length, 7);
     assert.deepEqual(state.texts, [
-        '╭━━━ ✦ TODAY’S ACTION ✦ ━━━╮\\n🎯 Choose ONE important task.\\n⏳ Give it 60 focused minutes.\\n📵 Remove one distraction.\\n✅ Finish what you start.\\n╰━━ 🧱 DISCIPLINE > EXCUSES ━━╯',
-        '╭━━━ ⚡ DAILY STANDARD ⚡ ━━━╮\\n📌 Keep your word to yourself.\\n💪 Do the hard thing first.\\n📚 Learn something useful.\\n🤝 Be honest in every move.\\n╰━━ 🌱 PROGRESS WITH PURPOSE ━━╯',
-        '╭━━━ 🎯 TODAY’S MISSION 🎯 ━━━╮\\n1️⃣ Set a clear target.\\n2️⃣ Start before you feel ready.\\n3️⃣ Stay focused until it is done.\\n🏁 Small wins build serious results.\\n╰━━━ KEEP MOVING 🚀 ━━━╯',
-        '╭━━━ 🧠 A WORD FOR TODAY 🧠 ━━━╮\\nDo not confuse being busy with progress.\\nChoose what matters. Give it your best.\\n📵 Less scrolling. More building.\\n✅ Let your actions speak.\\n╰━━━ BUILD WITH INTEGRITY ✦ ━━━╯',
-        '╭━━━ 🔥 TODAY’S CHALLENGE 🔥 ━━━╮\\nFinish one task you keep postponing.\\nMake one decision your future will thank you for.\\nKeep your standards high and your ego low.\\n╰━━━ NO EXCUSES. REAL WORK. 💼 ━━━╯',
-        '╭━━━ 🌱 DAILY GROWTH 🌱 ━━━╮\\nRead. Build. Practice. Improve.\\nYou do not need to impress everyone.\\nYou need to keep becoming better.\\n⭐ Consistency makes the difference.\\n╰━━━ ONE DAY. ONE STEP. ✦ ━━━╯',
-        '╭━━━ 🧭 SERIOUS MAN STANDARD 🧭 ━━━╮\\nSpeak truth. Keep promises. Respect time.\\nWork for what you want.\\nNever trade your values for quick success.\\n╰━━━ CHARACTER FIRST. ALWAYS. 👑 ━━━╯',
+        '╭━━━ ✦ TODAY’S ACTION ✦ ━━━╮\n🎯 Choose ONE important task.\n⏳ Give it 60 focused minutes.\n📵 Remove one distraction.\n✅ Finish what you start.\n╰━━ 🧱 DISCIPLINE > EXCUSES ━━╯',
+        '╭━━━ ⚡ DAILY STANDARD ⚡ ━━━╮\n📌 Keep your word to yourself.\n💪 Do the hard thing first.\n📚 Learn something useful.\n🤝 Be honest in every move.\n╰━━ 🌱 PROGRESS WITH PURPOSE ━━╯',
+        '╭━━━ 🎯 TODAY’S MISSION 🎯 ━━━╮\n1️⃣ Set a clear target.\n2️⃣ Start before you feel ready.\n3️⃣ Stay focused until it is done.\n🏁 Small wins build serious results.\n╰━━━ KEEP MOVING 🚀 ━━━╯',
+        '╭━━━ 🧠 A WORD FOR TODAY 🧠 ━━━╮\nDo not confuse being busy with progress.\nChoose what matters. Give it your best.\n📵 Less scrolling. More building.\n✅ Let your actions speak.\n╰━━━ BUILD WITH INTEGRITY ✦ ━━━╯',
+        '╭━━━ 🔥 TODAY’S CHALLENGE 🔥 ━━━╮\nFinish one task you keep postponing.\nMake one decision your future will thank you for.\nKeep your standards high and your ego low.\n╰━━━ NO EXCUSES. REAL WORK. 💼 ━━━╯',
+        '╭━━━ 🌱 DAILY GROWTH 🌱 ━━━╮\nRead. Build. Practice. Improve.\nYou do not need to impress everyone.\nYou need to keep becoming better.\n⭐ Consistency makes the difference.\n╰━━━ ONE DAY. ONE STEP. ✦ ━━━╯',
+        '╭━━━ 🧭 SERIOUS MAN STANDARD 🧭 ━━━╮\nSpeak truth. Keep promises. Respect time.\nWork for what you want.\nNever trade your values for quick success.\n╰━━━ CHARACTER FIRST. ALWAYS. 👑 ━━━╯',
     ]);
 });
 
-test('clearing the evening rotation stays cleared after a reload', t => {
+test('clearing the Today Action rotation stays cleared after a reload', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-clear-text-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const options = { dataDir: dir, assetDir: path.join(dir, 'empty'), setInterval: () => ({ unref() {} }), clearInterval: () => {}, log: () => {} };
