@@ -18,7 +18,7 @@ const {
     isValidTime,
     MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
-const { getDailyAction, generateDailyActionPoster } = require('../lib/daily-action-poster');
+const { getDailyQuote, generateDailyActionPoster } = require('../lib/daily-action-poster');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
     const ws = new EventEmitter();
@@ -40,7 +40,7 @@ function makeStatusSocket(sent, ackAttrs = {}) {
     };
 }
 
-test('defaults to a daily 2D action image at 07:00 Kigali time and retires the 11:00 text post', t => {
+test('defaults to a daily premium quote image at 07:00 Africa/Kigali and retires the 11:00 text post', t => {
     const publisher = makePublisher(t);
     const state = publisher.getState();
     assert.equal(state.imageTime, '07:00');
@@ -49,7 +49,7 @@ test('defaults to a daily 2D action image at 07:00 Kigali time and retires the 1
     assert.equal(state.videoTime, '06:00');
 });
 
-test('renders the daily action as a real vertical PNG image', async t => {
+test('renders the daily quote as a real vertical PNG image', async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-daily-action-poster-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const output = path.join(dir, 'daily-action.png');
@@ -61,16 +61,17 @@ test('renders the daily action as a real vertical PNG image', async t => {
     assert.ok(result.buffer.length > 10000);
 });
 
-test('daily action copy changes on consecutive dates and remains stable within a date', () => {
-    const first = getDailyAction('2026-12-27');
-    const sameDay = getDailyAction('2026-12-27');
-    const next = getDailyAction('2026-12-28');
+test('daily quote changes on consecutive dates and remains stable within a date', () => {
+    const first = getDailyQuote('2026-12-27');
+    const sameDay = getDailyQuote('2026-12-27');
+    const next = getDailyQuote('2026-12-28');
     assert.deepEqual(first, sameDay);
-    assert.notEqual(first.headline, next.headline);
-    assert.notEqual(first.action, next.action);
+    assert.notEqual(first.quote, next.quote);
+    assert.notEqual(first.highlightWords, next.highlightWords);
+    assert.equal(Object.hasOwn(first, 'action'), false);
 });
 
-test('clearing the Today Action rotation stays cleared after a reload', t => {
+test('clearing the retired text rotation stays cleared after a reload', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-clear-text-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const options = { dataDir: dir, assetDir: path.join(dir, 'empty'), setInterval: () => ({ unref() {} }), clearInterval: () => {}, log: () => {} };
@@ -340,7 +341,7 @@ test('video remains on its existing schedule and the new image posts at 07:00 wi
     const imageOnly = await publisher.tick(new Date('2026-12-19T05:00:00.000Z'));
     assert.deepEqual(imageOnly, ['image']);
     assert.equal(sent.length, 2);
-    assert.ok(sent[1].content.image.url.endsWith('daily-action-2026-12-19.png'));
+    assert.ok(sent[1].content.image.url.endsWith('daily-quote-2026-12-19.png'));
     assert.equal(sent[1].content.mimetype, 'image/png');
     assert.equal(sent[1].content.caption, undefined);
 
@@ -478,7 +479,7 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
     assert.equal(publisher.getState().textEnabled, false);
 });
 
-test('migrates the former 11:00 text schedule to the 07:00 daily action image', t => {
+test('migrates the retired text schedule to the 07:00 daily quote image', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-legacy-texts-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     fs.writeFileSync(path.join(dir, 'auto-status-publisher.json'), JSON.stringify({

@@ -38,7 +38,7 @@ function getVideoMessage(message) {
 
 module.exports = {
     commands: ['autopost', 'autostatuspost'],
-    description: 'Schedule the daily video and premium 2D action-image WhatsApp statuses',
+    description: 'Schedule the daily video and premium MUSHII quote-image WhatsApp statuses',
     usage: '.autopost video | image on/off | time video/image HH:MM',
     permission: 'owner',
     group: false,
@@ -58,14 +58,14 @@ module.exports = {
                 '🌱 *MUSHII Auto Status Publisher*',
                 '',
                 '📹 *Daily video:* ' + (state.videoEnabled && state.videoReady ? 'ON' : 'OFF') + ' — ' + state.videoTime + ' Kigali time' + (state.videoSource === 'fixed asset' ? ' (fixed project file)' : ''),
-                '🖼️ *Daily 2D action image:* ' + (state.imageEnabled ? 'ON' : 'OFF') + ' — ' + state.imageTime + ' Kigali time',
+                '🖼️ *Daily premium quote image:* ' + (state.imageEnabled ? 'ON' : 'OFF') + ' — ' + state.imageTime + ' Kigali time',
                 '👥 *Imported VCF contacts:* ' + state.importedContacts,
                 '🕒 *Timezone:* Africa/Kigali',
                 '',
                 '*Setup commands:*',
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
-                '• The daily action image is generated automatically with a new message and visual style each day.',
+                '• The daily quote image is generated automatically with a fresh motivational quote, the MUSHII sprout logo and the premium glass design.',
                 '• Upload data/private/contacts.vcf in Enzonic, preview with .autopost contacts preview-server, then import with .autopost contacts import-server.',
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
                 '• .autopost contacts verify [1-200] — check the next batch for WhatsApp accounts; repeat to continue.',
@@ -81,7 +81,7 @@ module.exports = {
                 '• .autopost test video/image — publish one immediately.',
                 '• .autopost — show this panel.',
                 '',
-                'The daily video remains on its existing schedule. The new 2D action image posts at 07:00 Kigali time. The former 11:00 text post is retired. Scheduled posts resume after reconnect without repeating a post already recorded for that day.'
+                'The daily video remains on its existing schedule. The premium quote image posts at 07:00 Africa/Kigali time. The former 11:00 text post is retired. Scheduled posts resume after reconnect without repeating a post already recorded for that day.'
             ].join('\n'));
         }
 
@@ -339,19 +339,19 @@ module.exports = {
         }
 
         if (section === 'text') {
-            return reply('ℹ️ The 11:00 text Status has been retired. MUSHII now creates a premium 2D Today Action image and posts it daily at 07:00 Kigali time.');
+            return reply('ℹ️ The 11:00 text Status has been retired. MUSHII now publishes a premium quote image with the MUSHII sprout logo daily at 07:00 Africa/Kigali time.');
         }
 
         if (section === 'image') {
             if (action === 'on' || action === 'off') {
                 try {
                     publisher.setEnabled('image', action === 'on');
-                    return reply('✅ Daily 2D action image is now ' + action.toUpperCase() + '.');
+                    return reply('✅ Daily premium quote image is now ' + action.toUpperCase() + '.');
                 } catch (error) {
                     return reply('❌ ' + error.message);
                 }
             }
-            return reply('🖼️ Usage: .autopost image on/off\nSchedule: .autopost time image 07:00\nTest now: .autopost test image');
+            return reply('🖼️ Usage: .autopost image on/off\nSchedule: .autopost time image 07:00 Africa/Kigali\nTest now: .autopost test image');
         }
 
         if (section === 'time') {
