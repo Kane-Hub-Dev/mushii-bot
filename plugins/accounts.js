@@ -21,8 +21,8 @@ function getManager() {
     manager = new AccountManager({
         maxConcurrentStarts: 1,
         minStartIntervalMs: 5000,
-        createSession: ({ account, authDir, options, onStatus }) => createAccountSession({
-            account, authDir, pairingNumber: options?.pairingNumber, onStatus,
+        createSession: ({ account, authDir, settingsStore, options, onStatus }) => createAccountSession({
+            account, authDir, settingsStore, pairingNumber: options?.pairingNumber, onStatus,
             onQr: (qr, current) => {
                 if (options?.pairingNumber || !notificationSocket || !ownerJid()) return;
                 QRCode.toBuffer(qr, { type: 'png', width: 480, margin: 2 })
