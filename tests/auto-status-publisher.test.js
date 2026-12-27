@@ -18,7 +18,7 @@ const {
     isValidTime,
     MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
-const { getDailyAction } = require('../lib/daily-action-poster');
+const { getDailyAction, generateDailyActionPoster } = require('../lib/daily-action-poster');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
     const ws = new EventEmitter();
@@ -47,6 +47,18 @@ test('defaults to a daily 2D action image at 07:00 Kigali time and retires the 1
     assert.equal(state.imageEnabled, true);
     assert.equal(state.textEnabled, false);
     assert.equal(state.videoTime, '06:00');
+});
+
+test('renders the daily action as a real vertical PNG image', async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-daily-action-poster-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const output = path.join(dir, 'daily-action.png');
+    const result = await generateDailyActionPoster('2026-12-27', output);
+    assert.equal(result.date, '2026-12-27');
+    assert.ok(fs.existsSync(output));
+    const bytes = fs.readFileSync(output);
+    assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.ok(result.buffer.length > 10000);
 });
 
 test('daily action copy changes on consecutive dates and remains stable within a date', () => {
@@ -334,6 +346,8 @@ test('video remains on its existing schedule and the new image posts at 07:00 wi
 
     const duplicate = await publisher.tick(new Date('2026-12-19T05:30:00.000Z'));
     assert.deepEqual(duplicate, []);
+    const formerTextTime = await publisher.tick(new Date('2026-12-19T09:00:00.000Z'));
+    assert.deepEqual(formerTextTime, []);
     assert.equal(sent.length, 2);
     publisher.stop();
 });
