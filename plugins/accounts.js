@@ -50,7 +50,7 @@ module.exports = {
         notificationSocket = sock;
         return getManager().restoreSaved();
     },
-    usage: '.accounts add <number> <label> | pair <id> [qr|code] | list | stop <id>',
+    usage: '.accounts add <number> <label> | pair <id> [qr|code] | list | settings <id> [autoview|autolike|autoreply] [on|off] | stop <id>',
     permission: 'owner',
     group: true,
     private: true,
@@ -86,6 +86,31 @@ module.exports = {
             const account = id ? service.get(id) : null;
             if (!account) return reply(fmt('⚠️ Account not found. Usage: .accounts info <id>'));
             return reply(fmt('📱 *Managed account*\n\nLabel: *' + account.label + '*\nNumber: +' + account.number + '\nID: ' + account.id + '\nStatus: ' + account.status + '\nRuntime: ' + account.runtime + '\n\nUse .accounts restart ' + account.id + ' to restart its transport.'));
+        }
+
+        if (action === 'settings') {
+            const id = String(args[1] || '').toLowerCase();
+            const account = id ? service.get(id) : null;
+            if (!account) return reply(fmt('Usage: .accounts settings <id> [autoview|autolike|autoreply] [on|off]'));
+            const settingKey = String(args[2] || '').toLowerCase();
+            const keys = { autoview: 'autoView', autolike: 'autoLike', autoreply: 'autoStatusReply' };
+            if (!settingKey) {
+                const settings = service.getSettings(id);
+                return reply(fmt(
+                    '⚙️ *' + account.label + ' — independent Status settings*\n\n'
+                    + '👁️ AutoView: *' + (settings.autoView ? 'ON' : 'OFF') + '*\n'
+                    + '❤️ AutoLike: *' + (settings.autoLike ? 'ON' : 'OFF') + '*\n'
+                    + '💬 Auto Status Reply: *' + (settings.autoStatusReply ? 'ON' : 'OFF') + '*\n\n'
+                    + 'Change: .accounts settings ' + id + ' <autoview|autolike|autoreply> <on|off>'
+                ));
+            }
+            const property = keys[settingKey], value = String(args[3] || '').toLowerCase();
+            if (!property || !['on', 'off'].includes(value)) return reply(fmt('Usage: .accounts settings ' + id + ' <autoview|autolike|autoreply> <on|off>'));
+            try {
+                await service.updateSettings(id, { [property]: value === 'on' });
+                const label = settingKey === 'autoview' ? 'AutoView' : settingKey === 'autolike' ? 'AutoLike' : 'Auto Status Reply';
+                return reply(fmt('✅ *' + account.label + ' — ' + label + ': ' + value.toUpperCase() + '*\n\nThis setting applies only to this managed number.'));
+            } catch (error) { return reply(fmt('❌ Could not update account settings: ' + error.message)); }
         }
 
         if (action === 'list' || action === 'ls') {
@@ -141,6 +166,6 @@ module.exports = {
             }
         }
 
-        return reply(fmt('*MUSHII account manager*\n\n.accounts add <number> <label> — register\n.accounts list — list accounts\n.accounts info <id> — inspect one account\n.accounts pair <id> qr — QR pairing\n.accounts pair <id> code — phone-code pairing\n.accounts restart <id> — restart one transport\n.accounts stop <id> — stop without deleting auth\n\nAdditional numbers now process core messages and reviewed stateless commands. Use .menu on an additional number to see its enabled commands.'));
+        return reply(fmt('*MUSHII account manager*\n\n.accounts add <number> <label> — register\n.accounts list — list accounts\n.accounts info <id> — inspect one account\n.accounts settings <id> — view independent Status settings\n.accounts settings <id> autoview on|off — AutoView\n.accounts settings <id> autolike on|off — AutoLike\n.accounts settings <id> autoreply on|off — Status reply\n.accounts pair <id> qr — QR pairing\n.accounts pair <id> code — phone-code pairing\n.accounts restart <id> — restart one transport\n.accounts stop <id> — stop without deleting auth\n\nAdditional numbers now process core messages and reviewed stateless commands. Use .menu on an additional number to see its enabled commands.'));
     }
 };

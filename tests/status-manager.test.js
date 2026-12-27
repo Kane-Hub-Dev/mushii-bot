@@ -635,3 +635,24 @@ test('diagnostics report event receipt, enabled features, and resolution without
         assert.equal(output.includes(pii), false, `diagnostic output exposed ${pii}`);
     }
 });
+
+test('managed accounts read AutoView and AutoLike only from their own settings',t=>{
+ setupStatusTest(t,{seen:true,react:true});
+ config.AUTO_STATUS_SEEN=true; config.AUTO_STATUS_REACT=true;
+ const work={isManagedAccount:true,getSettings:()=>({autoView:true,autoLike:false})};
+ const personal={isManagedAccount:true,getSettings:()=>({autoView:false,autoLike:true})};
+ assert.deepEqual(getEffectiveStatusFlags(work),{seen:true,react:false});
+ assert.deepEqual(getEffectiveStatusFlags(personal),{seen:false,react:true});
+});
+test('managed Status handling ignores primary globals and deduplicates independently per socket',async t=>{
+ setupStatusTest(t,{seen:true,react:true});
+ config.AUTO_STATUS_SEEN=true; config.AUTO_STATUS_REACT=true;
+ const disabled=makeSock(),enabled=makeSock();
+ const off={isManagedAccount:true,getSettings:()=>({autoView:false,autoLike:false,autoStatusReply:false})};
+ const on={isManagedAccount:true,getSettings:()=>({autoView:true,autoLike:true,autoStatusReply:false})};
+ const same=makeStatus({id:'shared-between-managed-accounts'});
+ await handleStatusBroadcast(disabled.sock,same,undefined,off);
+ await handleStatusBroadcast(enabled.sock,same,undefined,on);
+ assert.equal(disabled.calls.reads.length,0); assert.equal(disabled.calls.sent.length,0);
+ assert.equal(enabled.calls.reads.length,1); assert.equal(enabled.calls.sent.length,1);
+});

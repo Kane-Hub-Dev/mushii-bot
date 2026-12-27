@@ -181,3 +181,13 @@ Not yet verified:
 - GitHub Actions must pass on the latest Phase C commit.
 - No live secondary WhatsApp account was paired during this code change.
 - No deployment or production session has been changed.
+
+### Phase D — first account-scoped Status automation slice
+Implemented on this branch:
+- Each managed account stores AutoView, AutoLike, and Status-reply switches in its own per-account settings.json; safe defaults are OFF.
+- Primary-owner controls use `.accounts settings <id> [autoview|autolike|autoreply] [on|off]`.
+- Managed Status events are attached to their own socket and use that account's settings.
+- Status deduplication and queues are scoped per socket; managed accounts do not read primary AutoStatus globals or primary LID caches.
+- Tests cover settings persistence, isolation, status filtering, and independent handling across two sockets.
+
+Not yet migrated: Auto Status Publisher schedules and audience/contact caches, AI auto-reply, general contact/LID/name caches, Status saving, and other passive automation. Keep them disabled until separately scoped and tested.

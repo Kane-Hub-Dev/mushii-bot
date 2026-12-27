@@ -60,3 +60,19 @@ test('removing one account does not touch another account directory', async t =>
     assert.equal(fs.existsSync(store.accountDir(first.id)), true);
     assert.equal(fs.existsSync(path.join(store.authDir(second.id), 'creds.json')), true);
 });
+
+test('managed account settings default OFF and persist independently',async t=>{
+ const {store}=fixture(t),one=await store.create({label:'Work',number:'250788123456'}),two=await store.create({label:'Personal',number:'250788654321'});
+ assert.deepEqual(store.getSettings(one.id),{autoView:false,autoLike:false,autoStatusReply:false});
+ await store.updateSettings(one.id,{autoView:true,autoLike:true});
+ const loaded=new AccountStore({rootDir:store.rootDir});
+ assert.deepEqual(loaded.getSettings(one.id),{autoView:true,autoLike:true,autoStatusReply:false});
+ assert.deepEqual(loaded.getSettings(two.id),{autoView:false,autoLike:false,autoStatusReply:false});
+ assert.equal(fs.existsSync(loaded.settingsPath(one.id)),true);
+});
+test('account settings reject unknown keys and non-boolean values',async t=>{
+ const {store}=fixture(t),account=await store.create({label:'Work',number:'250788123456'});
+ await assert.rejects(store.updateSettings(account.id,{autoView:'yes'}),/true or false/);
+ await assert.rejects(store.updateSettings(account.id,{owner:true}),/unsupported field/);
+ assert.equal(store.getSettings(account.id).autoView,false);
+});
