@@ -351,7 +351,7 @@ module.exports = {
                     return reply('❌ ' + error.message);
                 }
             }
-            return reply('🖼️ Usage: .autopost image on/off\\nSchedule: .autopost time image 07:00\\nTest now: .autopost test image');
+            return reply('🖼️ Usage: .autopost image on/off\nSchedule: .autopost time image 07:00\nTest now: .autopost test image');
         }
 
         if (section === 'time') {
