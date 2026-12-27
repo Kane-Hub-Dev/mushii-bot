@@ -551,3 +551,35 @@ test('a fixed project video auto-enables and posts daily without a setup command
     assert.equal(sent[0].options.broadcast, true);
     publisher.stop();
 });
+
+test('isolated Status audience reads only managed account contacts and mappings',async t=>{
+ const previousContacts=global.mushiiStatusContacts,previousImported=global.mushiiImportedStatusContacts;
+ const previousStats=global.mushiiStatusAudienceStats,previousUnresolved=global.mushiiStatusUnresolvedContacts;
+ t.after(()=>{
+  if(previousContacts===undefined)delete global.mushiiStatusContacts;else global.mushiiStatusContacts=previousContacts;
+  if(previousImported===undefined)delete global.mushiiImportedStatusContacts;else global.mushiiImportedStatusContacts=previousImported;
+  if(previousStats===undefined)delete global.mushiiStatusAudienceStats;else global.mushiiStatusAudienceStats=previousStats;
+  if(previousUnresolved===undefined)delete global.mushiiStatusUnresolvedContacts;else global.mushiiStatusUnresolvedContacts=previousUnresolved;
+ });
+ global.mushiiStatusContacts=new Set(['999999999@lid']);global.mushiiImportedStatusContacts=new Set(['+250799999999']);
+ global.mushiiStatusAudienceStats={sentinel:true};global.mushiiStatusUnresolvedContacts=77;
+ let stats=null;
+ const sock={user:{id:'250700000000:2@s.whatsapp.net',lid:'250700000000@lid'},signalRepository:{lidMapping:{}}};
+ const recipients=await getStatusJidList(sock,{isolated:true,knownContacts:new Set(['111111111@lid']),importedContacts:new Set(),lidPhoneCache:new Map(),lidJidMap:new Map(),allowLiveLookup:false,onAudienceStats:value=>{stats=value;}});
+ assert.deepEqual(recipients,['111111111@lid','250700000000@lid']);
+ assert.equal(stats.syncedContacts,1);assert.equal(global.mushiiStatusAudienceStats.sentinel,true);
+ assert.equal(global.mushiiStatusUnresolvedContacts,77);
+});
+test('isolated Status audience refuses to publish to the account itself only',async()=>{
+ const sock={user:{id:'250700000000:2@s.whatsapp.net',lid:'250700000000@lid'},signalRepository:{lidMapping:{}}};
+ await assert.rejects(getStatusJidList(sock,{isolated:true,knownContacts:new Set(),importedContacts:new Set(),lidPhoneCache:new Map(),lidJidMap:new Map(),allowLiveLookup:false}),/no verified Status contacts/);
+});
+test('isolated publisher remains disabled until its account setting is enabled',async t=>{
+ let enabled=false;
+ const publisher=makePublisher(t,{enabled:()=>enabled}),sent=[],sock=makeStatusSocket(sent);
+ publisher.saveVideo(Buffer.from('managed account video'));publisher.attach(sock);
+ assert.deepEqual(await publisher.tick(new Date('2026-12-19T04:00:00.000Z')),[]);assert.equal(sent.length,0);
+ enabled=true;
+ assert.deepEqual(await publisher.tick(new Date('2026-12-19T04:01:00.000Z')),['video']);assert.equal(sent.length,1);
+ publisher.stop();
+});

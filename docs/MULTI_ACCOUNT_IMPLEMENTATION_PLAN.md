@@ -191,3 +191,11 @@ Implemented on this branch:
 - Tests cover settings persistence, isolation, status filtering, and independent handling across two sockets.
 
 Not yet migrated: Auto Status Publisher schedules and audience/contact caches, AI auto-reply, general contact/LID/name caches, Status saving, and other passive automation. Keep them disabled until separately scoped and tested.
+
+ 
+### Phase D — per-account contacts and opt-in daily Status Publisher
+- Each managed account stores only its own synced PN/LID identifiers in `data/accounts/<account-id>/status-contact-cache/contacts-and-lids.json`; contact names and profile metadata are not persisted.
+- Its daily Status Publisher stores its schedule, text rotation, imported recipient numbers and media under that account's own directory.
+- The publisher reads only the managed socket's contact/LID cache. It does not read or write the primary account's global Status audience, imported-contact, LID or viewer-receipt state.
+- The account-level `autoStatusPublisher` switch defaults to OFF. The primary owner can enable or disable it with `.accounts settings <id> autopost on|off`.
+- If the account has no verified recipients beyond itself, publishing is refused. The existing primary publisher and its contact data remain unchanged.
