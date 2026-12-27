@@ -17,3 +17,9 @@ test('rejects plugins without source-file metadata and unknown commands', () => 
     assert.equal(isManagedAccountPluginAllowed({ commands: ['ping'] }, 'ping'), false);
     assert.equal(isManagedAccountPluginAllowed({ __mushiiSourceFile: 'ping.js' }, 'eval'), false);
 });
+
+test('allows only the reviewed Agent v2 entrypoint, not legacy AI routers', () => {
+    assert.equal(isManagedAccountPluginAllowed({ __mushiiSourceFile: 'agent-v2.js' }, 'mushii'), true);
+    assert.equal(isManagedAccountPluginAllowed({ __mushiiSourceFile: 'agent-v2.js' }, 'autopilot'), true);
+    assert.equal(isManagedAccountPluginAllowed({ __mushiiSourceFile: 'legacy-agent.js' }, 'mushii'), false);
+});

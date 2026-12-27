@@ -199,3 +199,10 @@ Not yet migrated: Auto Status Publisher schedules and audience/contact caches, A
 - The publisher reads only the managed socket's contact/LID cache. It does not read or write the primary account's global Status audience, imported-contact, LID or viewer-receipt state.
 - The account-level `autoStatusPublisher` switch defaults to OFF. The primary owner can enable or disable it with `.accounts settings <id> autopost on|off`.
 - If the account has no verified recipients beyond itself, publishing is refused. The existing primary publisher and its contact data remain unchanged.
+
+
+### Phase D — Agent v2 memory isolation and managed command guards
+- Managed Agent v2 conversation memory is stored under its own account directory as `agent-v2-memory.json`; primary Agent v2 memory stays in `data/agent-v2-memory.json`.
+- The JID-keyed primary Agent database is not written by managed account Agent conversations.
+- Agent v2's dynamic command runner checks the managed-account allowlist before invoking plugins. Its legacy-agent route and media-download tool are disabled for managed accounts until separately audited.
+- Only the Agent v2 entrypoint is added to the managed command allowlist; local execution remains constrained to reviewed plugin files.
