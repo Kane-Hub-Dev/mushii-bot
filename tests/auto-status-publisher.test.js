@@ -342,7 +342,7 @@ test('video remains on its existing schedule and the new image posts at 07:00 wi
     assert.equal(sent.length, 2);
     assert.ok(sent[1].content.image.url.endsWith('daily-action-2026-12-19.png'));
     assert.equal(sent[1].content.mimetype, 'image/png');
-    assert.match(sent[1].content.caption, /MUSHII DAILY ACTION/);
+    assert.equal(sent[1].content.caption, undefined);
 
     const duplicate = await publisher.tick(new Date('2026-12-19T05:30:00.000Z'));
     assert.deepEqual(duplicate, []);
