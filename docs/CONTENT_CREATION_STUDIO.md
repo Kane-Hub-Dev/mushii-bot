@@ -25,6 +25,10 @@ Adds a content-production workflow to the existing WhatsApp bot without replacin
 - `--days 1..30` — calendar length.
 - `--style cinematic|educational|documentary` — creative direction.
 
+## Access control
+
+Creator Studio commands are restricted to the configured primary MUSHII owner. This prevents other chat participants from consuming an AI provider key configured in the bot's private environment.
+
 ## AI providers and privacy
 
 Uses the configured OpenAI-compatible provider when `AGENT_API_KEY` / `AGENT_API_URL` is set. Otherwise, or when that provider fails, it tries the same public no-key text providers referenced by the existing MUSHII AI plugin (ch.at and Pollinations). Public services may be unavailable or change limits, so fallback is best-effort. No new API key is mandatory.

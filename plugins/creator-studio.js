@@ -27,7 +27,7 @@ function createCreatorStudioPlugin({ generateText = generateContent, now = Date.
     commands: ['create', 'creator', 'content'],
     description: 'Create scripts, ideas, Shorts, captions, thumbnails and AI-film scene packs',
     usage: '.create ideas|script|shorts|film|titles|description|caption|thumbnail|calendar <topic>',
-    permission: 'public', group: true, private: true,
+    permission: 'owner', group: true, private: true,
     run: async (sock, message, args, ctx) => {
       const reply = ctx.reply || (value => sock.sendMessage(ctx.jid || message.key.remoteJid, { text: value }, { quoted: message }));
       let request;
