@@ -48,6 +48,22 @@ test('stopping one account leaves other account connected', async t => {
     await manager.shutdown();
 });
 
+test('an explicitly stopped account is not reconnected by saved-session restore', async t => {
+    const { manager, store } = makeManager(t);
+    const account = await manager.add({ label: 'Paused account', number: '250788123459' });
+    await manager.connect(account.id);
+
+    fs.mkdirSync(store.authDir(account.id), { recursive: true });
+    fs.writeFileSync(path.join(store.authDir(account.id), 'creds.json'), JSON.stringify({ registered: true }));
+
+    await manager.stop(account.id);
+    const restored = await manager.restoreSaved();
+
+    assert.deepEqual(restored, []);
+    assert.equal(store.get(account.id).status, 'stopped');
+    await manager.shutdown();
+});
+
 test('startup failures are recorded without changing other account state', async t => {
     const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-account-failure-'));
     t.after(() => fs.rmSync(rootDir, { recursive: true, force: true }));
