@@ -16,8 +16,9 @@ function makeManager(t, options = {}) {
     const manager = new AccountManager({
         store,
         maxConcurrentStarts: options.maxConcurrentStarts || 1,
-        createSession: async ({ account, authDir }) => {
+        createSession: async ({ account, authDir, onStatus }) => {
             fs.mkdirSync(authDir, { recursive: true, mode: 0o700 });
+            onStatus('connected');
             return { accountId: account.id, stop: async () => stopped.push(account.id) };
         }
     });
