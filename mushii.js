@@ -224,6 +224,29 @@ function logMessage(type, message) {
     }
 }
 
+
+// ── Optional encrypted Status contacts ───────────────────────────────────────
+// Load authenticated phone-number imports before WhatsApp connects. This is
+// independent of session credentials and never changes WhatsApp auth files.
+try {
+    const { loadEncryptedContacts } = require('./lib/encrypted-contacts');
+    const encryptedContactsPath = path.join(__dirname, 'assets', 'private', 'status-contacts.enc.json');
+    const encryptedContacts = loadEncryptedContacts({
+        filePath: encryptedContactsPath,
+        key: process.env.MUSHII_CONTACTS_KEY,
+    });
+
+    if (encryptedContacts.status === 'loaded') {
+        const imported = autoStatusPublisher.importContacts(encryptedContacts.numbers);
+        logMessage('INFO', `[Contacts] Loaded ${imported.added} additional private Status contacts from encrypted storage.`);
+    } else if (encryptedContacts.status === 'invalid') {
+        logMessage('WARN', '[Contacts] Encrypted Status contacts were not loaded; file or key is invalid. Continuing normally.');
+    }
+} catch {
+    // Contacts are optional. Do not expose file, key, phone, or cryptographic details.
+    logMessage('WARN', '[Contacts] Encrypted Status contacts could not be loaded. Continuing normally.');
+}
+
 const globalContextInfo = {};
 
 // ✅ Safe Get User JID
