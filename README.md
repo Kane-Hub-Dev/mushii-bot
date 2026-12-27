@@ -22,8 +22,14 @@ MUSHII brings games, music search, and public-media downloads to WhatsApp chats.
 | `.ytmp3 <YouTube link>` | Download YouTube audio |
 | `.ytmp4 <YouTube link>` | Download YouTube video (subject to provider limits) |
 | `.download <public link> [mp3\|mp4]` | Download supported public media |
+| `.create ideas <topic>` | Generate original content ideas |
+| `.create script <topic>` | Create faceless, scene-based video scripts |
+| `.create shorts <topic>` | Write Shorts/Reels scripts |
+| `.create film <story idea>` | Build an AI-film scene and visual prompt pack |
+| `.create thumbnail <topic>` | Create thumbnail concepts and image prompts |
+| `.create calendar <niche>` | Build a content calendar |
 
-Use `.help <command>` for command details.
+Use `.help <command>` for command details. For content production, use `.create help` or see [MUSHII Creator Studio](docs/CONTENT_CREATION_STUDIO.md).
 
 YouTube commands `.play`, `.ytmp3`, and `.ytmp4` use a self-hosted downloader on the same Enzonic server. MUSHII installs or reuses yt-dlp, FFmpeg, and FFprobe on the Enzonic server. When host binaries are unavailable, the managed tools are stored under the ignored `data/youtube-tools/` directory (not the potentially space-limited `/tmp` filesystem). A local BgUtils PO-token provider runs on loopback to support YouTube's current verification flow. No third-party downloader API, API key, per-download credits, or personal YouTube cookies are used. Download files are written under `data/youtube-downloads/`, uploaded through WhatsApp, and deleted after sending. On startup, MUSHII removes leftover download files from older runs and clears the downloader's legacy `/tmp` cache. The first installation may take longer.
 
