@@ -67,7 +67,7 @@ test('managed account settings default OFF and persist independently',async t=>{
  await store.updateSettings(one.id,{autoView:true,autoLike:true});
  const loaded=new AccountStore({rootDir:store.rootDir});
  assert.deepEqual(loaded.getSettings(one.id),{autoView:true,autoLike:true,autoStatusReply:false,autoStatusPublisher:false});
- assert.deepEqual(loaded.getSettings(two.id),{autoView:false,autoLike:false,autoStatusReply:false});
+ assert.deepEqual(loaded.getSettings(two.id),{autoView:false,autoLike:false,autoStatusReply:false,autoStatusPublisher:false});
  assert.equal(fs.existsSync(loaded.settingsPath(one.id)),true);
 });
 test('account settings reject unknown keys and non-boolean values',async t=>{
