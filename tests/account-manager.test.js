@@ -43,7 +43,7 @@ test('stopping one account leaves other account connected', async t => {
     await Promise.all([manager.connect(one.id), manager.connect(two.id)]);
     await manager.stop(one.id);
     assert.deepEqual(stopped, [one.id]);
-    assert.equal(store.get(one.id).status, 'disconnected');
+    assert.equal(store.get(one.id).status, 'stopped');
     assert.equal(store.get(two.id).status, 'connected');
     await manager.shutdown();
 });

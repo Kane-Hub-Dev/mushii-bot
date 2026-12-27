@@ -174,7 +174,7 @@ Implemented on the feature branch:
 - The handler receives a managed-account context and uses the receiving socket identity for self messages and group bot-admin checks.
 - Passive global hooks, AFK/away automation, and automatic anti-link enforcement remain primary-only until their state is migrated.
 - Only reviewed stateless command plugins are enabled on managed accounts; owner controls and unreviewed automations stay unavailable.
-- Saved managed-account auth is restored with a five-second minimum start interval; accounts previously marked as logged out/error are preserved for owner review.
+- Saved managed-account auth is restored with a five-second minimum start interval. Accounts marked as logged out/error are preserved for owner review, and explicitly stopped accounts remain stopped across server restarts.
 - `.accounts info` and `.accounts restart` are available; stopping an account preserves its auth.
 
 Not yet verified:
