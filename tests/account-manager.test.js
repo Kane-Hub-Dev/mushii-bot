@@ -56,8 +56,9 @@ test('startup failures are recorded without changing other account state', async
     const bad = await store.create({ label: 'Bad', number: '250788654321' });
     const manager = new AccountManager({
         store,
-        createSession: async ({ account }) => {
+        createSession: async ({ account, onStatus }) => {
             if (account.id === bad.id) throw new Error('simulated startup failure');
+            onStatus('connected');
             return { stop: async () => {} };
         }
     });
