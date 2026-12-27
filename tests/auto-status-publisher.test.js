@@ -452,6 +452,37 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
     assert.equal(publisher.getState().texts.length, 7);
 });
 
+test('replaces only the previous built-in evening texts with the premium Today Action rotation', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-legacy-texts-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(dir, 'auto-status-publisher.json'), JSON.stringify({
+        textTime: '19:00',
+        textEnabled: true,
+        textDefaultsInstalled: true,
+        texts: [
+            'As this day comes to an end, be thankful for the good moments and the lessons. Good night. 🌙',
+            'Small steps still move you forward. Keep going, even when progress feels slow. 🌱',
+            'Leave today’s worries behind. Tomorrow is a fresh opportunity to begin again. ✨',
+            'May your night be calm, your heart be grateful, and your dreams be filled with hope. 🙏',
+            'You did what you could today. Rest well and give tomorrow a fresh start. 🌙',
+            'Stay consistent. Every day is another chance to become better than yesterday. 💪',
+            'Thank You, God, for today’s blessings. Grant us peace tonight and strength for tomorrow. 🙏',
+        ],
+    }));
+    const publisher = createAutoStatusPublisher({
+        dataDir: dir,
+        assetDir: path.join(dir, 'empty-assets'),
+        setInterval: () => ({ unref() {} }),
+        clearInterval: () => {},
+        log: () => {},
+    });
+    const state = publisher.getState();
+    assert.equal(state.textTime, '11:00');
+    assert.match(state.texts[0], /TODAY’S ACTION/);
+    assert.match(state.texts[0], /DISCIPLINE > EXCUSES/);
+    assert.equal(state.texts.length, 7);
+});
+
 test('does not report success when WhatsApp rejects the Status with smax-invalid 479', async t => {
     const publisher = makePublisher(t);
     const sent = [];
