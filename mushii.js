@@ -320,31 +320,34 @@ function generateConfigTable() {
     return table;
 }
 
-// ✅ Fancy Bio Generator
-function generateFancyBio() {
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('en-KE', {
-        weekday: 'long',
+// Daily rotating profile About: honest work, discipline and purpose.
+function getKigaliDateKey(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Kigali',
         year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    });
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(date);
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return values.year + values.month + values.day;
+}
 
-    const timeStr = now.toLocaleTimeString('en-KE', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-    });
+const PROFILE_ABOUT_QUOTES = Object.freeze([
+    '🧱 Discipline over mood. Build what you promised yourself.',
+    '🎯 Move with purpose. Let consistent results speak.',
+    '⚡ No shortcuts. Honest work, patience and progress.',
+    '🌱 Small steps. Strong habits. Real growth.',
+    '💼 Stay humble. Keep your word. Finish what you start.',
+    '🔥 A serious man turns plans into daily action.',
+    '🧭 Character first. Purpose always. Excuses never.',
+    '📈 Learn every day. Work with purpose. Earn with integrity.',
+    '👑 Quiet confidence. Clear goals. Consistent action.',
+    '🚀 Do the work today that your future will thank you for.'
+]);
 
-    const bios = [
-        `✨ ${config.BOT_NAME} ✦ Online ✦ ${dateStr} ✦`,
-        `⚡ MUSHII Active ✦ ${timeStr} ✦ ${dateStr} ✦`,
-        `💫 ${config.BOT_NAME} Operational ✦ ${dateStr} ✦`,
-        `🚀 MUSHII Live ✦ ${dateStr} ✦ ${timeStr} ✦`,
-        `🌟 ${config.BOT_NAME} Running ✦ ${dateStr} ✦`
-    ];
-
-    return bios[Math.floor(Math.random() * bios.length)];
+function generateFancyBio(date = new Date()) {
+    const day = Number(getKigaliDateKey(date));
+    return PROFILE_ABOUT_QUOTES[day % PROFILE_ABOUT_QUOTES.length];
 }
 
 // ✅ Welcome Message
@@ -380,18 +383,35 @@ async function sendWelcomeMessage(sock) {
 
 }
 
-// ✅ Update Profile Status
+// ✅ Update Profile About and rotate it once per Kigali day while connected.
+let profileBioRotationTimer = null;
+let activeProfileBioSocket = null;
+let lastProfileBioDate = null;
+
 async function updateProfileStatus(sock) {
+    activeProfileBioSocket = sock || activeProfileBioSocket;
+    if (!activeProfileBioSocket || typeof activeProfileBioSocket.updateProfileStatus !== 'function') return;
     try {
+        const today = getKigaliDateKey();
         const bio = generateFancyBio();
-        await sock.updateProfileStatus(bio);
-        logMessage('SUCCESS', `✅ Bio updated: ${bio}`);
+        await activeProfileBioSocket.updateProfileStatus(bio);
+        lastProfileBioDate = today;
+        logMessage('SUCCESS', `✅ Daily profile About updated: ${bio}`);
     } catch (err) {
         if (/rate.?overlimit|rate.?limit|too.?many/i.test(err.message || '')) {
-            logMessage('WARN', `Bio update skipped — rate limited, will retry on next connect`);
+            logMessage('WARN', 'Profile About update skipped — rate limited; it will retry on the next daily check.');
         } else {
-            logMessage('WARN', `Bio update failed: ${err.message}`);
+            logMessage('WARN', `Profile About update failed: ${err.message}`);
         }
+    }
+    if (!profileBioRotationTimer) {
+        profileBioRotationTimer = setInterval(() => {
+            const today = getKigaliDateKey();
+            if (today !== lastProfileBioDate && activeProfileBioSocket) {
+                updateProfileStatus(activeProfileBioSocket).catch(() => {});
+            }
+        }, 60 * 1000);
+        if (profileBioRotationTimer && typeof profileBioRotationTimer.unref === 'function') profileBioRotationTimer.unref();
     }
 }
 

@@ -39,20 +39,20 @@ function makeStatusSocket(sent, ackAttrs = {}) {
     };
 }
 
-test('defaults to an enabled English evening text rotation at 23:00 Kigali time', t => {
+test('defaults to an enabled premium Today Action text rotation at 11:00 Kigali time', t => {
     const publisher = makePublisher(t);
     const state = publisher.getState();
-    assert.equal(state.textTime, '23:00');
+    assert.equal(state.textTime, '11:00');
     assert.equal(state.textEnabled, true);
     assert.equal(state.texts.length, 7);
     assert.deepEqual(state.texts, [
-        'As this day comes to an end, be thankful for the good moments and the lessons. Good night. 🌙',
-        'Small steps still move you forward. Keep going, even when progress feels slow. 🌱',
-        'Leave today’s worries behind. Tomorrow is a fresh opportunity to begin again. ✨',
-        'May your night be calm, your heart be grateful, and your dreams be filled with hope. 🙏',
-        'You did what you could today. Rest well and give tomorrow a fresh start. 🌙',
-        'Stay consistent. Every day is another chance to become better than yesterday. 💪',
-        'Thank You, God, for today’s blessings. Grant us peace tonight and strength for tomorrow. 🙏',
+        '╭━━━ ✦ TODAY’S ACTION ✦ ━━━╮\\n🎯 Choose ONE important task.\\n⏳ Give it 60 focused minutes.\\n📵 Remove one distraction.\\n✅ Finish what you start.\\n╰━━ 🧱 DISCIPLINE > EXCUSES ━━╯',
+        '╭━━━ ⚡ DAILY STANDARD ⚡ ━━━╮\\n📌 Keep your word to yourself.\\n💪 Do the hard thing first.\\n📚 Learn something useful.\\n🤝 Be honest in every move.\\n╰━━ 🌱 PROGRESS WITH PURPOSE ━━╯',
+        '╭━━━ 🎯 TODAY’S MISSION 🎯 ━━━╮\\n1️⃣ Set a clear target.\\n2️⃣ Start before you feel ready.\\n3️⃣ Stay focused until it is done.\\n🏁 Small wins build serious results.\\n╰━━━ KEEP MOVING 🚀 ━━━╯',
+        '╭━━━ 🧠 A WORD FOR TODAY 🧠 ━━━╮\\nDo not confuse being busy with progress.\\nChoose what matters. Give it your best.\\n📵 Less scrolling. More building.\\n✅ Let your actions speak.\\n╰━━━ BUILD WITH INTEGRITY ✦ ━━━╯',
+        '╭━━━ 🔥 TODAY’S CHALLENGE 🔥 ━━━╮\\nFinish one task you keep postponing.\\nMake one decision your future will thank you for.\\nKeep your standards high and your ego low.\\n╰━━━ NO EXCUSES. REAL WORK. 💼 ━━━╯',
+        '╭━━━ 🌱 DAILY GROWTH 🌱 ━━━╮\\nRead. Build. Practice. Improve.\\nYou do not need to impress everyone.\\nYou need to keep becoming better.\\n⭐ Consistency makes the difference.\\n╰━━━ ONE DAY. ONE STEP. ✦ ━━━╯',
+        '╭━━━ 🧭 SERIOUS MAN STANDARD 🧭 ━━━╮\\nSpeak truth. Keep promises. Respect time.\\nWork for what you want.\\nNever trade your values for quick success.\\n╰━━━ CHARACTER FIRST. ALWAYS. 👑 ━━━╯',
     ]);
 });
 
@@ -447,7 +447,7 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
         log: () => {},
     });
     assert.equal(publisher.getState().videoTime, '06:00');
-    assert.equal(publisher.getState().textTime, '23:00');
+    assert.equal(publisher.getState().textTime, '11:00');
     assert.equal(publisher.getState().textEnabled, true);
     assert.equal(publisher.getState().texts.length, 7);
 });
