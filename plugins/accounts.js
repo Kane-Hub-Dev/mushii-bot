@@ -1,0 +1,106 @@
+'use strict';
+
+const QRCode = require('qrcode');
+const { fmt } = require('../lib/theme');
+const { AccountManager } = require('../lib/account-manager');
+const { createAccountSession } = require('../lib/account-session');
+const config = require('../config');
+
+let manager;
+let notificationSocket;
+
+function ownerJid() {
+    const number = String(config.OWNER_NUMBER || process.env.OWNER_NUMBER || '').replace(/\D/g, '');
+    return number ? number + '@s.whatsapp.net' : '';
+}
+
+function getManager() {
+    if (manager) return manager;
+    manager = new AccountManager({
+        maxConcurrentStarts: 1,
+        createSession: ({ account, authDir, options, onStatus }) => createAccountSession({
+            account, authDir, pairingNumber: options?.pairingNumber, onStatus,
+            onQr: (qr, current) => {
+                if (options?.pairingNumber || !notificationSocket || !ownerJid()) return;
+                QRCode.toBuffer(qr, { type: 'png', width: 480, margin: 2 })
+                    .then(image => notificationSocket.sendMessage(ownerJid(), {
+                        image,
+                        caption: fmt('📲 *MUSHII account pairing*\n\nAccount: *' + current.label + '*\nNumber: +' + current.number + '\n\nOpen WhatsApp → Linked devices → Link a device, then scan this QR.\n\nYour primary session is unchanged.')
+                    }))
+                    .catch(error => console.error('[Accounts] QR delivery failed:', error.message));
+            },
+            onPairingCode: (code, current) => {
+                if (!notificationSocket || !ownerJid()) return;
+                notificationSocket.sendMessage(ownerJid(), {
+                    text: fmt('🔐 *MUSHII pairing code*\n\nAccount: *' + current.label + '*\nNumber: +' + current.number + '\nCode: *' + code + '*\n\nEnter it in WhatsApp → Linked devices → Link with phone number.\nDo not share this code.')
+                }).catch(error => console.error('[Accounts] Pairing-code delivery failed:', error.message));
+            }
+        })
+    });
+    return manager;
+}
+
+module.exports = {
+    commands: ['accounts', 'account'],
+    description: 'Manage independently paired MUSHII WhatsApp accounts',
+    usage: '.accounts add <number> <label> | pair <id> [qr|code] | list | stop <id>',
+    permission: 'owner',
+    group: true,
+    private: true,
+
+    run: async (sock, message, args, ctx) => {
+        const reply = ctx.reply || (value => sock.sendMessage(ctx.jid, { text: value }));
+        if (!ctx.isPrimaryOwner) return reply(fmt('⛔ Only the primary MUSHII owner can manage independent accounts.'));
+        notificationSocket = sock;
+        const action = String(args[0] || 'list').toLowerCase();
+        const service = getManager();
+
+        if (action === 'add') {
+            const number = String(args[1] || '').replace(/\D/g, '');
+            const label = args.slice(2).join(' ').trim() || ('Account +' + number);
+            try {
+                const account = await service.add({ number, label });
+                return reply(fmt('✅ *Account registered*\n\nLabel: *' + account.label + '*\nNumber: +' + account.number + '\nID: ' + account.id + '\nStatus: disconnected\n\nNext: .accounts pair ' + account.id + ' qr OR .accounts pair ' + account.id + ' code'));
+            } catch (error) {
+                return reply(fmt('❌ Could not add account: ' + error.message));
+            }
+        }
+
+        if (action === 'list' || action === 'ls') {
+            const accounts = service.list();
+            if (!accounts.length) return reply(fmt('📱 *Managed accounts*\n\nNo additional accounts registered. Use .accounts add <number> <label> to register one.'));
+            const lines = accounts.map(account =>
+                '• *' + account.label + '* — +' + account.number + '\n  ID: ' + account.id + '\n  Status: ' + account.status + ' | Runtime: ' + account.runtime
+            );
+            return reply(fmt('📱 *MUSHII managed accounts (' + accounts.length + ')*\n\n' + lines.join('\n\n') + '\n\nPair: .accounts pair <id> qr OR .accounts pair <id> code\nStop: .accounts stop <id>'));
+        }
+
+        if (action === 'pair' || action === 'connect') {
+            const id = String(args[1] || '').toLowerCase();
+            const mode = String(args[2] || 'qr').toLowerCase();
+            const account = service.get(id);
+            if (!account) return reply(fmt('⚠️ Account not found. Use .accounts list to copy its ID.'));
+            if (!['qr', 'code'].includes(mode)) return reply(fmt('Usage: .accounts pair <id> qr OR .accounts pair <id> code'));
+            await reply(fmt('⏳ Starting isolated pairing for *' + account.label + '* (+' + account.number + ') using ' + mode.toUpperCase() + '…'));
+            try {
+                await service.connect(id, mode === 'code' ? { pairingNumber: account.number } : {});
+                return reply(fmt('✅ Pairing transport started. Check the primary owner WhatsApp chat for the QR image or pairing code. Connected status appears only after WhatsApp confirms the link.'));
+            } catch (error) {
+                return reply(fmt('❌ Pairing could not start: ' + error.message));
+            }
+        }
+
+        if (action === 'stop') {
+            const id = String(args[1] || '').toLowerCase();
+            if (!id) return reply(fmt('Usage: .accounts stop <id>'));
+            try {
+                const stopped = await service.stop(id);
+                return reply(fmt(stopped ? '🛑 Managed account transport stopped. Its auth files were preserved.' : '⚠️ Account not found.'));
+            } catch (error) {
+                return reply(fmt('❌ Stop failed: ' + error.message));
+            }
+        }
+
+        return reply(fmt('*MUSHII account manager*\n\n.accounts add <number> <label> — register\n.accounts list — list accounts\n.accounts pair <id> qr — QR pairing\n.accounts pair <id> code — phone-code pairing\n.accounts stop <id> — stop without deleting auth\n\nManaged accounts are pairing-only. Message automation is disabled until Phase C security isolation is complete.'));
+    }
+};
