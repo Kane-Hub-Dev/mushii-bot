@@ -366,12 +366,16 @@ async function handleMessages(sock, message) {
 
         // Database persistence is deliberately fire-and-forget. A database
         // outage must never delay or block normal WhatsApp message handling.
-        recordUser({
-            jid: from,
-            displayName: message.pushName || '',
-            isGroup,
-            metadata: { chatJid: jid, hasText: Boolean(text), fromMe: Boolean(message.key.fromMe), accountId: accountId || null }
-        }).catch(() => {});
+        // The primary database table is keyed by JID, not by account ID. Do not
+        // merge a secondary account's contact/activity records into primary data.
+        if (!isManagedAccount) {
+            recordUser({
+                jid: from,
+                displayName: message.pushName || '',
+                isGroup,
+                metadata: { chatJid: jid, hasText: Boolean(text), fromMe: Boolean(message.key.fromMe) }
+            }).catch(() => {});
+        }
 
         const awayPlugin = plugins.find(p => p.commands?.includes('away')
             && typeof p.isAwayEnabled === 'function'
@@ -725,7 +729,7 @@ async function handleMessages(sock, message) {
         };
 
         // ── Ban gate — banned users cannot trigger any command (owner always exempt) ──
-        if (!isOwner && global.bannedUsers?.size) {
+        if (!isManagedAccount && !isOwner && global.bannedUsers?.size) {
             const senderNorm = jidNormalizedUser(from);
             if (global.bannedUsers.has(from) || global.bannedUsers.has(senderNorm) || global.bannedUsers.has(resolvedFrom)) {
                 const th = getActiveTheme()?.global || {};
