@@ -60,7 +60,7 @@ module.exports = {
         if (action === 'add') {
             const number = String(args[1] || '').replace(/\D/g, '');
             const label = args.slice(2).join(' ').trim() || ('Account +' + number);
-            const primaryNumber = String(global.botNum || '').replace(/\\D/g, '');
+            const primaryNumber = String(global.botNum || '').replace(/\D/g, '');
             const lendingSessionDir = path.join(__dirname, '../data/subbots', number);
             if (number && number === primaryNumber) {
                 return reply(fmt('⛔ This is the primary MUSHII number. It cannot be registered as an additional account.'));
