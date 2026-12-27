@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-    markPrimarySocket, markSubBotSocket, isPrimarySocket, getMessageSender,
+    markPrimarySocket, markSubBotSocket, markManagedAccountSocket, isPrimarySocket, getMessageSender,
     isPrimaryOwner, resolveOwnerAccess, isPrimaryOwnerContext
 } = require('../lib/socket-authorization');
 
@@ -16,6 +16,14 @@ test('primary and sub-bot sockets receive distinct roles', () => {
     const subBot = markSubBotSocket({});
     assert.equal(isPrimarySocket(primary), true);
     assert.equal(isPrimarySocket(subBot), false);
+});
+
+test('managed account sockets are never primary sockets or primary-owner contexts', () => {
+    const managed = markManagedAccountSocket({}, '123e4567-e89b-42d3-a456-426614174000');
+    assert.equal(isPrimarySocket(managed), false);
+    assert.deepEqual(resolveOwnerAccess({ sock: managed, primaryOwner: true, sudoUser: true }), {
+        isPrimaryOwner: false, isSudo: false, isOwner: false
+    });
 });
 
 test('fromMe private messages use the identity of the socket that received them', () => {
