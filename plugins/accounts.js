@@ -103,7 +103,7 @@ module.exports = {
             if (!settingKey) {
                 const settings = service.getSettings(id);
                 return reply(fmt(
-                    '⚙️ *' + account.label + ' — independent Status settings*\n\n'
+                    '⚙️ *' + account.label + ' — independent account settings*\n\n'
                     + '👁️ AutoView: *' + (settings.autoView ? 'ON' : 'OFF') + '*\n'
                     + '❤️ AutoLike: *' + (settings.autoLike ? 'ON' : 'OFF') + '*\n'
                     + '💬 Auto Status Reply: *' + (settings.autoStatusReply ? 'ON' : 'OFF') + '*\n'
