@@ -13,7 +13,7 @@ name: "CodeQL Advanced"
 
 on:
   push:
-    branches: [ "main", "feature/mushii-native-session" ]
+    branches: [ "main", "feature/mushii-native-session", "feature/mushii-content-studio" ]
   pull_request:
     branches: [ "main" ]
   schedule:

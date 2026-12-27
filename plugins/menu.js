@@ -19,12 +19,25 @@ const MENU_LINES = [
     '🎬 `.ytmp4 <YouTube link>` — Download YouTube video',
     '📥 `.download <public media link> [mp3|mp4]` — Download media',
     '',
+    '*🎬 CONTENT CREATION STUDIO*',
+    '💡 `.create ideas <topic>` — Generate original content ideas',
+    '📝 `.create script <topic> --duration 5m` — Scene-based video script',
+    '⚡ `.create shorts <topic>` — Make Shorts/Reels scripts',
+    '🎯 `.create titles <topic>` — Generate title options',
+    '📄 `.create description <topic>` — SEO-ready description',
+    '📱 `.create caption <topic>` — Write social captions',
+    '🖼️ `.create thumbnail <topic>` — Thumbnail concepts + AI prompts',
+    '🎞️ `.create film <story idea>` — Build an AI-film scene pack',
+    '🗓️ `.create calendar <niche> --days 7` — Plan a content week',
+    '♻️ `.create repurpose <topic>` — Turn one idea into formats',
+    '',
     '*💎 QUICK START*',
     'Pick a command, copy an example, and send it:',
     '```',
     '.play Basara Zuba Ray',
     '.8ball Will I have a great day?',
     '.ship Alice and Bob',
+    '.create script How AI will change education --duration 5m',
     '```',
     '_Type .menu anytime to explore MUSHII ELITE._',
     '',
@@ -47,7 +60,8 @@ const COMMAND_HELP = {
     play: '.play <song name or YouTube link>',
     ytmp3: '.ytmp3 <YouTube link>',
     ytmp4: '.ytmp4 <YouTube link>',
-    download: '.download <public media link> [mp3|mp4]'
+    download: '.download <public media link> [mp3|mp4]',
+    create: '.create ideas <topic> | script <topic> | shorts <topic> | film <idea> | calendar <niche>'
 };
 
 function buildMenu() {

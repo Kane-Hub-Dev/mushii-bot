@@ -58,7 +58,7 @@ module.exports = {
                 '🌱 *MUSHII Auto Status Publisher*',
                 '',
                 '📹 *Daily video:* ' + (state.videoEnabled && state.videoReady ? 'ON' : 'OFF') + ' — ' + state.videoTime + ' Kigali time' + (state.videoSource === 'fixed asset' ? ' (fixed project file)' : ''),
-                '📝 *Evening text:* ' + (state.textEnabled && state.texts.length ? 'ON' : 'OFF') + ' — ' + state.textTime + ' Kigali time',
+                '📝 *Today Action text:* ' + (state.textEnabled && state.texts.length ? 'ON' : 'OFF') + ' — ' + state.textTime + ' Kigali time',
                 '💬 *Saved text messages:* ' + state.texts.length,
                 '👥 *Imported VCF contacts:* ' + state.importedContacts,
                 '🕒 *Timezone:* Africa/Kigali',
@@ -66,14 +66,14 @@ module.exports = {
                 '*Setup commands:*',
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
-                '• .autopost text add <message> — add a message to the evening rotation.',
+                '• .autopost text add <message> — add a message to the Today Action rotation.',
                 '• Upload data/private/contacts.vcf in Enzonic, preview with .autopost contacts preview-server, then import with .autopost contacts import-server.',
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
                 '• .autopost contacts verify [1-200] — check the next batch for WhatsApp accounts; repeat to continue.',
                 '• .autopost contacts verify status/reset — view progress or restart verification.',
                 '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
-                '• .autopost time text 23:00 — change text posting time.',
+                '• .autopost time text 11:00 — change text posting time.',
                 '',
                 '*Controls:*',
                 '• .autopost video on/off',
@@ -345,7 +345,7 @@ module.exports = {
                 const text = args.slice(2).join(' ').trim();
                 try {
                     const updated = publisher.addText(text);
-                    return reply('✅ Added to the evening text rotation. There are now ' + updated.texts.length + ' saved message(s).');
+                    return reply('✅ Added to the Today Action text rotation. There are now ' + updated.texts.length + ' saved message(s).');
                 } catch (error) {
                     return reply('❌ ' + error.message);
                 }
@@ -353,21 +353,21 @@ module.exports = {
             if (action === 'on' || action === 'off') {
                 try {
                     publisher.setEnabled('text', action === 'on');
-                    return reply('✅ Evening text status is now ' + action.toUpperCase() + '.');
+                    return reply('✅ Today Action text status is now ' + action.toUpperCase() + '.');
                 } catch (error) {
                     return reply('❌ ' + error.message);
                 }
             }
             if (action === 'clear' || action === 'remove') {
                 publisher.clearTexts();
-                return reply('🗑️ All saved evening text messages were removed. Automatic text posting is OFF.');
+                return reply('🗑️ All saved Today Action text messages were removed. Automatic text posting is OFF.');
             }
             if (action === 'list') {
                 const current = publisher.getState();
-                if (!current.texts.length) return reply('No evening text messages saved yet. Use .autopost text add <message>.');
-                return reply('*Saved evening texts:*\n' + current.texts.map((value, index) => (index + 1) + '. ' + value).join('\n'));
+                if (!current.texts.length) return reply('No Today Action text messages saved yet. Use .autopost text add <message>.');
+                return reply('*Saved Today Action texts:*\n' + current.texts.map((value, index) => (index + 1) + '. ' + value).join('\n'));
             }
-            return reply('📝 Usage: .autopost text add <message>\nYou can add multiple messages; MUSHII rotates them each evening.');
+            return reply('📝 Usage: .autopost text add <message>\nYou can add multiple messages; MUSHII rotates them each day at 11:00.');
         }
 
         if (section === 'time') {
@@ -377,7 +377,7 @@ module.exports = {
                 publisher.setTime(kind, value);
                 return reply('⏰ ' + kind + ' status time set to ' + value + ' Africa/Kigali.');
             } catch (error) {
-                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time text 23:00.');
+                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time text 11:00.');
             }
         }
 
