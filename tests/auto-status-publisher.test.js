@@ -18,6 +18,7 @@ const {
     isValidTime,
     MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
+const { getDailyAction, generateDailyActionPoster } = require('../lib/daily-action-poster');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
     const ws = new EventEmitter();
@@ -39,21 +40,34 @@ function makeStatusSocket(sent, ackAttrs = {}) {
     };
 }
 
-test('defaults to an enabled premium Today Action text rotation at 11:00 Kigali time', t => {
+test('defaults to a daily 2D action image at 07:00 Kigali time and retires the 11:00 text post', t => {
     const publisher = makePublisher(t);
     const state = publisher.getState();
-    assert.equal(state.textTime, '11:00');
-    assert.equal(state.textEnabled, true);
-    assert.equal(state.texts.length, 7);
-    assert.deepEqual(state.texts, [
-        '╭━━━ ✦ TODAY’S ACTION ✦ ━━━╮\n🎯 Choose ONE important task.\n⏳ Give it 60 focused minutes.\n📵 Remove one distraction.\n✅ Finish what you start.\n╰━━ 🧱 DISCIPLINE > EXCUSES ━━╯',
-        '╭━━━ ⚡ DAILY STANDARD ⚡ ━━━╮\n📌 Keep your word to yourself.\n💪 Do the hard thing first.\n📚 Learn something useful.\n🤝 Be honest in every move.\n╰━━ 🌱 PROGRESS WITH PURPOSE ━━╯',
-        '╭━━━ 🎯 TODAY’S MISSION 🎯 ━━━╮\n1️⃣ Set a clear target.\n2️⃣ Start before you feel ready.\n3️⃣ Stay focused until it is done.\n🏁 Small wins build serious results.\n╰━━━ KEEP MOVING 🚀 ━━━╯',
-        '╭━━━ 🧠 A WORD FOR TODAY 🧠 ━━━╮\nDo not confuse being busy with progress.\nChoose what matters. Give it your best.\n📵 Less scrolling. More building.\n✅ Let your actions speak.\n╰━━━ BUILD WITH INTEGRITY ✦ ━━━╯',
-        '╭━━━ 🔥 TODAY’S CHALLENGE 🔥 ━━━╮\nFinish one task you keep postponing.\nMake one decision your future will thank you for.\nKeep your standards high and your ego low.\n╰━━━ NO EXCUSES. REAL WORK. 💼 ━━━╯',
-        '╭━━━ 🌱 DAILY GROWTH 🌱 ━━━╮\nRead. Build. Practice. Improve.\nYou do not need to impress everyone.\nYou need to keep becoming better.\n⭐ Consistency makes the difference.\n╰━━━ ONE DAY. ONE STEP. ✦ ━━━╯',
-        '╭━━━ 🧭 SERIOUS MAN STANDARD 🧭 ━━━╮\nSpeak truth. Keep promises. Respect time.\nWork for what you want.\nNever trade your values for quick success.\n╰━━━ CHARACTER FIRST. ALWAYS. 👑 ━━━╯',
-    ]);
+    assert.equal(state.imageTime, '07:00');
+    assert.equal(state.imageEnabled, true);
+    assert.equal(state.textEnabled, false);
+    assert.equal(state.videoTime, '06:00');
+});
+
+test('renders the daily action as a real vertical PNG image', async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-daily-action-poster-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const output = path.join(dir, 'daily-action.png');
+    const result = await generateDailyActionPoster('2026-12-27', output);
+    assert.equal(result.date, '2026-12-27');
+    assert.ok(fs.existsSync(output));
+    const bytes = fs.readFileSync(output);
+    assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.ok(result.buffer.length > 10000);
+});
+
+test('daily action copy changes on consecutive dates and remains stable within a date', () => {
+    const first = getDailyAction('2026-12-27');
+    const sameDay = getDailyAction('2026-12-27');
+    const next = getDailyAction('2026-12-28');
+    assert.deepEqual(first, sameDay);
+    assert.notEqual(first.headline, next.headline);
+    assert.notEqual(first.action, next.action);
 });
 
 test('clearing the Today Action rotation stays cleared after a reload', t => {
@@ -297,17 +311,21 @@ test('posting times accept valid 24-hour HH:MM values only', () => {
     assert.equal(isValidTime('6pm'), false);
 });
 
-test('video and text statuses post at their separate daily times and do not repeat that day', async t => {
-    const publisher = makePublisher(t, { random: () => 0.8 });
+test('video remains on its existing schedule and the new image posts at 07:00 without repeating', async t => {
+    const poster = async (date, outputPath) => {
+        fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+        fs.writeFileSync(outputPath, Buffer.from('fake png'));
+        return { path: outputPath, headline: 'BUILD BEFORE YOU SCROLL' };
+    };
+    const publisher = makePublisher(t, { generateActionPoster: poster });
     const sent = [];
     const sock = makeStatusSocket(sent);
 
     publisher.saveVideo(Buffer.from('sample video bytes'));
-    publisher.addText('Have a peaceful evening 🌙');
-    publisher.addText('Keep moving forward 🌱');
     publisher.attach(sock);
 
     assert.equal(publisher.getState().videoTime, '06:00');
+    assert.equal(publisher.getState().imageTime, '07:00');
     const beforeVideo = await publisher.tick(new Date('2026-12-19T03:59:00.000Z'));
     assert.deepEqual(beforeVideo, []);
 
@@ -319,13 +337,17 @@ test('video and text statuses post at their separate daily times and do not repe
     assert.equal(sent[0].options.broadcast, true);
     assert.deepEqual(sent[0].options.statusJidList, ['250700000000@lid', '250711111111@lid']);
 
-    const textOnly = await publisher.tick(new Date('2026-12-19T21:00:00.000Z'));
-    assert.deepEqual(textOnly, ['text']);
+    const imageOnly = await publisher.tick(new Date('2026-12-19T05:00:00.000Z'));
+    assert.deepEqual(imageOnly, ['image']);
     assert.equal(sent.length, 2);
-    assert.equal(sent[1].content.text, 'Have a peaceful evening 🌙');
+    assert.ok(sent[1].content.image.url.endsWith('daily-action-2026-12-19.png'));
+    assert.equal(sent[1].content.mimetype, 'image/png');
+    assert.match(sent[1].content.caption, /MUSHII DAILY ACTION/);
 
-    const duplicate = await publisher.tick(new Date('2026-12-19T21:30:00.000Z'));
+    const duplicate = await publisher.tick(new Date('2026-12-19T05:30:00.000Z'));
     assert.deepEqual(duplicate, []);
+    const formerTextTime = await publisher.tick(new Date('2026-12-19T09:00:00.000Z'));
+    assert.deepEqual(formerTextTime, []);
     assert.equal(sent.length, 2);
     publisher.stop();
 });
@@ -408,6 +430,11 @@ test('daily posting markers persist after a new publisher instance is created', 
     const options = {
         dataDir: dir,
         getStatusJidList: async () => ['250700000000@lid', '250711111111@lid'],
+        generateActionPoster: async (date, outputPath) => {
+            fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+            fs.writeFileSync(outputPath, Buffer.from('fake png'));
+            return { path: outputPath };
+        },
         // Isolate this persistence test from the repository's real fixed video asset.
         assetDir: path.join(dir, 'empty-project-assets'),
         setInterval: () => ({ unref() {} }),
@@ -417,15 +444,14 @@ test('daily posting markers persist after a new publisher instance is created', 
     const first = createAutoStatusPublisher(options);
     const sent = [];
     const sock = makeStatusSocket(sent);
-    first.addText('Daily thought');
-    first.setTime('text', '18:00');
+    first.setTime('image', '07:00');
     first.attach(sock);
-    await first.tick(new Date('2026-12-19T16:00:00.000Z'));
+    await first.tick(new Date('2026-12-19T05:00:00.000Z'));
     first.stop();
 
     const second = createAutoStatusPublisher(options);
     second.attach(sock);
-    const again = await second.tick(new Date('2026-12-19T17:00:00.000Z'));
+    const again = await second.tick(new Date('2026-12-19T06:00:00.000Z'));
     assert.deepEqual(again, []);
     assert.equal(sent.length, 1);
     second.stop();
@@ -447,12 +473,12 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
         log: () => {},
     });
     assert.equal(publisher.getState().videoTime, '06:00');
-    assert.equal(publisher.getState().textTime, '11:00');
-    assert.equal(publisher.getState().textEnabled, true);
-    assert.equal(publisher.getState().texts.length, 7);
+    assert.equal(publisher.getState().imageTime, '07:00');
+    assert.equal(publisher.getState().imageEnabled, true);
+    assert.equal(publisher.getState().textEnabled, false);
 });
 
-test('replaces only the previous built-in evening texts with the premium Today Action rotation', t => {
+test('migrates the former 11:00 text schedule to the 07:00 daily action image', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-legacy-texts-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     fs.writeFileSync(path.join(dir, 'auto-status-publisher.json'), JSON.stringify({
@@ -477,10 +503,9 @@ test('replaces only the previous built-in evening texts with the premium Today A
         log: () => {},
     });
     const state = publisher.getState();
-    assert.equal(state.textTime, '11:00');
-    assert.match(state.texts[0], /TODAY’S ACTION/);
-    assert.match(state.texts[0], /DISCIPLINE > EXCUSES/);
-    assert.equal(state.texts.length, 7);
+    assert.equal(state.imageTime, '07:00');
+    assert.equal(state.imageEnabled, true);
+    assert.equal(state.textEnabled, false);
 });
 
 test('does not report success when WhatsApp rejects the Status with smax-invalid 479', async t => {
