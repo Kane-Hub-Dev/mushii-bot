@@ -77,3 +77,26 @@ test('remove only deletes metadata in Phase A and does not delete auth files', a
     assert.equal(fs.existsSync(authPath), true);
     await manager.shutdown();
 });
+
+test('parallel connect calls for one account share a single session startup', async t => {
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-account-dedupe-'));
+    t.after(() => fs.rmSync(rootDir, { recursive: true, force: true }));
+    const store = new AccountStore({ rootDir });
+    const account = await store.create({ label: 'One', number: '250788123456' });
+    let starts = 0;
+    const manager = new AccountManager({
+        store,
+        createSession: async () => {
+            starts++;
+            await new Promise(resolve => setTimeout(resolve, 10));
+            return { stop: async () => {} };
+        }
+    });
+    const [first, second] = await Promise.all([
+        manager.connect(account.id),
+        manager.connect(account.id)
+    ]);
+    assert.equal(first, second);
+    assert.equal(starts, 1);
+    await manager.shutdown();
+});
