@@ -7,12 +7,15 @@ const {
     getMessageSender,
     isPrimaryOwner,
     isPrimarySocket,
+    isManagedAccountSocket,
+    getManagedAccountId,
     resolveOwnerAccess
 } = require('./lib/socket-authorization');
 const { getStr, getActiveTheme } = require('./lib/theme');
 const { extractMessageText, unwrapMessageContent, containsViewOnceWrapper } = require('./lib/message-utils');
 const { recordUser } = require('./lib/database');
 const { isCommandMessage } = require('./lib/auto-reply');
+const { isManagedAccountPluginAllowed } = require('./lib/managed-account-policy');
 
 let isJidGroup, areJidsSameUser, jidNormalizedUser, normalizeMessageContent;
 try {
@@ -47,29 +50,41 @@ const PERM = {
     OWNER:  'owner'
 };
 
-// ─── Group metadata cache (5 min TTL) ───────────────────────────────────────
-const groupCache = new Map();
+// ─── Socket-scoped caches and send throttles ─────────────────────────────────
+const groupCaches = new WeakMap();
+const sendTimestampCaches = new WeakMap();
 const GROUP_CACHE_TTL = 5 * 60 * 1000;
+const MAX_SENDS_PER_MIN = 30;
+
+function getGroupCache(sock) {
+    let cache = groupCaches.get(sock);
+    if (!cache) { cache = new Map(); groupCaches.set(sock, cache); }
+    return cache;
+}
+
+function getSendTimestamps(sock) {
+    let timestamps = sendTimestampCaches.get(sock);
+    if (!timestamps) { timestamps = []; sendTimestampCaches.set(sock, timestamps); }
+    return timestamps;
+}
 
 async function getCachedGroupMetadata(sock, jid) {
-    const hit = groupCache.get(jid);
+    const cache = getGroupCache(sock);
+    const hit = cache.get(jid);
     if (hit && Date.now() < hit.expiry) return hit.metadata;
     try {
         const metadata = await sock.groupMetadata(jid);
-        groupCache.set(jid, { metadata, expiry: Date.now() + GROUP_CACHE_TTL });
+        cache.set(jid, { metadata, expiry: Date.now() + GROUP_CACHE_TTL });
         return metadata;
     } catch {
         return null;
     }
 }
 
-// Invalidate cache when group membership changes
 function bindGroupCacheInvalidation(sock) {
-    sock.ev.on('group-participants.update', ({ id }) => groupCache.delete(id));
+    const cache = getGroupCache(sock);
+    sock.ev.on('group-participants.update', ({ id }) => cache.delete(id));
 }
-
-const sendTimestamps = [];
-const MAX_SENDS_PER_MIN = 30;
 
 async function safeSend(sock, jid, content, opts = {}) {
     if (!jid || !sock?.sendMessage) return null;
@@ -88,6 +103,7 @@ async function safeSend(sock, jid, content, opts = {}) {
     const _to      = jid.split('@')[0];
 
     // Rate limit + jitter
+    const sendTimestamps = getSendTimestamps(sock);
     const now = Date.now();
     while (sendTimestamps.length && now - sendTimestamps[0] > 60000) sendTimestamps.shift();
     if (sendTimestamps.length >= MAX_SENDS_PER_MIN) {
@@ -180,6 +196,11 @@ function loadPlugins() {
 
             for (const mod of mods) {
                 if (!mod) continue;
+                try {
+                    if (!Object.prototype.hasOwnProperty.call(mod, '__mushiiSourceFile')) {
+                        Object.defineProperty(mod, '__mushiiSourceFile', { value: file, configurable: true });
+                    }
+                } catch { /* Frozen plugins remain primary-only. */ }
                 if (!mod.commands && mod.name) mod.commands = [mod.name];
                 if (!mod.run && typeof mod.handler === 'function') mod.run = mod.handler;
 
@@ -296,6 +317,8 @@ async function handleMessages(sock, message) {
         // session establishment and phone-JID fallback automatically.
         const jid = message.key.remoteJid;
         const isPrimaryAccount = isPrimarySocket(sock);
+        const isManagedAccount = isManagedAccountSocket(sock);
+        const accountId = getManagedAccountId(sock);
         // Resolve self-sent messages against the socket that received them.
         // A linked sub-bot must never inherit the primary account's identity.
         const from = getMessageSender({
@@ -347,13 +370,13 @@ async function handleMessages(sock, message) {
             jid: from,
             displayName: message.pushName || '',
             isGroup,
-            metadata: { chatJid: jid, hasText: Boolean(text), fromMe: Boolean(message.key.fromMe) }
+            metadata: { chatJid: jid, hasText: Boolean(text), fromMe: Boolean(message.key.fromMe), accountId: accountId || null }
         }).catch(() => {});
 
         const awayPlugin = plugins.find(p => p.commands?.includes('away')
             && typeof p.isAwayEnabled === 'function'
             && typeof p.handleAutoReply === 'function');
-        const autoReplyEnabled = awayPlugin?.isAwayEnabled() || false;
+        const autoReplyEnabled = !isManagedAccount && (awayPlugin?.isAwayEnabled() || false);
         const ownerNumberForAway = ((process.env.OWNER_NUMBER || '').trim()
             || (typeof config.OWNER_NUMBER === 'string' ? config.OWNER_NUMBER.trim() : '')
             || (global.botNum || '')).replace(/\D/g, '');
@@ -389,7 +412,7 @@ async function handleMessages(sock, message) {
         }) || sudoForAway;
         const privateJidForAway = typeof jid === 'string'
             && ['@s.whatsapp.net', '@lid', '@c.us'].some(suffix => jid.endsWith(suffix));
-        if (autoReplyEnabled && awayPlugin && !ownerForAway && privateJidForAway && !isGroup
+        if (!isManagedAccount && autoReplyEnabled && awayPlugin && !ownerForAway && privateJidForAway && !isGroup
             && !isCommandMessage(text, config.PREFIX, plugins)
             && !msg.protocolMessage && !rawMsg.protocolMessage) {
             try {
@@ -407,7 +430,7 @@ async function handleMessages(sock, message) {
         }
 
         // ── AFK auto-reply (fires before prefix check, not for owner's own messages) ──
-        if (!message.key.fromMe && !isGroup) {
+        if (!isManagedAccount && !message.key.fromMe && !isGroup) {
             const afkPlugin = plugins.find(p => p.commands?.includes('afk') && typeof p.isAfk === 'function');
             if (afkPlugin?.isAfk() && !autoReplyEnabled) {
                 const { reason, since } = afkPlugin.getAfkData();
@@ -428,7 +451,7 @@ async function handleMessages(sock, message) {
         }
 
         // ── Anti-link (group only, bot must be admin) ────────────────────────
-        if (isGroup && !message.key.fromMe) {
+        if (!isManagedAccount && isGroup && !message.key.fromMe) {
             const antilinkOn = config.ANTILINK || global.antilinkGroups?.has(jid);
             if (antilinkOn) {
                 const URL_REGEX = /(?:https?:\/\/|www\.)\S+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|io|gg|me|ly|co|app|xyz|info|tv|link|shop|live|club|online|site|store|pro|in|ng|ke|tz|ug|za|uk)\b(?:\/\S*)?/gi;
@@ -445,7 +468,7 @@ async function handleMessages(sock, message) {
 
         // ── onMessage hooks — fired for ALL messages (not just commands) ────────
         // Tracking and auto-reply only for other people's messages (not the bot's own).
-        if (!message.key.fromMe) {
+        if (!isManagedAccount && !message.key.fromMe) {
             if (typeof global.trackMessage === 'function') try { global.trackMessage(jid, from); } catch {}
             if (typeof global.addXP === 'function') {
                 try { global.addXP(jid, from); } catch {}
@@ -459,19 +482,21 @@ async function handleMessages(sock, message) {
                 } catch {}
             }
         }
-        // Plugin hooks retain group protections; passive replies are guarded by their owning plugins.
-        for (const p of plugins) {
-            if (typeof p.onMessage !== 'function') continue;
-            try {
-                await p.onMessage(sock, message, text, {
-                    jid, sender, from, isGroup,
-                    isOwner,
-                    availableCommands: new Set(plugins.flatMap(plugin => plugin.commands || [])),
-                    contextInfo: isGroup ? {} : GLOBAL_CONTEXT_INFO
-                });
-            } catch { /* ignore plugin onMessage errors */ }
+        // Passive hooks use process-global state; keep them on the primary account
+        // until each hook has an explicit account-scoped implementation.
+        if (!isManagedAccount) {
+            for (const p of plugins) {
+                if (typeof p.onMessage !== 'function') continue;
+                try {
+                    await p.onMessage(sock, message, text, {
+                        jid, sender, from, isGroup,
+                        isOwner,
+                        availableCommands: new Set(plugins.flatMap(plugin => plugin.commands || [])),
+                        contextInfo: isGroup ? {} : GLOBAL_CONTEXT_INFO
+                    });
+                } catch { /* ignore plugin onMessage errors */ }
+            }
         }
-
 
         // ── Detect which prefix was used (or if no prefix needed) ──────────────
         let usedPrefix = null;       // the actual prefix string found in the message
@@ -635,7 +660,10 @@ async function handleMessages(sock, message) {
         // ── Resolve group admin status ────────────────────────────────────────
         if (isGroup && groupMetadata?.participants) {
             const botJid     = sock.user?.id || '';
-            const botPhone   = botNum;
+            const botPhone   = jidToNum(botJid);
+            const socketBotLid = sock.user?.lid
+                ? jidNormalizedUser(sock.user.lid)
+                : (botJid.endsWith('@lid') ? jidNormalizedUser(botJid) : '');
 
             for (const p of groupMetadata.participants) {
                 const role = p.admin;
@@ -652,7 +680,10 @@ async function handleMessages(sock, message) {
                 // Is this participant the bot?
                 const isBot =
                     areJidsSameUser(p.id, botJid) ||
-                    (botLid && (jidNormalizedUser(p.id) === botLid || (pLid && jidNormalizedUser(pLid) === botLid))) ||
+                    ((botLid || socketBotLid) && (
+                        jidNormalizedUser(p.id) === (botLid || socketBotLid)
+                        || (pLid && jidNormalizedUser(pLid) === (botLid || socketBotLid))
+                    )) ||
                     (botPhone && pPhone && sameNumber(pPhone, botPhone));
 
                 if (isSender) isAdmin    = isAdm;
@@ -675,6 +706,9 @@ async function handleMessages(sock, message) {
             isBotAdmin,
             isOwner,
             isPrimaryOwner: isPrimaryOwnerUser,
+            isManagedAccount,
+            accountId,
+            account: accountId ? { id: accountId, kind: 'managed' } : { id: null, kind: isPrimaryAccount ? 'primary' : 'subbot' },
             isSudo,
             args,
             text,
@@ -716,6 +750,13 @@ async function handleMessages(sock, message) {
 
         for (const plugin of plugins) {
             if (!plugin.commands.includes(resolvedCommand)) continue;
+
+            if (isManagedAccount && !isManagedAccountPluginAllowed(plugin, resolvedCommand)) {
+                await safeSend(sock, jid, {
+                    text: '🔒 This command is not enabled on additional MUSHII accounts yet. Send .menu to see the commands currently available on this number.'
+                }, { quoted: message });
+                break;
+            }
 
             const th = getActiveTheme()?.global || {};
 

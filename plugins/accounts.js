@@ -20,6 +20,7 @@ function getManager() {
     if (manager) return manager;
     manager = new AccountManager({
         maxConcurrentStarts: 1,
+        minStartIntervalMs: 5000,
         createSession: ({ account, authDir, options, onStatus }) => createAccountSession({
             account, authDir, pairingNumber: options?.pairingNumber, onStatus,
             onQr: (qr, current) => {
@@ -45,6 +46,10 @@ function getManager() {
 module.exports = {
     commands: ['accounts', 'account'],
     description: 'Manage independently paired MUSHII WhatsApp accounts',
+    restoreManagedAccounts: async sock => {
+        notificationSocket = sock;
+        return getManager().restoreSaved();
+    },
     usage: '.accounts add <number> <label> | pair <id> [qr|code] | list | stop <id>',
     permission: 'owner',
     group: true,
@@ -76,6 +81,13 @@ module.exports = {
             }
         }
 
+        if (action === 'info') {
+            const id = String(args[1] || '').toLowerCase();
+            const account = id ? service.get(id) : null;
+            if (!account) return reply(fmt('⚠️ Account not found. Usage: .accounts info <id>'));
+            return reply(fmt('📱 *Managed account*\n\nLabel: *' + account.label + '*\nNumber: +' + account.number + '\nID: ' + account.id + '\nStatus: ' + account.status + '\nRuntime: ' + account.runtime + '\n\nUse .accounts restart ' + account.id + ' to restart its transport.'));
+        }
+
         if (action === 'list' || action === 'ls') {
             const accounts = service.list();
             if (!accounts.length) return reply(fmt('📱 *Managed accounts*\n\nNo additional accounts registered. Use .accounts add <number> <label> to register one.'));
@@ -91,12 +103,31 @@ module.exports = {
             const account = service.get(id);
             if (!account) return reply(fmt('⚠️ Account not found. Use .accounts list to copy its ID.'));
             if (!['qr', 'code'].includes(mode)) return reply(fmt('Usage: .accounts pair <id> qr OR .accounts pair <id> code'));
+            if (account.status === 'connected' && account.runtime === 'loaded') {
+                return reply(fmt('✅ *' + account.label + '* is already connected. Use .accounts stop ' + id + ' before starting a new pairing flow.'));
+            }
             await reply(fmt('⏳ Starting isolated pairing for *' + account.label + '* (+' + account.number + ') using ' + mode.toUpperCase() + '…'));
             try {
-                await service.connect(id, mode === 'code' ? { pairingNumber: account.number } : {});
+                const options = mode === 'code' ? { pairingNumber: account.number } : {};
+                if (account.runtime === 'loaded') await service.restart(id, options);
+                else await service.connect(id, options);
                 return reply(fmt('✅ Pairing transport started. Check the primary owner WhatsApp chat for the QR image or pairing code. Connected status appears only after WhatsApp confirms the link.'));
             } catch (error) {
                 return reply(fmt('❌ Pairing could not start: ' + error.message));
+            }
+        }
+
+        if (action === 'restart') {
+            const id = String(args[1] || '').toLowerCase();
+            const account = id ? service.get(id) : null;
+            if (!account) return reply(fmt('Usage: .accounts restart <id>'));
+            if (account.status === 'connected') return reply(fmt('✅ This account is already connected.'));
+            await reply(fmt('♻️ Restarting *' + account.label + '*…'));
+            try {
+                await service.restart(id);
+                return reply(fmt('✅ Restart transport created. Connection status will update after WhatsApp confirms the link.'));
+            } catch (error) {
+                return reply(fmt('❌ Restart failed: ' + error.message));
             }
         }
 
@@ -111,6 +142,6 @@ module.exports = {
             }
         }
 
-        return reply(fmt('*MUSHII account manager*\n\n.accounts add <number> <label> — register\n.accounts list — list accounts\n.accounts pair <id> qr — QR pairing\n.accounts pair <id> code — phone-code pairing\n.accounts stop <id> — stop without deleting auth\n\nManaged accounts are pairing-only. Message automation is disabled until Phase C security isolation is complete.'));
+        return reply(fmt('*MUSHII account manager*\n\n.accounts add <number> <label> — register\n.accounts list — list accounts\n.accounts info <id> — inspect one account\n.accounts pair <id> qr — QR pairing\n.accounts pair <id> code — phone-code pairing\n.accounts restart <id> — restart one transport\n.accounts stop <id> — stop without deleting auth\n\nAdditional numbers now process core messages and reviewed stateless commands. Use .menu on an additional number to see its enabled commands.'));
     }
 };

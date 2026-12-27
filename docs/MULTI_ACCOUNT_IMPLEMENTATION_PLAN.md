@@ -159,16 +159,25 @@ Implemented on `feature/mushii-multi-account-manager`:
 - Store and manager tests.
 - Existing primary `session/` and lending `data/subbots/` directories remain outside this code path.
 
-### Phase B — pairing transport (in progress)
+### Phase B — pairing transport (implemented)
 Implemented on the feature branch:
 - Independent Baileys transport using only `data/accounts/<account-id>/auth/`.
 - QR and phone-number pairing callbacks.
 - Owner-only `.accounts add`, `.accounts list`, `.accounts pair <id> qr|code`, and `.accounts stop <id>` commands.
 - Managed sockets receive a distinct non-primary role; primary-owner and sudo authorization remain restricted to the primary socket.
 - Pairing credentials are not logged. Logged-out auth is preserved rather than automatically deleted.
-- Account message/plugin dispatch is deliberately not attached yet. Managed accounts are pairing-only until Phase C introduces and tests account-scoped handler context and plugin authorization.
+- Account message dispatch is attached through the shared handler, with per-socket deduplication and lifecycle cleanup.
+
+### Phase C — core message dispatch (implemented on this branch)
+- Secondary sockets process fresh private and group messages, including supported append deliveries and self-sent commands.
+- Group metadata caches and send throttles are isolated per socket.
+- The handler receives a managed-account context and uses the receiving socket identity for self messages and group bot-admin checks.
+- Passive global hooks, AFK/away automation, and automatic anti-link enforcement remain primary-only until their state is migrated.
+- Only reviewed stateless command plugins are enabled on managed accounts; owner controls and unreviewed automations stay unavailable.
+- Saved managed-account auth is restored with a five-second minimum start interval; accounts previously marked as logged out/error are preserved for owner review.
+- `.accounts info` and `.accounts restart` are available; stopping an account preserves its auth.
 
 Not yet verified:
-- GitHub Actions test results have not been observed.
-- No live secondary WhatsApp account has been paired.
+- GitHub Actions must pass on the latest Phase C commit.
+- No live secondary WhatsApp account was paired during this code change.
 - No deployment or production session has been changed.

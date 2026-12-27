@@ -50,7 +50,32 @@ const COMMAND_HELP = {
     download: '.download <public media link> [mp3|mp4]'
 };
 
-function buildMenu() {
+function buildMenu({ managedAccount = false } = {}) {
+    if (managedAccount) {
+        return [
+            '*🌱 MUSHII — ADDITIONAL ACCOUNT*',
+            '_This WhatsApp number is connected independently._',
+            '',
+            '*📚 CORE COMMANDS*',
+            '🏓 `.ping` — connection response',
+            '🕐 `.time <city>` — world time',
+            '🧮 `.calc <expression>` — calculator',
+            '📖 `.define <word>` — English definition',
+            '🌍 `.translate <language> <text>` — translation',
+            '💱 `.currency <amount> <from> <to>` — currency conversion',
+            '😂 `.joke` / `.joke2` — jokes',
+            '',
+            '*🧰 TEXT & LANGUAGE TOOLS*',
+            '`.reverse` `.upper` `.lower` `.count` `.morse` `.base64`',
+            '`.proverb` `.slang` `.idiom` `.synonym` `.antonym`',
+            '',
+            '*➗ MATH TOOLS*',
+            '`.add` `.subtract` `.multiply` `.divide` `.sqrt` `.prime`',
+            '`.percentage` `.average` `.median` `.fibonacci` `.unitconvert`',
+            '',
+            '_Account-specific automations and advanced plugins are being enabled separately after their isolation checks._'
+        ].join('\n');
+    }
     return [
         '*MUSHII ELITE*',
         '_Premium entertainment, ready to play._',
@@ -74,7 +99,7 @@ module.exports = {
                 ? `📖 *MUSHII Help: ${command}*\n\nUsage: ${COMMAND_HELP[command]}`
                 : `No MUSHII Entertainment help is available for ${command}. Use .menu.`);
         }
-        return ctx.reply(buildMenu());
+        return ctx.reply(buildMenu({ managedAccount: ctx.isManagedAccount === true }));
     },
 
     __test: { buildMenu }

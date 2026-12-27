@@ -781,6 +781,18 @@ async function connectToWhatsApp() {
                 }
             }, 10000);
 
+            // ── Restore saved owner-managed accounts at a conservative pace ──
+            // These auth directories are separate from session/ and data/subbots/.
+            setTimeout(async () => {
+                try {
+                    const accountsPlugin = require('./plugins/accounts');
+                    const restored = await accountsPlugin.restoreManagedAccounts(sock);
+                    if (restored.length) logMessage('INFO', '[Accounts] Queued ' + restored.length + ' saved managed account(s) for independent reconnection.');
+                } catch (e) {
+                    logMessage('WARN', '[Accounts] Saved account restore skipped: ' + e.message);
+                }
+            }, 20000);
+
             // ── Lend expiry checker — runs every hour ─────────────────────────
             const _runLendExpiry = async () => {
                 try {
