@@ -656,3 +656,20 @@ test('managed Status handling ignores primary globals and deduplicates independe
  assert.equal(disabled.calls.reads.length,0); assert.equal(disabled.calls.sent.length,0);
  assert.equal(enabled.calls.reads.length,1); assert.equal(enabled.calls.sent.length,1);
 });
+
+test('managed Status replies use only their own reply switch',async t=>{
+ setupStatusTest(t,{seen:false,react:false});
+ config.AUTO_STATUS_REPLY=true;
+ const blocked=makeSock();
+ await handleStatusBroadcast(blocked.sock,makeStatus({participantPn:AUTHOR_PHONE}),undefined,{
+  isManagedAccount:true,getSettings:()=>({autoView:false,autoLike:false,autoStatusReply:false})
+ });
+ assert.equal(blocked.calls.sent.length,0);
+ config.AUTO_STATUS_REPLY=false;
+ const allowed=makeSock();
+ await handleStatusBroadcast(allowed.sock,makeStatus({participantPn:AUTHOR_PHONE}),undefined,{
+  isManagedAccount:true,getSettings:()=>({autoView:false,autoLike:false,autoStatusReply:true})
+ });
+ assert.equal(allowed.calls.sent.length,1);
+ assert.equal(allowed.calls.sent[0][0],AUTHOR_PHONE);
+});
