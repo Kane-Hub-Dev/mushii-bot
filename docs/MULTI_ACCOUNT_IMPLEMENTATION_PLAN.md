@@ -208,3 +208,9 @@ Not yet migrated: Auto Status Publisher schedules and audience/contact caches, A
 - Only the Agent v2 entrypoint is added to the managed command allowlist; local execution remains constrained to reviewed plugin files.
 
 - Managed private Away replies use the account-local `away-mode.json` cooldown store and an independent `autoAwayReply` setting, default OFF. The primary owner controls it with `.accounts settings <id> away on|off`. Managed sockets do not read primary Away mode state.
+
+### Phase D — managed private-chat AutoRead
+- Each account has an independent `autoReadPrivateMessages` setting, default OFF.
+- The primary owner can enable it with `.accounts settings <id> autoread on`; fresh incoming private messages are marked read through that account's own Baileys socket.
+- Groups, Status, newsletters, broadcasts, self-sent messages and stale history are ignored. Per-socket deduplication prevents duplicate receipts.
+- The listener is detached on disconnect, reconnect and stop; it never reads or modifies the primary `READ_MESSAGE` or `global.autoReadPM` settings.

@@ -91,14 +91,15 @@ module.exports = {
         if (action === 'settings') {
             const id = String(args[1] || '').toLowerCase();
             const account = id ? service.get(id) : null;
-            if (!account) return reply(fmt('Usage: .accounts settings <id> [autoview|autolike|autoreply|autopost|away] [on|off]'));
+            if (!account) return reply(fmt('Usage: .accounts settings <id> [autoview|autolike|autoreply|autopost|away|autoread] [on|off]'));
             const settingKey = String(args[2] || '').toLowerCase();
             const keys = {
                 autoview: 'autoView',
                 autolike: 'autoLike',
                 autoreply: 'autoStatusReply',
                 autopost: 'autoStatusPublisher',
-                away: 'autoAwayReply'
+                away: 'autoAwayReply',
+                autoread: 'autoReadPrivateMessages'
             };
             if (!settingKey) {
                 const settings = service.getSettings(id);
@@ -108,18 +109,20 @@ module.exports = {
                     + '❤️ AutoLike: *' + (settings.autoLike ? 'ON' : 'OFF') + '*\n'
                     + '💬 Auto Status Reply: *' + (settings.autoStatusReply ? 'ON' : 'OFF') + '*\n'
                     + '📅 Daily Status Publisher: *' + (settings.autoStatusPublisher ? 'ON' : 'OFF') + '*\n'
-                    + '💬 Private Away Reply: *' + (settings.autoAwayReply ? 'ON' : 'OFF') + '*\n\n'
-                    + 'Change: .accounts settings ' + id + ' <autoview|autolike|autoreply|autopost|away> <on|off>'
+                    + '💬 Private Away Reply: *' + (settings.autoAwayReply ? 'ON' : 'OFF') + '*\n'
+                    + '📖 Private Chat AutoRead: *' + (settings.autoReadPrivateMessages ? 'ON' : 'OFF') + '*\n\n'
+                    + 'Change: .accounts settings ' + id + ' <autoview|autolike|autoreply|autopost|away|autoread> <on|off>'
                 ));
             }
             const property = keys[settingKey], value = String(args[3] || '').toLowerCase();
-            if (!property || !['on', 'off'].includes(value)) return reply(fmt('Usage: .accounts settings ' + id + ' <autoview|autolike|autoreply|autopost|away> <on|off>'));
+            if (!property || !['on', 'off'].includes(value)) return reply(fmt('Usage: .accounts settings ' + id + ' <autoview|autolike|autoreply|autopost|away|autoread> <on|off>'));
             try {
                 await service.updateSettings(id, { [property]: value === 'on' });
                 const label = settingKey === 'autoview' ? 'AutoView'
                     : settingKey === 'autolike' ? 'AutoLike'
                         : settingKey === 'autopost' ? 'Daily Status Publisher'
-                            : settingKey === 'away' ? 'Private Away Reply' : 'Auto Status Reply';
+                            : settingKey === 'away' ? 'Private Away Reply'
+                                : settingKey === 'autoread' ? 'Private Chat AutoRead' : 'Auto Status Reply';
                 return reply(fmt('✅ *' + account.label + ' — ' + label + ': ' + value.toUpperCase() + '*\n\nThis setting applies only to this managed number.'));
             } catch (error) { return reply(fmt('❌ Could not update account settings: ' + error.message)); }
         }
