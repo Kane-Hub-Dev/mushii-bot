@@ -1,6 +1,8 @@
 'use strict';
 
 const QRCode = require('qrcode');
+const fs = require('fs');
+const path = require('path');
 const { fmt } = require('../lib/theme');
 const { AccountManager } = require('../lib/account-manager');
 const { createAccountSession } = require('../lib/account-session');
@@ -58,6 +60,14 @@ module.exports = {
         if (action === 'add') {
             const number = String(args[1] || '').replace(/\D/g, '');
             const label = args.slice(2).join(' ').trim() || ('Account +' + number);
+            const primaryNumber = String(global.botNum || '').replace(/\\D/g, '');
+            const lendingSessionDir = path.join(__dirname, '../data/subbots', number);
+            if (number && number === primaryNumber) {
+                return reply(fmt('⛔ This is the primary MUSHII number. It cannot be registered as an additional account.'));
+            }
+            if (number && fs.existsSync(lendingSessionDir)) {
+                return reply(fmt('⛔ This number already has a lending sub-bot session. It cannot be registered here, so the existing session remains untouched.'));
+            }
             try {
                 const account = await service.add({ number, label });
                 return reply(fmt('✅ *Account registered*\n\nLabel: *' + account.label + '*\nNumber: +' + account.number + '\nID: ' + account.id + '\nStatus: disconnected\n\nNext: .accounts pair ' + account.id + ' qr OR .accounts pair ' + account.id + ' code'));
