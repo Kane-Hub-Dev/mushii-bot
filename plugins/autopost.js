@@ -38,8 +38,8 @@ function getVideoMessage(message) {
 
 module.exports = {
     commands: ['autopost', 'autostatuspost'],
-    description: 'Schedule daily video and rotating text WhatsApp statuses',
-    usage: '.autopost video | text add <message> | time video/text HH:MM',
+    description: 'Schedule the daily video and premium 2D action-image WhatsApp statuses',
+    usage: '.autopost video | image on/off | time video/image HH:MM',
     permission: 'owner',
     group: false,
     private: true,
@@ -58,32 +58,30 @@ module.exports = {
                 '🌱 *MUSHII Auto Status Publisher*',
                 '',
                 '📹 *Daily video:* ' + (state.videoEnabled && state.videoReady ? 'ON' : 'OFF') + ' — ' + state.videoTime + ' Kigali time' + (state.videoSource === 'fixed asset' ? ' (fixed project file)' : ''),
-                '📝 *Today Action text:* ' + (state.textEnabled && state.texts.length ? 'ON' : 'OFF') + ' — ' + state.textTime + ' Kigali time',
-                '💬 *Saved text messages:* ' + state.texts.length,
+                '🖼️ *Daily 2D action image:* ' + (state.imageEnabled ? 'ON' : 'OFF') + ' — ' + state.imageTime + ' Kigali time',
                 '👥 *Imported VCF contacts:* ' + state.importedContacts,
                 '🕒 *Timezone:* Africa/Kigali',
                 '',
                 '*Setup commands:*',
                 '• Fixed video: add assets/auto-status/daily-video.mp4 to the project. It auto-enables and posts daily without a command.',
                 '• Optional: reply to a video with .autopost video to save it under app data instead.',
-                '• .autopost text add <message> — add a message to the Today Action rotation.',
+                '• The daily action image is generated automatically with a new message and visual style each day.',
                 '• Upload data/private/contacts.vcf in Enzonic, preview with .autopost contacts preview-server, then import with .autopost contacts import-server.',
                 '• Send/reply to a .vcf document with .autopost contacts import — import numbers privately.',
                 '• .autopost contacts verify [1-200] — check the next batch for WhatsApp accounts; repeat to continue.',
                 '• .autopost contacts verify status/reset — view progress or restart verification.',
                 '• .autopost contacts status/clear — view or clear imported numbers.',
                 '• .autopost time video 06:00 — change video posting time.',
-                '• .autopost time text 11:00 — change text posting time.',
+                '• .autopost time image 07:00 — change the daily image posting time.',
                 '',
                 '*Controls:*',
                 '• .autopost video on/off',
-                '• .autopost text on/off',
-                '• .autopost text list/clear',
+                '• .autopost image on/off',
                 '• .autopost video clear — remove the saved video.',
-                '• .autopost test video/text — publish one immediately.',
+                '• .autopost test video/image — publish one immediately.',
                 '• .autopost — show this panel.',
                 '',
-                'Video and text are separate daily Status posts. Scheduled posts resume after reconnect without repeating a post already recorded for that day.'
+                'The daily video remains on its existing schedule. The new 2D action image posts at 07:00 Kigali time. The former 11:00 text post is retired. Scheduled posts resume after reconnect without repeating a post already recorded for that day.'
             ].join('\n'));
         }
 
@@ -341,33 +339,19 @@ module.exports = {
         }
 
         if (section === 'text') {
-            if (action === 'add') {
-                const text = args.slice(2).join(' ').trim();
-                try {
-                    const updated = publisher.addText(text);
-                    return reply('✅ Added to the Today Action text rotation. There are now ' + updated.texts.length + ' saved message(s).');
-                } catch (error) {
-                    return reply('❌ ' + error.message);
-                }
-            }
+            return reply('ℹ️ The 11:00 text Status has been retired. MUSHII now creates a premium 2D Today Action image and posts it daily at 07:00 Kigali time.');
+        }
+
+        if (section === 'image') {
             if (action === 'on' || action === 'off') {
                 try {
-                    publisher.setEnabled('text', action === 'on');
-                    return reply('✅ Today Action text status is now ' + action.toUpperCase() + '.');
+                    publisher.setEnabled('image', action === 'on');
+                    return reply('✅ Daily 2D action image is now ' + action.toUpperCase() + '.');
                 } catch (error) {
                     return reply('❌ ' + error.message);
                 }
             }
-            if (action === 'clear' || action === 'remove') {
-                publisher.clearTexts();
-                return reply('🗑️ All saved Today Action text messages were removed. Automatic text posting is OFF.');
-            }
-            if (action === 'list') {
-                const current = publisher.getState();
-                if (!current.texts.length) return reply('No Today Action text messages saved yet. Use .autopost text add <message>.');
-                return reply('*Saved Today Action texts:*\n' + current.texts.map((value, index) => (index + 1) + '. ' + value).join('\n'));
-            }
-            return reply('📝 Usage: .autopost text add <message>\nYou can add multiple messages; MUSHII rotates them each day at 11:00.');
+            return reply('🖼️ Usage: .autopost image on/off\\nSchedule: .autopost time image 07:00\\nTest now: .autopost test image');
         }
 
         if (section === 'time') {
@@ -377,7 +361,7 @@ module.exports = {
                 publisher.setTime(kind, value);
                 return reply('⏰ ' + kind + ' status time set to ' + value + ' Africa/Kigali.');
             } catch (error) {
-                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time text 11:00.');
+                return reply('❌ ' + error.message + '\nUsage: .autopost time video 06:00 or .autopost time image 07:00.');
             }
         }
 
@@ -391,7 +375,7 @@ module.exports = {
         }
 
         if (section === 'test') {
-            const kind = action;
+            const kind = action === 'text' ? 'image' : action;
             try {
                 const result = await publisher.postNow(kind, sock);
                 const syncedContacts = Math.max(0, result.recipientCount - 1);
