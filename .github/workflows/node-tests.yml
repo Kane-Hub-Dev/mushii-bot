@@ -2,7 +2,7 @@ name: MUSHII tests
 
 on:
   push:
-    branches: [main, feature/mushii-native-session]
+    branches: [main, feature/mushii-native-session, feature/mushii-multi-account-manager]
   pull_request:
     branches: [main]
 
