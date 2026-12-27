@@ -18,7 +18,7 @@ const {
     isValidTime,
     MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
-const { getDailyQuote, generateDailyActionPoster } = require('../lib/daily-action-poster');
+const { QUOTES, getDailyQuote, generateDailyActionPoster } = require('../lib/daily-action-poster');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
     const ws = new EventEmitter();
@@ -59,6 +59,14 @@ test('renders the daily quote as a real vertical PNG image', async t => {
     const bytes = fs.readFileSync(output);
     assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     assert.ok(result.buffer.length > 10000);
+});
+
+test('provides a full-year library of unique daily quotes with a stable rotation', () => {
+    assert.equal(QUOTES.length, 496);
+    assert.equal(new Set(QUOTES.map(([quote]) => quote)).size, QUOTES.length);
+    const first = getDailyQuote('2026-12-27');
+    const cycleDate = new Date(Date.UTC(2026, 11, 27) + QUOTES.length * 86400000).toISOString().slice(0, 10);
+    assert.equal(getDailyQuote(cycleDate).quote, first.quote);
 });
 
 test('daily quote changes on consecutive dates and remains stable within a date', () => {
