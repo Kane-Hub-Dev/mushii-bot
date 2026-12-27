@@ -148,3 +148,27 @@ Before deployment:
 - Phase E: dashboard integration, load test and deployment.
 
 The feature branch is intentionally separate from `main`. Phase A does not create sockets, pair numbers, or touch existing auth folders. Do not merge or deploy this plan by itself. Implementation should proceed in small, testable commits on this branch, preserving the current production primary session.
+
+
+## Implementation status
+
+### Phase A — account foundation
+Implemented on `feature/mushii-multi-account-manager`:
+- Validated, atomic account metadata registry with generated UUID paths.
+- Independent account lifecycle coordinator and bounded startup queue.
+- Store and manager tests.
+- Existing primary `session/` and lending `data/subbots/` directories remain outside this code path.
+
+### Phase B — pairing transport (in progress)
+Implemented on the feature branch:
+- Independent Baileys transport using only `data/accounts/<account-id>/auth/`.
+- QR and phone-number pairing callbacks.
+- Owner-only `.accounts add`, `.accounts list`, `.accounts pair <id> qr|code`, and `.accounts stop <id>` commands.
+- Managed sockets receive a distinct non-primary role; primary-owner and sudo authorization remain restricted to the primary socket.
+- Pairing credentials are not logged. Logged-out auth is preserved rather than automatically deleted.
+- Account message/plugin dispatch is deliberately not attached yet. Managed accounts are pairing-only until Phase C introduces and tests account-scoped handler context and plugin authorization.
+
+Not yet verified:
+- GitHub Actions test results have not been observed.
+- No live secondary WhatsApp account has been paired.
+- No deployment or production session has been changed.
