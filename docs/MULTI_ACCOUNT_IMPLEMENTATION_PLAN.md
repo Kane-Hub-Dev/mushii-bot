@@ -206,3 +206,5 @@ Not yet migrated: Auto Status Publisher schedules and audience/contact caches, A
 - The JID-keyed primary Agent database is not written by managed account Agent conversations.
 - Agent v2's dynamic command runner checks the managed-account allowlist before invoking plugins. Its legacy-agent route and media-download tool are disabled for managed accounts until separately audited.
 - Only the Agent v2 entrypoint is added to the managed command allowlist; local execution remains constrained to reviewed plugin files.
+
+- Managed private Away replies use the account-local `away-mode.json` cooldown store and an independent `autoAwayReply` setting, default OFF. The primary owner controls it with `.accounts settings <id> away on|off`. Managed sockets do not read primary Away mode state.

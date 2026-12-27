@@ -17,7 +17,7 @@ const {
 } = require('../lib/auto-reply');
 const { __test: awayTest } = require('../plugins/away');
 const menuPlugin = require('../plugins/menu');
-const { markPrimarySocket } = require('../lib/socket-authorization');
+const { markPrimarySocket, markManagedAccountSocket } = require('../lib/socket-authorization');
 const { handleMessages, plugins } = require('../handler');
 const registeredCommands = new Set(plugins.flatMap(plugin => plugin.commands || []));
 
@@ -284,4 +284,56 @@ test('premium menu includes every existing command with exact syntax', async () 
         'trivia', 'compliment', 'play', 'ytmp3', 'ytmp4', 'download']) {
         assert.ok(registeredCommands.has(command), `.${command} must remain registered`);
     }
+});
+
+
+test('account-scoped away replies follow an independent enable switch and cooldown file', async t => {
+    const filePath = await createStatePath(t);
+    let enabled = false;
+    const service = createAutoReply({ filePath, isEnabled: () => enabled, now: () => 2_000_000 });
+    const sent = [];
+    const message = {
+        jid: 'contact@s.whatsapp.net',
+        sender: 'contact@s.whatsapp.net',
+        text: 'Hello',
+        send: async content => { sent.push(content.text); return { key: { id: 'away-reply' } }; }
+    };
+
+    assert.equal(service.isEnabled(), false);
+    assert.equal(await service.replyToMessage(message), false);
+    enabled = true;
+    assert.equal(service.isEnabled(), true);
+    assert.equal(await service.replyToMessage(message), true);
+    assert.equal(await service.replyToMessage(message), false);
+    assert.equal(sent.length, 1);
+    const restored = createAutoReply({ filePath, isEnabled: () => enabled, now: () => 2_000_000 });
+    assert.equal(await restored.replyToMessage(message), false);
+});
+
+
+test('managed away replies are private, account-scoped and never intercept commands', async t => {
+    const filePath = await createStatePath(t);
+    const sent = [];
+    const sock = {
+        user: { id: '250700000000:1@s.whatsapp.net' },
+        sendMessage: async (jid, content) => {
+            sent.push({ jid, content });
+            return { key: { id: 'managed-away-' + sent.length } };
+        },
+        sendPresenceUpdate: async () => {}
+    };
+    markManagedAccountSocket(sock, '11111111-1111-4111-8111-111111111111');
+    sock.__mushiiAwayReplyService = createAutoReply({ filePath, isEnabled: () => true });
+    const incoming = (id, text) => ({
+        key: { id, remoteJid: 'contact@s.whatsapp.net', fromMe: false },
+        message: { conversation: text }
+    });
+
+    await handleMessages(sock, incoming('managed-plain', 'Hello'));
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].content.text, GREETING_REPLY);
+
+    await handleMessages(sock, incoming('managed-menu', '.menu'));
+    assert.equal(sent.length, 2);
+    assert.doesNotMatch(sent[1].content.text, /HEY THERE! WELCOME TO MUSHII ELITE/);
 });

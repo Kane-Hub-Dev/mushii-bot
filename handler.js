@@ -385,10 +385,13 @@ async function handleMessages(sock, message) {
             || (typeof config.OWNER_NUMBER === 'string' ? config.OWNER_NUMBER.trim() : '')
             || (global.botNum || '')).replace(/\D/g, '');
         const bareSenderLid = from.endsWith('@lid') ? from.split(':')[0].split('@')[0] : '';
+        const awayLidCache = isManagedAccount
+            ? sock.__mushiiAccountContactStore?.lidPhoneCache
+            : global.lidPhoneCache;
         const lidPhoneForAway = bareSenderLid ? (
-            global.lidPhoneCache?.get(bareSenderLid)
-            || global.lidPhoneCache?.get(`${bareSenderLid}@lid`)
-            || global.lidPhoneCache?.get(from)
+            awayLidCache?.get(bareSenderLid)
+            || awayLidCache?.get(`${bareSenderLid}@lid`)
+            || awayLidCache?.get(from)
             || ''
         ) : '';
         const senderNumberForAway = jidToNum(lidPhoneForAway || from);
@@ -430,6 +433,33 @@ async function handleMessages(sock, message) {
                 });
             } catch (error) {
                 console.error('[Auto Reply] Automatic reply failed:', error.message);
+            }
+        }
+
+        // Managed private Away replies use their own account-local state and sender cooldown.
+        // Do not reply to the configured primary owner, bot commands, groups or protocol events.
+        const managedAwayReply = isManagedAccount ? sock.__mushiiAwayReplyService : null;
+        const managedOwnerSender = Boolean(
+            isManagedAccount && ownerNumberForAway && senderNumberForAway
+            && sameNumber(ownerNumberForAway, senderNumberForAway)
+        );
+        if (managedAwayReply && !message.key.fromMe && !managedOwnerSender
+            && privateJidForAway && !isGroup
+            && !isCommandMessage(text, config.PREFIX, plugins)
+            && !msg.protocolMessage && !rawMsg.protocolMessage) {
+            try {
+                await managedAwayReply.replyToMessage({
+                    jid,
+                    sender: from,
+                    text,
+                    isGroup,
+                    isOwner: false,
+                    fromMe: Boolean(message.key.fromMe),
+                    isProtocolMessage: false,
+                    send: content => safeSend(sock, jid, content, { quoted: message })
+                });
+            } catch (error) {
+                console.error('[Managed Auto Reply] Automatic reply failed:', error.message);
             }
         }
 
