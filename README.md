@@ -67,6 +67,22 @@ MUSHII's hosting is supported by Enzonic's Community Grants program.
 
 **Powered by Enzonic**: https://enzonic.com/grants
 
+## Independent WhatsApp Accounts
+
+The primary owner can manage additional WhatsApp numbers without replacing the primary `session/` or the existing lending `data/subbots/` sessions. Run these commands from the primary MUSHII owner account, preferably in a private chat:
+
+- `.accounts add <number> <label>` — register a WhatsApp number with its country code.
+- `.accounts pair <id> qr` — start QR pairing; the QR image is delivered privately to the primary owner.
+- `.accounts pair <id> code` — request a phone-number pairing code for the registered number.
+- `.accounts list` — list managed accounts and connection states.
+- `.accounts info <id>` — inspect one managed account.
+- `.accounts stop <id>` — stop only that account and preserve its auth files. An explicitly stopped account stays offline after a server restart.
+- `.accounts restart <id>` — restart only the selected account.
+
+Each managed account has a generated UUID and a separate multi-file auth directory under `data/accounts/<account-id>/auth/`. Pairing codes and QR images are sent only to the primary owner's private WhatsApp chat and must not be shared. Saved accounts that were not explicitly stopped or logged out are restored serially after the primary connection starts.
+
+Managed accounts can process private and group messages through their own WhatsApp socket. Until the remaining plugins and automations are individually audited for account-scoped state, additional numbers have a conservative allowlist of stateless commands; use `.menu` on each additional number to see the supported commands. Primary-owner controls, lending tools, Status automation, shared contact caches and group automation remain primary-only. The app has no arbitrary account-count ceiling, but actual concurrent use is limited by server resources and WhatsApp limits.
+
 ## Automatic WhatsApp Status Publishing
 
 MUSHII can publish a fixed MP4 status every day at 06:00 Africa/Kigali. Add your video to `assets/auto-status/daily-video.mp4`; the publisher detects the file and enables daily posting automatically, without requiring `.autopost video`. The video file is included in deployments when committed to the repository. The evening text rotation remains configurable with `.autopost text add <message>` and defaults to 19:00 Africa/Kigali. Use `.autopost` to view status and controls.
