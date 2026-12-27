@@ -58,7 +58,7 @@ test('startup failures are recorded without changing other account state', async
         store,
         createSession: async ({ account, onStatus }) => {
             if (account.id === bad.id) throw new Error('simulated startup failure');
-            onStatus('connected');
+            await onStatus('connected');
             return { stop: async () => {} };
         }
     });
