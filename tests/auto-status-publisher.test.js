@@ -18,7 +18,7 @@ const {
     isValidTime,
     MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
-const { QUOTES, getDailyQuote, generateDailyActionPoster } = require('../lib/daily-action-poster');
+const { QUOTES, getDailyQuote, getQuoteByIndex, generateDailyActionPoster } = require('../lib/daily-action-poster');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
     const ws = new EventEmitter();
@@ -77,6 +77,16 @@ test('daily quote changes on consecutive dates and remains stable within a date'
     assert.notEqual(first.quote, next.quote);
     assert.notEqual(first.highlightWords, next.highlightWords);
     assert.equal(Object.hasOwn(first, 'action'), false);
+});
+
+test('manual quote selection can choose a different quote from the scheduled daily quote', () => {
+    const date = '2026-12-27';
+    const daily = getDailyQuote(date);
+    const nextIndex = daily.dayNumber % QUOTES.length;
+    const manual = getQuoteByIndex(nextIndex, date);
+    assert.notEqual(manual.quote, daily.quote);
+    assert.equal(manual.quoteIndex, nextIndex);
+    assert.equal(manual.date, date);
 });
 
 test('clearing the retired text rotation stays cleared after a reload', t => {
@@ -318,6 +328,61 @@ test('posting times accept valid 24-hour HH:MM values only', () => {
     assert.equal(isValidTime('00:05'), true);
     assert.equal(isValidTime('24:00'), false);
     assert.equal(isValidTime('6pm'), false);
+});
+
+test('manual image tests use unique non-repeating quotes and do not overwrite the scheduled daily image', async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-manual-quote-tests-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const generatedFiles = [];
+    const options = {
+        dataDir: dir,
+        getStatusJidList: async () => ['250700000000@lid', '250711111111@lid'],
+        generateActionPoster: async (date, outputPath, posterOptions = {}) => {
+            fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+            fs.writeFileSync(outputPath, Buffer.from('fake png'));
+            generatedFiles.push({
+                date,
+                outputPath,
+                quoteIndex: posterOptions.quoteIndex,
+            });
+            return {
+                path: outputPath,
+                headline: Number.isInteger(posterOptions.quoteIndex)
+                    ? 'MANUAL QUOTE ' + posterOptions.quoteIndex
+                    : 'SCHEDULED DAILY QUOTE',
+                quoteIndex: posterOptions.quoteIndex,
+            };
+        },
+        setInterval: () => ({ unref() {} }),
+        clearInterval: () => {},
+        log: () => {},
+    };
+
+    const sent = [];
+    const sock = makeStatusSocket(sent);
+    const firstPublisher = createAutoStatusPublisher(options);
+    const scheduled = await firstPublisher.postNow('image', sock, '2026-12-27');
+    const firstManual = await firstPublisher.postNow('image', sock, '2026-12-27', { freshQuote: true });
+    const secondManual = await firstPublisher.postNow('image', sock, '2026-12-27', { freshQuote: true });
+
+    assert.equal(scheduled.manualTest, false);
+    assert.match(generatedFiles[0].outputPath, /daily-quote-2026-12-27\.png$/);
+    assert.equal(generatedFiles[0].quoteIndex, undefined);
+    assert.notEqual(firstManual.quoteIndex, secondManual.quoteIndex);
+    assert.notEqual(generatedFiles[1].outputPath, generatedFiles[0].outputPath);
+    assert.notEqual(generatedFiles[2].outputPath, generatedFiles[1].outputPath);
+    assert.match(generatedFiles[1].outputPath, /daily-quote-test-/);
+    assert.match(generatedFiles[2].outputPath, /daily-quote-test-/);
+    assert.ok(fs.existsSync(generatedFiles[0].outputPath), 'scheduled image remains present');
+
+    // Recreate the publisher with the same data directory to verify the pointer survives restarts.
+    const restartedPublisher = createAutoStatusPublisher(options);
+    const thirdManual = await restartedPublisher.postNow('image', sock, '2026-12-27', { freshQuote: true });
+    assert.notEqual(secondManual.quoteIndex, thirdManual.quoteIndex);
+    assert.notEqual(generatedFiles[3].outputPath, generatedFiles[2].outputPath);
+    assert.equal(sent.length, 4);
+    restartedPublisher.stop();
+    firstPublisher.stop();
 });
 
 test('video remains on its existing schedule and the new image posts at 07:00 without repeating', async t => {

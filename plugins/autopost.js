@@ -78,7 +78,7 @@ module.exports = {
                 '• .autopost video on/off',
                 '• .autopost image on/off',
                 '• .autopost video clear — remove the saved video.',
-                '• .autopost test video/image — publish one immediately.',
+                '• .autopost test video/image — publish one immediately; every manual image test uses a fresh quote.',
                 '• .autopost — show this panel.',
                 '',
                 'The daily video remains on its existing schedule. The premium quote image posts at 07:00 Africa/Kigali time. The former 11:00 text post is retired. Scheduled posts resume after reconnect without repeating a post already recorded for that day.'
@@ -377,13 +377,16 @@ module.exports = {
         if (section === 'test') {
             const kind = action === 'text' ? 'image' : action;
             try {
-                const result = await publisher.postNow(kind, sock);
+                const result = await publisher.postNow(kind, sock, undefined, { freshQuote: kind === 'image' });
                 const syncedContacts = Math.max(0, result.recipientCount - 1);
                 const unresolved = Number(global.mushiiStatusUnresolvedContacts) || 0;
                 const audienceNote = unresolved > 0
                     ? '\n⚠️ ' + unresolved + ' synced contact(s) still have no LID mapping. This list is not your full phone address book.'
                     : '';
-                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + syncedContacts + ' synced contact(s) + your account.' + audienceNote + '\nCheck Updates → My Status.');
+                const quoteNote = kind === 'image' && result.headline
+                    ? '\n🌱 Fresh MUSHII quote: *' + result.headline + '*' 
+                    : '';
+                return reply('✅ WhatsApp acknowledged the test ' + kind + ' Status. Audience: ' + syncedContacts + ' synced contact(s) + your account.' + quoteNote + audienceNote + '\nCheck Updates → My Status.');
             } catch (error) {
                 return reply('❌ ' + error.message);
             }
