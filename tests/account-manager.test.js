@@ -18,7 +18,7 @@ function makeManager(t, options = {}) {
         maxConcurrentStarts: options.maxConcurrentStarts || 1,
         createSession: async ({ account, authDir, onStatus }) => {
             fs.mkdirSync(authDir, { recursive: true, mode: 0o700 });
-            onStatus('connected');
+            await onStatus('connected');
             return { accountId: account.id, stop: async () => stopped.push(account.id) };
         }
     });
