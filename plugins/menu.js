@@ -31,7 +31,7 @@ const MENU_LINES = [
     '🗓️ `.create calendar <niche> --days 7` — Plan a content week',
     '♻️ `.create repurpose <topic>` — Turn one idea into formats',
     '',
-    '*💎 QUICK START*'
+    '*💎 QUICK START*',
     'Pick a command, copy an example, and send it:',
     '```',
     '.play Basara Zuba Ray',
