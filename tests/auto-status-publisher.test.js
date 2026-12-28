@@ -40,11 +40,11 @@ function makeStatusSocket(sent, ackAttrs = {}) {
     };
 }
 
-test('defaults to a daily premium quote image at 07:00 Africa/Kigali and retires the 11:00 text post', t => {
+test('defaults to video-only automatic Status publishing and retires text and image posts', t => {
     const publisher = makePublisher(t);
     const state = publisher.getState();
     assert.equal(state.imageTime, '07:00');
-    assert.equal(state.imageEnabled, true);
+    assert.equal(state.imageEnabled, false);
     assert.equal(state.textEnabled, false);
     assert.equal(state.videoTime, '06:00');
 });
@@ -511,14 +511,15 @@ test('daily posting markers persist after a new publisher instance is created', 
     const sock = makeStatusSocket(sent);
     first.setTime('image', '07:00');
     first.attach(sock);
-    await first.tick(new Date('2026-12-19T05:00:00.000Z'));
+    const firstTick = await first.tick(new Date('2026-12-19T05:00:00.000Z'));
+    assert.deepEqual(firstTick, []);
     first.stop();
 
     const second = createAutoStatusPublisher(options);
     second.attach(sock);
-    const again = await second.tick(new Date('2026-12-19T06:00:00.000Z'));
+    const again = await second.tick(new Date('2026-12-19T05:00:00.000Z'));
     assert.deepEqual(again, []);
-    assert.equal(sent.length, 1);
+    assert.equal(sent.length, 0);
     second.stop();
 });
 
@@ -569,7 +570,7 @@ test('keeps scheduled quote-image publishing disabled when migrating retired tex
     });
     const state = publisher.getState();
     assert.equal(state.imageTime, '07:00');
-    assert.equal(state.imageEnabled, true);
+    assert.equal(state.imageEnabled, false);
     assert.equal(state.textEnabled, false);
 });
 
