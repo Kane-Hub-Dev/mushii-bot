@@ -83,7 +83,7 @@ test('all 496 quotes fit the measured text width and oversized words are split s
         const reconstructed = layout.lineMetrics
             .flatMap(line => line.items.map(item => item.word))
             .join('');
-        assert.equal(reconstructed, quote.replace(/\\s+/g, ''));
+        assert.equal(reconstructed, quote.replace(/\s+/g, ''));
     }
 
     const veryLongWord = 'SUPERCALIFRAGILISTICEXPIALIDOCIOUS'.repeat(3);
