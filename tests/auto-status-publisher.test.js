@@ -18,7 +18,7 @@ const {
     isValidTime,
     MAX_IMPORTED_CONTACTS,
 } = require('../lib/auto-status-publisher');
-const { QUOTES, getDailyQuote, getQuoteByIndex, generateDailyActionPoster } = require('../lib/daily-action-poster');
+const { QUOTES, getDailyQuote, getQuoteByIndex, createQuoteLayout, generateDailyActionPoster } = require('../lib/daily-action-poster');
 
 function makeStatusSocket(sent, ackAttrs = {}) {
     const ws = new EventEmitter();
@@ -59,6 +59,68 @@ test('renders the daily quote as a real vertical PNG image', async t => {
     const bytes = fs.readFileSync(output);
     assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     assert.ok(result.buffer.length > 10000);
+});
+
+test('all 496 quotes fit the measured text width and oversized words are split safely', async () => {
+    const { loadFont, measureText } = require('jimp');
+    const { SANS_128_WHITE } = require('jimp/fonts');
+    const font = await loadFont(SANS_128_WHITE);
+    const maxWidth = 690;
+
+    for (const [quote, highlights] of QUOTES) {
+        const layout = createQuoteLayout(
+            quote,
+            highlights,
+            font,
+            font,
+            measureText,
+            { maxWidth, gap: 14, lineSpacing: 12 }
+        );
+        assert.ok(
+            layout.maxLineWidth <= maxWidth,
+            'quote exceeded safe width: ' + quote
+        );
+        const reconstructed = layout.lineMetrics
+            .flatMap(line => line.items.map(item => item.word))
+            .join('');
+        assert.equal(reconstructed, quote.replace(/\\s+/g, ''));
+    }
+
+    const veryLongWord = 'SUPERCALIFRAGILISTICEXPIALIDOCIOUS'.repeat(3);
+    const split = createQuoteLayout(
+        veryLongWord,
+        '',
+        font,
+        font,
+        measureText,
+        { maxWidth: 180, gap: 0, lineSpacing: 8 }
+    );
+    assert.ok(split.maxLineWidth <= 180);
+    assert.equal(
+        split.lineMetrics.flatMap(line => line.items.map(item => item.word)).join(''),
+        veryLongWord
+    );
+});
+
+test('renders the longest daily quote inside the frame-safe image viewport', async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-long-quote-poster-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const output = path.join(dir, 'long-quote.png');
+    const longestIndex = QUOTES.reduce(
+        (best, item, index, all) => item[0].length > all[best][0].length ? index : best,
+        0
+    );
+    const result = await generateDailyActionPoster(
+        '2026-12-28',
+        output,
+        { quoteIndex: longestIndex }
+    );
+    assert.equal(result.headline, QUOTES[longestIndex][0]);
+    assert.ok(fs.existsSync(output));
+    assert.deepEqual(
+        [...fs.readFileSync(output).subarray(0, 8)],
+        [137, 80, 78, 71, 13, 10, 26, 10]
+    );
 });
 
 test('provides a full-year library of unique daily quotes with a stable rotation', () => {
