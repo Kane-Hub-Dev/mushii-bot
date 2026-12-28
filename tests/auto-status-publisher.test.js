@@ -385,11 +385,9 @@ test('manual image tests use unique non-repeating quotes and do not overwrite th
     firstPublisher.stop();
 });
 
-test('video remains on its existing schedule and the new image posts at 07:00 without repeating', async t => {
-    const poster = async (date, outputPath) => {
-        fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-        fs.writeFileSync(outputPath, Buffer.from('fake png'));
-        return { path: outputPath, headline: 'BUILD BEFORE YOU SCROLL' };
+test('daily automation posts the video only and never publishes the 07:00 quote image', async t => {
+    const poster = async () => {
+        throw new Error('Scheduled quote image generation must not run.');
     };
     const publisher = makePublisher(t, { generateActionPoster: poster });
     const sent = [];
@@ -399,7 +397,7 @@ test('video remains on its existing schedule and the new image posts at 07:00 wi
     publisher.attach(sock);
 
     assert.equal(publisher.getState().videoTime, '06:00');
-    assert.equal(publisher.getState().imageTime, '07:00');
+    assert.equal(publisher.getState().imageEnabled, false);
     const beforeVideo = await publisher.tick(new Date('2026-12-19T03:59:00.000Z'));
     assert.deepEqual(beforeVideo, []);
 
@@ -411,18 +409,11 @@ test('video remains on its existing schedule and the new image posts at 07:00 wi
     assert.equal(sent[0].options.broadcast, true);
     assert.deepEqual(sent[0].options.statusJidList, ['250700000000@lid', '250711111111@lid']);
 
-    const imageOnly = await publisher.tick(new Date('2026-12-19T05:00:00.000Z'));
-    assert.deepEqual(imageOnly, ['image']);
-    assert.equal(sent.length, 2);
-    assert.ok(sent[1].content.image.url.endsWith('daily-quote-2026-12-19.png'));
-    assert.equal(sent[1].content.mimetype, 'image/png');
-    assert.equal(sent[1].content.caption, undefined);
-
-    const duplicate = await publisher.tick(new Date('2026-12-19T05:30:00.000Z'));
-    assert.deepEqual(duplicate, []);
-    const formerTextTime = await publisher.tick(new Date('2026-12-19T09:00:00.000Z'));
-    assert.deepEqual(formerTextTime, []);
-    assert.equal(sent.length, 2);
+    const formerImageTime = await publisher.tick(new Date('2026-12-19T05:00:00.000Z'));
+    assert.deepEqual(formerImageTime, []);
+    const later = await publisher.tick(new Date('2026-12-19T09:00:00.000Z'));
+    assert.deepEqual(later, []);
+    assert.equal(sent.length, 1);
     publisher.stop();
 });
 
@@ -548,11 +539,11 @@ test('migrates the old 18:00 default video time to 06:00 Kigali time', t => {
     });
     assert.equal(publisher.getState().videoTime, '06:00');
     assert.equal(publisher.getState().imageTime, '07:00');
-    assert.equal(publisher.getState().imageEnabled, true);
+    assert.equal(publisher.getState().imageEnabled, false);
     assert.equal(publisher.getState().textEnabled, false);
 });
 
-test('migrates the retired text schedule to the 07:00 daily quote image', t => {
+test('keeps scheduled quote-image publishing disabled when migrating retired text settings', t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-autostatus-legacy-texts-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     fs.writeFileSync(path.join(dir, 'auto-status-publisher.json'), JSON.stringify({
