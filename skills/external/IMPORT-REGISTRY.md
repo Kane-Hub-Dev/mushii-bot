@@ -61,3 +61,39 @@ All imported skills below are preserved as upstream reference material. They are
 - Agent orchestration, memory, evaluation and observability
 
 The catalogue target is intentionally open-ended. MUSHII should grow by verified useful skills, not by blindly copying every directory from a large repository.
+
+
+## Scripting and creator-production imports — 2026-12-30
+
+These additional 12 skill files were imported from three MIT-licensed upstream repositories. Each upstream source is pinned to the commit shown below. The imported files remain QUARANTINED references and are not runtime-enabled.
+
+| Imported skill | Upstream source path | Pinned upstream commit | Local path | State |
+|---|---|---|---|---|
+| topic-scout | https://github.com/ITZSHOAIB/youtube-creator-skills/blob/b27b683123ea2e5c1e4f6a043afa1898510ea06f/skills/topic-scout/SKILL.md | `b27b683123ea2e5c1e4f6a043afa1898510ea06f` | `skills/external/youtube-creator/topic-scout/SKILL.md` | QUARANTINED |
+| fact-check | https://github.com/ITZSHOAIB/youtube-creator-skills/blob/b27b683123ea2e5c1e4f6a043afa1898510ea06f/skills/fact-check/SKILL.md | `b27b683123ea2e5c1e4f6a043afa1898510ea06f` | `skills/external/youtube-creator/fact-check/SKILL.md` | QUARANTINED |
+| video-kit | https://github.com/ITZSHOAIB/youtube-creator-skills/blob/b27b683123ea2e5c1e4f6a043afa1898510ea06f/skills/video-kit/SKILL.md | `b27b683123ea2e5c1e4f6a043afa1898510ea06f` | `skills/external/youtube-creator/video-kit/SKILL.md` | QUARANTINED |
+| creator-voice | https://github.com/ITZSHOAIB/youtube-creator-skills/blob/b27b683123ea2e5c1e4f6a043afa1898510ea06f/skills/creator-voice/SKILL.md | `b27b683123ea2e5c1e4f6a043afa1898510ea06f` | `skills/external/youtube-creator/creator-voice/SKILL.md` | QUARANTINED |
+| script-writing | https://github.com/novincode/creator-skills/blob/4c4caf96f29dc82f22819b48a84f34a31f651b30/skills/script-writing/SKILL.md | `4c4caf96f29dc82f22819b48a84f34a31f651b30` | `skills/external/creator-skills/script-writing/SKILL.md` | QUARANTINED |
+| hook-craft | https://github.com/novincode/creator-skills/blob/4c4caf96f29dc82f22819b48a84f34a31f651b30/skills/hook-craft/SKILL.md | `4c4caf96f29dc82f22819b48a84f34a31f651b30` | `skills/external/creator-skills/hook-craft/SKILL.md` | QUARANTINED |
+| content-research | https://github.com/novincode/creator-skills/blob/4c4caf96f29dc82f22819b48a84f34a31f651b30/skills/content-research/SKILL.md | `4c4caf96f29dc82f22819b48a84f34a31f651b30` | `skills/external/creator-skills/content-research/SKILL.md` | QUARANTINED |
+| story-craft | https://github.com/novincode/creator-skills/blob/4c4caf96f29dc82f22819b48a84f34a31f651b30/skills/story-craft/SKILL.md | `4c4caf96f29dc82f22819b48a84f34a31f651b30` | `skills/external/creator-skills/story-craft/SKILL.md` | QUARANTINED |
+| narrative-develop | https://github.com/sb-dev/narrative-production-skills/blob/3215a7d89556b770ac3f88e93e6fd46804c5c791/skills/narrative-develop/SKILL.md | `3215a7d89556b770ac3f88e93e6fd46804c5c791` | `skills/external/narrative-production/narrative-develop/SKILL.md` | QUARANTINED |
+| narrative-write | https://github.com/sb-dev/narrative-production-skills/blob/3215a7d89556b770ac3f88e93e6fd46804c5c791/skills/narrative-write/SKILL.md | `3215a7d89556b770ac3f88e93e6fd46804c5c791` | `skills/external/narrative-production/narrative-write/SKILL.md` | QUARANTINED |
+| narrative-continuity | https://github.com/sb-dev/narrative-production-skills/blob/3215a7d89556b770ac3f88e93e6fd46804c5c791/skills/narrative-continuity/SKILL.md | `3215a7d89556b770ac3f88e93e6fd46804c5c791` | `skills/external/narrative-production/narrative-continuity/SKILL.md` | QUARANTINED |
+| narrative-evaluate | https://github.com/sb-dev/narrative-production-skills/blob/3215a7d89556b770ac3f88e93e6fd46804c5c791/skills/narrative-evaluate/SKILL.md | `3215a7d89556b770ac3f88e93e6fd46804c5c791` | `skills/external/narrative-production/narrative-evaluate/SKILL.md` | QUARANTINED |
+
+Licence copies are preserved beside each vendor group:
+- `skills/external/youtube-creator/LICENSE-MIT.txt`
+- `skills/external/creator-skills/LICENSE-MIT.txt`
+- `skills/external/narrative-production/LICENSE-MIT.txt`
+
+### Monetized-channel priority
+
+SIKE Systems (@sike-systems) is an existing monetized channel. Treat its ongoing publishing operation as revenue-sensitive and prioritize reliable, evidence-led topic selection, scripting, claim verification, audience fit, and packaging. Never promise revenue, views, retention, or growth. Do not change channel positioning or publish without creator approval.
+
+The imported generic writing skills are not automatically channel-ready. Adapt them into distinct MUSHII-native workflows for:
+- SIKE Systems: evidence-led infrastructure, energy, water, shipping, subsea cables, resources and ownership explainers.
+- SIKE Cinema: original cinematic fiction, screenplay craft, character and visual continuity.
+- KANE DECODING: finance education, clear explanations, careful treatment of figures, risks and uncertainty.
+
+Keep the three channels' voice, research, project files, scripts, analytics and publishing assets isolated.
