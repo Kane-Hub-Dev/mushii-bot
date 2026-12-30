@@ -29,6 +29,25 @@
         "Merge clips, edit and export videos",
         "Approve final video and metadata before publishing"
       ]
+    },
+    "notifications": {
+      "preferred_channel": "Gmail",
+      "status": "pending_server_side_gmail_oauth",
+      "recipient_email": null,
+      "events": [
+        "project_updates",
+        "topic_shortlists",
+        "research_ready",
+        "script_segment_review",
+        "approval_changes",
+        "final_script_pdf_ready",
+        "production_handoff",
+        "quality_control",
+        "publishing_approval_required",
+        "blocked_tasks_and_failures",
+        "weekly_studio_summary"
+      ],
+      "security": "OAuth tokens and credentials must remain in server secret storage; never commit them to GitHub."
     }
   },
   "channels": [
