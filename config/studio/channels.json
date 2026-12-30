@@ -37,7 +37,7 @@
         "evidence_status": "documented_target_not_verified_channel_analytics"
       },
       "language": "English",
-      "cadence": "Weekly video is the documented production-plan target.",
+      "cadence": "Two uploads per week: Tuesday MAIN and Friday LIGHT (target from Sike Production Playbook v1.0; workload and dates require current creator approval).",
       "content_pillars": [
         "Trade corridors, shipping routes, ports and the cost of moving goods",
         "Undersea cables and ownership of physical internet infrastructure",
@@ -61,19 +61,50 @@
         "The research plan proposes an Africa-related story roughly once in every three episodes; treat this as an editorial suggestion, not a fixed quota."
       ],
       "production_format": {
-        "target_duration": "10–14 minutes per narrated video in the documented plan",
-        "target_script_length": "1,500–2,000 words",
-        "narration": "Synthetic narration is specified in the source plan; creator reviews pronunciation and pacing.",
-        "visuals": "Code-generated charts and maps built from the underlying data, with source cards.",
+        "target_duration": {
+          "main": "11:00",
+          "light": "8:30"
+        },
+        "target_script_length": {
+          "main": "1,630–1,650 words (allowed range 1,500–1,750)",
+          "light": "1,260–1,280 words (allowed range 1,230–1,350)"
+        },
+        "planning_voice_rate": "150 spoken words per minute until the chosen voice is measured",
+        "story_structure": [
+          "Puzzle",
+          "System",
+          "Strain",
+          "The Hard Case or a second case",
+          "Answer and what to watch"
+        ],
+        "story_types": [
+          "Cost breakdown",
+          "Ownership map",
+          "Physical limit",
+          "Decision history"
+        ],
+        "rotation_rules": [
+          "Never repeat the previous video's story type.",
+          "Aim for roughly one Hard Case in three videos when comparable evidence exists.",
+          "Across four consecutive videos, vary at least two opening chart types and do not repeat a first-sentence form."
+        ],
+        "main_visual_scope": "4–6 charts, with source cards",
+        "light_visual_scope": "One chart and one map, with source cards",
+        "narration": "Synthetic English narration is specified; select and test a stock voice, confirm current TTS access/terms, and listen to every chunk.",
+        "visuals": "Original code-generated charts, maps and diagrams built from source data.",
         "workflow": [
-          "Choose a puzzle and story type",
-          "Build and manually verify a primary-source pack",
-          "Complete a fact sheet; only verified rows may support the script",
-          "Draft and human-edit the script",
-          "Render and quality-check narration",
-          "Build data-led charts and maps, then edit",
-          "Review title, thumbnail, description and source list before owner-approved publishing"
-        ]
+          "Choose puzzle and story type; run current competitor check",
+          "Build and open primary-source pack; check commercial-use licence",
+          "Complete fact sheet and manually verify claim rows",
+          "Resolve source conflicts and create script from verified rows only",
+          "Run independent claim audit and red-team review",
+          "Create charts/maps with visible source cards and exact plotted-value checks",
+          "Generate and listen-check narration",
+          "Edit, package, and prepare metadata",
+          "Obtain creator approval before upload or scheduling",
+          "Review seven-day analytics and log corrections"
+        ],
+        "workload_note": "Source playbook estimates 38 hours weekly (24 MAIN + 14 LIGHT); MUSHII must not assume this workload is available and should surface it before committing."
       },
       "visual_identity": {
         "background": "#0E1116",
@@ -94,7 +125,22 @@
         "Use off-white for most elements and one amber focal point.",
         "Avoid faces, decorative flags, red, and arrows-with-circles."
       ],
-      "publishing_requires_owner_approval": true
+      "publishing_requires_owner_approval": true,
+      "production_playbook": {
+        "title": "Sike Production Playbook",
+        "version": "1.0",
+        "prepared_date": "2026-12-13",
+        "page_count": 44,
+        "repository_guide": "docs/SIKE_SYSTEMS_PRODUCTION_PLAYBOOK.md",
+        "creator_library_url": "https://sikestudio.me/#library",
+        "source_limitations": [
+          "The source playbook marks all external links LINK NOT CHECKED.",
+          "Competitor data and many demand/gap scores are incomplete or judgement-based.",
+          "Gemini TTS model, quotas, pricing, regional availability, API behavior and commercial terms are not verified in the source.",
+          "Recheck current YouTube policy/platform requirements and dataset licences before relying on them."
+        ],
+        "old_calendar_warning": "The initial first-upload date of 2026-12-29 is past as of 2026-12-30; use the topic order only as a candidate queue and rebase dates."
+      }
     },
     {
       "key": "sike-cinema",
