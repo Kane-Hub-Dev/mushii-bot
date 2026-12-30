@@ -52,3 +52,18 @@ Treat these as indexes only. Follow each entry to the original maintainer before
 - Keep provider-specific API and MCP integrations separate from instruction-only skills.
 - Do not add dependencies, spend API credits, or activate cloud resources during skill discovery.
 - Keep each channel's knowledge, brand, files, and project context isolated.
+
+
+## Newly added native SRT-to-Scene workflow (DRAFT)
+
+Shared:
+- `skills/shared/srt-to-scene-director/SKILL.md` — SRT intake, structural validation, script comparison, cue-to-scene mapping, scene blueprint, CapCut handoff and quality gates.
+- `skills/shared/srt-to-scene-director/templates/srt-intake-report-template.md`
+- `skills/shared/srt-to-scene-director/templates/scene-blueprint-template.md`
+
+Channel adapters:
+- `skills/sike-systems/srt-scene-adapter/SKILL.md` — evidence-led infrastructure documentary visuals; SIKE Systems is the first-priority workflow.
+- `skills/sike-cinema/editing-director/SKILL.md` — P08 now invokes the shared SRT-to-Scene workflow while preserving P03/P05 continuity and locked screenplay rules.
+- `skills/kane-decoding/srt-scene-adapter/SKILL.md` — finance education and 2.5D visual storytelling with strict source-backed numeric claims.
+
+All of these are DRAFT instruction files. They are not runtime integrations and do not enable automated TTS, CapCut control, media generation, upload, publishing, or production changes.
