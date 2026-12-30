@@ -11,7 +11,25 @@
       "sike-systems",
       "sike-cinema",
       "kane-decoding"
-    ]
+    ],
+    "cadence_timezone": "Africa/Kigali",
+    "owner_work_split": {
+      "mushii": [
+        "Research and source collection",
+        "Topic planning and production scheduling",
+        "Drafting scripts and chunk-by-chunk bilingual review packets",
+        "Character/visual continuity records",
+        "Storyboard, shot lists, asset prompts and production instructions",
+        "Quality-control reports and metadata drafts",
+        "Gmail notification preparation and delivery once configured"
+      ],
+      "creator": [
+        "Approve every script segment and final script",
+        "Approve creative direction and final assets",
+        "Merge clips, edit and export videos",
+        "Approve final video and metadata before publishing"
+      ]
+    }
   },
   "channels": [
     {
@@ -37,7 +55,7 @@
         "evidence_status": "documented_target_not_verified_channel_analytics"
       },
       "language": "English",
-      "cadence": "Two uploads per week: Tuesday MAIN and Friday LIGHT (target from Sike Production Playbook v1.0; workload and dates require current creator approval).",
+      "cadence": "One video every week. Target: one fully researched and approved SIKE Systems explainer per week. Do not produce the old two-upload Tuesday MAIN/Friday LIGHT schedule unless the creator changes this instruction.",
       "content_pillars": [
         "Trade corridors, shipping routes, ports and the cost of moving goods",
         "Undersea cables and ownership of physical internet infrastructure",
@@ -140,7 +158,8 @@
           "Recheck current YouTube policy/platform requirements and dataset licences before relying on them."
         ],
         "old_calendar_warning": "The initial first-upload date of 2026-12-29 is past as of 2026-12-30; use the topic order only as a candidate queue and rebase dates."
-      }
+      },
+      "weekly_format": "One weekly flagship explainer. Select either a MAIN-style or LIGHT-style format per topic and available workload; default to quality and the creator-approved scope."
     },
     {
       "key": "sike-cinema",
@@ -205,7 +224,32 @@
         "direction": "Dark cinematic interface with deep-navy depth, luminous cyan/blue, violet contrast and restrained gold accents.",
         "logo": "The source page embeds the original SIKE Cinema S logo and explicitly preserves the logo image while redesigning the surrounding interface."
       },
-      "publishing_requires_owner_approval": true
+      "publishing_requires_owner_approval": true,
+      "cadence": "One original cinematic film every two weeks. Longer production cycle; preserve character identity, appearance, voice, personality, relationships, wardrobe and continuity across all scenes.",
+      "production_rules": {
+        "release_frequency": "One film every 14 days",
+        "character_continuity": [
+          "Create a locked character bible before scene generation.",
+          "For every recurring character, maintain a canonical reference sheet: face, age range, body proportions, hair, wardrobe, palette, voice, personality, relationships and distinguishing details.",
+          "Maintain a scene-by-scene continuity ledger for injuries, props, costume, location, lighting, time, emotional state and chronology.",
+          "Use approved reference images and consistent seed/reference workflows where the chosen tools support them.",
+          "Do not change an established character design or story fact without recording and presenting the proposed change for creator approval."
+        ],
+        "production_sequence": [
+          "Concept and logline",
+          "Story and world bible",
+          "Character bible and visual references",
+          "Full screenplay",
+          "Scene-by-scene breakdown and shot list",
+          "Storyboard / 2.5D and image/video asset plan",
+          "Generate scenes while checking continuity",
+          "Assemble and edit",
+          "Sound, dialogue and music rights check",
+          "Continuity and quality-control review",
+          "Creator approval",
+          "Publish and review"
+        ]
+      }
     },
     {
       "key": "kane-decoding",
@@ -222,7 +266,7 @@
       "content_direction": "Finance content. The exact sub-niche and editorial promise have not yet been specified.",
       "audience": "Not yet defined.",
       "language": "Not yet confirmed.",
-      "cadence": "Not yet confirmed.",
+      "cadence": "One 2.5D finance video every week.",
       "visual_identity": "Not yet documented. Do not copy the visual identity of SIKE Systems or SIKE Cinema by default.",
       "editorial_rules": [
         "Keep finance content educational and evidence-led.",
@@ -230,7 +274,28 @@
         "Do not turn general finance content into personalized investment instructions without explicit creator direction and appropriate safeguards.",
         "Keep KANE DECODING scripts, assets, analytics and publishing settings separate from the other channels."
       ],
-      "publishing_requires_owner_approval": true
+      "publishing_requires_owner_approval": true,
+      "production_format": {
+        "format": "2.5D video",
+        "cadence": "One video every week",
+        "workflow": [
+          "Choose an educational finance question and verify current facts",
+          "Build a source and calculation sheet",
+          "Draft script in approved segments",
+          "Provide English script plus Kinyarwanda review translation and glossary",
+          "Obtain creator approval segment by segment",
+          "Prepare visual storyboard, layered assets and 2.5D motion plan",
+          "Generate/prepare assets and animation instructions",
+          "Creator merges clips, edits and exports",
+          "Run factual, visual and audio quality checks",
+          "Creator approves final package before publishing"
+        ],
+        "guardrails": [
+          "No invented returns, performance claims, statistics or guarantees.",
+          "Separate fact, estimate, opinion and hypothetical examples.",
+          "No personalized investment recommendations in general educational videos."
+        ]
+      }
     }
   ],
   "global_rules": {
