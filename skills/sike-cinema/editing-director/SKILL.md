@@ -50,7 +50,11 @@ If the editing application or version is missing, do not invent application-spec
 - Do not run local editing software, overwrite project files, delete source media, incur generation costs, or publish without explicit creator authorization.
 - If an asset is missing, create a missing-asset task; do not replace it with an invented filename or unapproved alternative.
 
-## 5. Procedure
+## 5. SRT-to-Scene integration
+
+Before building the SIKE Cinema edit decision list, invoke the shared `skills/shared/srt-to-scene-director/SKILL.md` workflow for SRT intake, cue validation, cue-to-scene mapping, and scene blueprint creation. Use the SIKE Cinema-specific rules in this P08 skill together with the approved P03/P04/P05/P06 records. The shared engine must not override the locked screenplay or continuity blueprint. The creator independently generates narration through Gemini Flash TTS or another chosen workflow and returns the SRT; MUSHII does not generate narration audio. Treat SRT timestamps as planning references only unless actual audio is supplied and inspected.
+
+## 6. Procedure
 
 ### Step A — Project preflight
 
@@ -163,7 +167,7 @@ After the creator supplies or confirms the actual exported file, perform availab
 
 If file inspection is unavailable, mark the relevant checks NOT VERIFIED rather than passing them.
 
-## 6. Output contract
+## 7. Output contract
 
 Produce a versioned Editing Package containing:
 
@@ -181,7 +185,7 @@ Produce a versioned Editing Package containing:
 
 Every artifact must include Master Film ID, channel key `sike-cinema`, version, source P03 version, and status.
 
-## 7. Quality checks / acceptance criteria
+## 8. Quality checks / acceptance criteria
 
 The package is ready for creator review only when:
 - P03, P05, and P06 project identities match.
@@ -196,7 +200,7 @@ The package is ready for creator review only when:
 - Export settings are confirmed or marked unresolved.
 - No step claims an action was completed without evidence.
 
-## 8. Failure handling and escalation
+## 9. Failure handling and escalation
 
 Return one of:
 - `MISSING_INPUT`: a required input is absent.
@@ -209,7 +213,7 @@ Return one of:
 
 Never silently work around a locked-story, continuity, asset, or runtime conflict.
 
-## 9. Safety, privacy, and approval boundaries
+## 10. Safety, privacy, and approval boundaries
 
 - The creator retains final creative and publishing authority.
 - No publishing, upload, scheduling, external sharing, paid generation, or destructive file operation without explicit approval.
@@ -218,7 +222,7 @@ Never silently work around a locked-story, continuity, asset, or runtime conflic
 - Respect copyright, licences, attribution, and platform synthetic-media disclosure requirements.
 - Keep SIKE Cinema project assets isolated from other channels.
 
-## 10. References, licences, and attribution
+## 11. References, licences, and attribution
 
 - Primary project canon: approved SIKE Cinema project record and P03/P04/P05/P06 outputs.
 - Existing SIKE V5.0 prompts: https://kane-hub-dev.github.io/simulating-what-if-ideas/sike-prompts/
@@ -226,7 +230,7 @@ Never silently work around a locked-story, continuity, asset, or runtime conflic
 - Editing application instructions must be verified against the selected application's official documentation for the exact version.
 - Do not copy third-party templates, music, footage, or proprietary assets without confirming permitted use.
 
-## 11. Test cases and changelog
+## 12. Test cases and changelog
 
 ### Happy path
 Given matching, approved P03/P05/P06 records, verified assets, and a confirmed editing application, produce a timeline ledger whose durations reconcile to P03 and a set of actionable editing instructions.
@@ -238,4 +242,4 @@ Given no editing application/version, return `MISSING_INPUT` for click-by-click 
 Given mismatched P03/P05 Master Film IDs or an unapproved request to replace a locked scene, return `VERSION_MISMATCH` or `NEEDS_CREATOR_DECISION`; do not modify the locked master.
 
 ### Changelog
-- 0.1.1 — Selected CapCut Desktop as creator's editor; exact version remains unknown and is handled by the CapCut adapter's UI-verification rules.
+- 0.1.1 — Selected CapCut Desktop as creator's editor; exact version remains unknown and is handled by the CapCut adapter's UI-verification rules.\n- 0.2.0 — Integrated the shared SRT-to-Scene Director as the required intake and scene-mapping stage for SIKE Cinema P08.
