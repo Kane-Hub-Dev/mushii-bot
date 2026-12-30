@@ -6,44 +6,184 @@
     "operating_model": "solo_faceless_creator_with_ai_assistance",
     "approval_required_for_publication": true,
     "media_storage": "creator_windows_pc",
-    "server_role": "agent_orchestration_and_metadata_only"
+    "server_role": "agent_orchestration_and_metadata_only",
+    "channel_priority_order": [
+      "sike-systems",
+      "sike-cinema",
+      "kane-decoding"
+    ]
   },
   "channels": [
     {
       "key": "sike-systems",
       "name": "SIKE Systems",
       "handle": "@sike-systems",
+      "youtube_url": "https://www.youtube.com/@sike-systems",
       "priority": 1,
-      "role": "primary_growth_and_revenue_channel",
-      "monetized": true,
+      "role": "primary_revenue_and_research_explainer_channel",
       "status": "active",
-      "content_direction": "AI, technology, software, practical tutorials, useful tools and GitHub discoveries",
-      "audience": "to_be_refined_with_creator",
-      "language": "to_be_confirmed",
+      "monetized": true,
+      "identity_source": {
+        "repository": "https://github.com/Kane-Hub-Dev/sike-studio-pro",
+        "file": "private/sources/sike-brand-kit-and-video-system.md",
+        "supporting_research": "private/sources/sike-channel-niche-research.md",
+        "research_date": "2026-12-12"
+      },
+      "content_direction": "Explain the physical systems the world depends on and who controls them: shipping routes, ports, undersea cables, water, power grids and the corridors that carry resources.",
+      "brand_promise": "Every week, one system the world depends on: who built it, who controls it, who pays, and where it is under strain, with every number sourced on screen.",
+      "tagline": "Sike. It doesn't work the way you think.",
+      "audience": {
+        "target": "General viewers in the US, UK, Canada and Australia",
+        "evidence_status": "documented_target_not_verified_channel_analytics"
+      },
+      "language": "English",
+      "cadence": "Weekly video is the documented production-plan target.",
+      "content_pillars": [
+        "Trade corridors, shipping routes, ports and the cost of moving goods",
+        "Undersea cables and ownership of physical internet infrastructure",
+        "Water systems, dams and power grids",
+        "Resource corridors, megaprojects and the physical limits that shape economies"
+      ],
+      "recurring_story_types": [
+        "Cost breakdown",
+        "Ownership map",
+        "Physical limit",
+        "Decision history"
+      ],
+      "editorial_rules": [
+        "Open with a concrete puzzle; the opening question should be heard within the first five seconds.",
+        "Explain why the obvious answer is incomplete or wrong early in the story.",
+        "Use primary sources first: official datasets, regulators, statistical agencies, company filings and original reports.",
+        "Verify every number against the source document before it enters the final script.",
+        "Show sources on screen next to the relevant figures and include the full source list in the description.",
+        "Do not invent figures, links, citations or certainty. Mark missing evidence clearly.",
+        "Exclude investment advice, fear framing, true-crime framing and generic interchangeable list videos.",
+        "The research plan proposes an Africa-related story roughly once in every three episodes; treat this as an editorial suggestion, not a fixed quota."
+      ],
+      "production_format": {
+        "target_duration": "10–14 minutes per narrated video in the documented plan",
+        "target_script_length": "1,500–2,000 words",
+        "narration": "Synthetic narration is specified in the source plan; creator reviews pronunciation and pacing.",
+        "visuals": "Code-generated charts and maps built from the underlying data, with source cards.",
+        "workflow": [
+          "Choose a puzzle and story type",
+          "Build and manually verify a primary-source pack",
+          "Complete a fact sheet; only verified rows may support the script",
+          "Draft and human-edit the script",
+          "Render and quality-check narration",
+          "Build data-led charts and maps, then edit",
+          "Review title, thumbnail, description and source list before owner-approved publishing"
+        ]
+      },
+      "visual_identity": {
+        "background": "#0E1116",
+        "text": "#F2EFE8",
+        "signal": "#FFB000",
+        "muted": "#8A8F98",
+        "fonts": {
+          "headings_and_thumbnails": "Space Grotesk Bold",
+          "numbers_and_source_cards": "IBM Plex Mono"
+        },
+        "rule": "Use amber as one focal signal per frame; do not let multiple amber elements compete."
+      },
+      "thumbnail_rules": [
+        "Use a 16:9 canvas with a dark #0E1116 background.",
+        "Use at most three elements: one map/chart visual, one verified number and one short phrase.",
+        "Use four words or fewer; do not repeat the video title.",
+        "Keep the visual on the left and text on the right; leave the bottom-right timestamp area clear.",
+        "Use off-white for most elements and one amber focal point.",
+        "Avoid faces, decorative flags, red, and arrows-with-circles."
+      ],
       "publishing_requires_owner_approval": true
     },
     {
       "key": "sike-cinema",
       "name": "SIKE Cinema",
+      "handle": "@sike-cinema",
+      "youtube_url": "https://www.youtube.com/@sike-cinema",
       "priority": 2,
-      "role": "original_storytelling_and_cinematic_brand",
-      "monetized": false,
-      "status": "planned",
-      "content_direction": "original faceless films, animation and cinematic storytelling",
-      "audience": "to_be_refined_with_creator",
-      "language": "to_be_confirmed",
+      "role": "original_cinematic_storytelling_channel",
+      "status": "channel_link_supplied",
+      "monetized": null,
+      "identity_source": {
+        "repository": "https://github.com/Kane-Hub-Dev/simulating-what-if-ideas",
+        "file": "sike-cinema/index.html",
+        "supporting_collection": "The same repository's main page links the SIKE CINEMA story vault."
+      },
+      "content_direction": "Original faceless cinematic films. The current story archive centers on survival-oriented speculative drama, high-concept premises, emotional stakes and dark turns.",
+      "audience": "Not yet defined in the source material; do not infer demographics.",
+      "languages": {
+        "story_development": "Kinyarwanda story explanations are included in the archive.",
+        "youtube_packaging": "English titles, synopses/descriptions, chapters and pinned comments are included.",
+        "spoken_video_language": "Not confirmed; do not assume."
+      },
+      "reference_library": {
+        "film_count": 10,
+        "format": "The archived examples are packaged as full-movie 4K concepts.",
+        "sample_runtime_range": "40–46 minutes across the ten archived concepts; this is the source archive's range, not a confirmed upload rule.",
+        "story_file_components": [
+          "Kinyarwanda story explanation",
+          "English synopsis and YouTube description",
+          "Characters and story-world notes",
+          "Dialogue and chapter structure",
+          "Pinned comment and YouTube packaging"
+        ],
+        "concept_examples": [
+          "The Voice Inside the Pod",
+          "The Cry That Stopped the Hunt",
+          "The Heart That Kept the City Alive",
+          "The Girl Who Paid with Memories",
+          "The Last Cub Beneath the Ice",
+          "The Ashen Daughter",
+          "The Giant's Last Promise",
+          "The Boy Who Controlled the Plague",
+          "The Child Below the Mountain",
+          "The Children from Tomorrow"
+        ]
+      },
+      "editorial_rules": [
+        "Build original stories with clear stakes, character motivations and a coherent beginning, escalation and resolution.",
+        "Keep story development notes in Kinyarwanda where useful and prepare English YouTube packaging as represented in the source archive.",
+        "Do not treat source-archive runtime examples as mandatory until the creator confirms the release format.",
+        "Do not reuse an existing film's plot, scenes, characters, dialogue or protected assets; use references only as high-level creative inspiration.",
+        "Keep SIKE Cinema concepts, scripts, visual assets and production records separate from the other two channels."
+      ],
+      "visual_identity": {
+        "background": "#07101F",
+        "secondary_background": "#0A1930",
+        "text": "#F4F8FF",
+        "cyan": "#25D9E8",
+        "blue": "#4F91FF",
+        "violet": "#5140A2",
+        "gold": "#F4C66E",
+        "direction": "Dark cinematic interface with deep-navy depth, luminous cyan/blue, violet contrast and restrained gold accents.",
+        "logo": "The source page embeds the original SIKE Cinema S logo and explicitly preserves the logo image while redesigning the surrounding interface."
+      },
       "publishing_requires_owner_approval": true
     },
     {
-      "key": "third-channel",
-      "name": "TBD",
+      "key": "kane-decoding",
+      "name": "KANE DECODING",
+      "handle": "@kanedecoding",
+      "youtube_url": "https://www.youtube.com/@kanedecoding",
       "priority": 3,
-      "role": "pending_creator_direction",
-      "monetized": false,
-      "status": "definition_pending",
-      "content_direction": null,
-      "audience": null,
-      "language": "to_be_confirmed",
+      "role": "finance_content_channel",
+      "status": "channel_link_supplied",
+      "monetized": null,
+      "identity_source": {
+        "source": "Creator-provided channel link and creator clarification in conversation."
+      },
+      "content_direction": "Finance content. The exact sub-niche and editorial promise have not yet been specified.",
+      "audience": "Not yet defined.",
+      "language": "Not yet confirmed.",
+      "cadence": "Not yet confirmed.",
+      "visual_identity": "Not yet documented. Do not copy the visual identity of SIKE Systems or SIKE Cinema by default.",
+      "editorial_rules": [
+        "Keep finance content educational and evidence-led.",
+        "Do not invent financial facts, statistics, returns or guarantees.",
+        "Do not turn general finance content into personalized investment instructions without explicit creator direction and appropriate safeguards.",
+        "Keep KANE DECODING scripts, assets, analytics and publishing settings separate from the other channels."
+      ],
       "publishing_requires_owner_approval": true
     }
   ],
@@ -51,8 +191,9 @@
     "do_not_publish_without_approval": true,
     "do_not_invent_sources_or_statistics": true,
     "respect_copyright_and_platform_policies": true,
-    "keep_channel_brands_and_assets_separate": true,
+    "keep_channel_brands_assets_credentials_and_analytics_separate": true,
     "do_not_store_media_on_host_by_default": true,
-    "never_delete_creator_media_or_whatsapp_session_automatically": true
+    "never_delete_creator_media_or_whatsapp_session_automatically": true,
+    "do_not_assume_missing_channel_details": true
   }
 }
