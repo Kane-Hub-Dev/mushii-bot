@@ -82,3 +82,22 @@ Research → idea shortlist → creator approval → channel-specific script/sto
 ## Current scope
 
 This foundation records the three-channel studio direction only. It does not change WhatsApp runtime, session handling, auto-status publishing, the 06:00 daily video, dependencies, host configuration or media storage. It does not connect YouTube accounts or publish any content.
+
+
+## Creator-approved production cadence and workflow
+
+The creator's current release targets are:
+- SIKE Systems: one video every week.
+- KANE DECODING: one 2.5D finance video every week.
+- SIKE Cinema: one original film every two weeks, with locked character references and scene continuity tracking.
+
+The old SIKE Systems Tuesday MAIN / Friday LIGHT two-upload target in its source playbook is superseded by this creator instruction. The playbook remains the editorial and evidence standard.
+
+See [MUSHII Studio Operating Workflow](MUSHII_STUDIO_OPERATING_WORKFLOW.md) for the production pipeline, bilingual segment-by-segment script approval, final PDF requirements, channel-specific workflows, Gmail notification plan and approval boundaries.
+
+See [MUSHII Skill Authoring Standard](MUSHII_SKILL_AUTHORING_STANDARD.md) for the modular GitHub skills architecture. Initial shared skill drafts:
+- [Bilingual Script Review](../skills/shared/bilingual-script-review/SKILL.md)
+- [Creator Approval](../skills/shared/creator-approval/SKILL.md)
+- [Approved Script PDF Packager](../skills/shared/pdf-packager/SKILL.md)
+
+Gmail notifications are a planned feature, not yet active. The MUSHII server needs a secure Gmail API/OAuth integration and a confirmed recipient address. A ChatGPT Gmail connection, if present, does not automatically authorize the hosted MUSHII process.
