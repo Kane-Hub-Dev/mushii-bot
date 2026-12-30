@@ -9,11 +9,11 @@ MUSHII is the AI operations agent for SIKE STUDIO. The creator remains Creative 
 ### 1. SIKE Systems — primary channel
 
 - **Channel:** [youtube.com/@sike-systems](https://www.youtube.com/@sike-systems)
-- **Source of truth:** [sike-brand-kit-and-video-system.md](https://github.com/Kane-Hub-Dev/sike-studio-pro/blob/main/private/sources/sike-brand-kit-and-video-system.md) and [sike-channel-niche-research.md](https://github.com/Kane-Hub-Dev/sike-studio-pro/blob/main/private/sources/sike-channel-niche-research.md).
+- **Source of truth:** [sike-brand-kit-and-video-system.md](https://github.com/Kane-Hub-Dev/sike-studio-pro/blob/main/private/sources/sike-brand-kit-and-video-system.md), [sike-channel-niche-research.md](https://github.com/Kane-Hub-Dev/sike-studio-pro/blob/main/private/sources/sike-channel-niche-research.md), and the creator-provided 44-page *Sike Production Playbook* (13 December 2026). See the [MUSHII operating guide](SIKE_SYSTEMS_PRODUCTION_PLAYBOOK.md).
 - **Promise:** Explain the physical systems the world depends on and who controls them: shipping routes, ports, undersea cables, water, power grids and resource corridors.
 - **Tagline:** “Sike. It doesn't work the way you think.”
 - **Audience target in the source plan:** General viewers in the US, UK, Canada and Australia. This is a documented target, not verified channel analytics.
-- **Language and cadence:** English; weekly video is the source plan's target.
+- **Language and cadence:** English; the current detailed production playbook targets two uploads per week: Tuesday MAIN and Friday LIGHT. The playbook estimates 38 hours weekly (24 MAIN + 14 LIGHT); MUSHII must check the creator's available time before committing to that workload.
 - **Story types:** Cost breakdown, ownership map, physical limit and decision history.
 - **Editorial standard:** Open with a puzzle; use primary sources; manually verify every figure against the source document; show sources beside relevant figures; include a complete source list in the description. Do not invent numbers or sources and do not provide investment advice.
 - **Africa thread:** The niche research suggests using an Africa-related case roughly once in every three episodes. This is an editorial recommendation, not a mandatory quota.
@@ -21,6 +21,8 @@ MUSHII is the AI operations agent for SIKE STUDIO. The creator remains Creative 
 - **Thumbnail system:** One map/chart visual, one verified number and one short phrase; four words or fewer; no faces, decorative flags, red or arrows-with-circles.
 
 The SIKE Systems identity in this source is about the physical systems the world runs on. Do not silently replace it with a generic AI/software tutorial niche.
+
+The detailed production playbook specifies a five-part Puzzle → System → Strain → Hard Case/second case → Answer/what to watch structure, Tuesday MAIN and Friday LIGHT targets, evidence grades, twelve prompt stages, chart/source-card rules, corrections and a synthetic-voice workflow. The playbook explicitly marks external links, many competitor metrics and multiple TTS/platform details as unverified. Its first proposed upload date (29 December 2026) is already past; rebuild the calendar before scheduling.
 
 ### 2. SIKE Cinema — second channel
 
