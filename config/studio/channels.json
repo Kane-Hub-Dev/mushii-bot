@@ -1,0 +1,58 @@
+{
+  "studio": {
+    "name": "SIKE STUDIO",
+    "website": "https://sikestudio.me",
+    "owner_role": "creative_director",
+    "operating_model": "solo_faceless_creator_with_ai_assistance",
+    "approval_required_for_publication": true,
+    "media_storage": "creator_windows_pc",
+    "server_role": "agent_orchestration_and_metadata_only"
+  },
+  "channels": [
+    {
+      "key": "sike-systems",
+      "name": "SIKE Systems",
+      "handle": "@sike-systems",
+      "priority": 1,
+      "role": "primary_growth_and_revenue_channel",
+      "monetized": true,
+      "status": "active",
+      "content_direction": "AI, technology, software, practical tutorials, useful tools and GitHub discoveries",
+      "audience": "to_be_refined_with_creator",
+      "language": "to_be_confirmed",
+      "publishing_requires_owner_approval": true
+    },
+    {
+      "key": "sike-cinema",
+      "name": "SIKE Cinema",
+      "priority": 2,
+      "role": "original_storytelling_and_cinematic_brand",
+      "monetized": false,
+      "status": "planned",
+      "content_direction": "original faceless films, animation and cinematic storytelling",
+      "audience": "to_be_refined_with_creator",
+      "language": "to_be_confirmed",
+      "publishing_requires_owner_approval": true
+    },
+    {
+      "key": "third-channel",
+      "name": "TBD",
+      "priority": 3,
+      "role": "pending_creator_direction",
+      "monetized": false,
+      "status": "definition_pending",
+      "content_direction": null,
+      "audience": null,
+      "language": "to_be_confirmed",
+      "publishing_requires_owner_approval": true
+    }
+  ],
+  "global_rules": {
+    "do_not_publish_without_approval": true,
+    "do_not_invent_sources_or_statistics": true,
+    "respect_copyright_and_platform_policies": true,
+    "keep_channel_brands_and_assets_separate": true,
+    "do_not_store_media_on_host_by_default": true,
+    "never_delete_creator_media_or_whatsapp_session_automatically": true
+  }
+}
