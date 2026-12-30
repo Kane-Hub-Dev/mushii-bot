@@ -1,0 +1,54 @@
+# MUSHII Skill Discovery Catalogue
+
+Status: DRAFT — discovery roadmap, not a claim that all listed skills are installed.
+Reviewed: 2026-12-30
+
+## Why the catalogue can grow into the thousands
+
+The ecosystem contains official vendor libraries, large curated skill directories, and community collections. For example, GitHub's Awesome Copilot repository currently exposes 487 skill directories, Anthropic's official skills repository exposes 19, and Google's official skills repository has 6 top-level skill categories at the pinned revisions recorded in `skills/external/IMPORT-REGISTRY.md`.
+
+A third-party discovery index advertises more than 1,000 skills from vendors and community maintainers. It is a discovery map, not a licence grant or trusted package source. MUSHII must import from the original owner repository after checking the exact skill's licence and dependencies.
+
+## Discovery map
+
+### Official vendor sources
+- Anthropic: https://github.com/anthropics/skills
+- OpenAI: https://github.com/openai/plugins
+- Google: https://github.com/google/skills
+- Gemini: https://github.com/google-gemini/gemini-skills
+- GitHub: https://github.com/github/awesome-copilot
+- xAI SDK and examples: https://github.com/xai-org/xai-sdk-ts, https://github.com/xai-org/xai-sdk-python, https://github.com/xai-org/xai-cookbook
+
+### Large discovery indexes
+- https://github.com/sollexia/agent-skills
+- https://github.com/Breklin/awesome-claude-skills
+- https://github.com/jqueryscript/awesome-agent-skills
+
+Treat these as indexes only. Follow each entry to the original maintainer before import.
+
+## MUSHII domain map
+
+1. Core reasoning, task planning and orchestration
+2. Research, source verification and fact checking
+3. Writing, scripts, translation and localization
+4. Cinema, story development, directing and continuity
+5. Visual design, illustration and image workflows
+6. Video editing, audio, sound design and subtitles
+7. Software engineering, architecture and debugging
+8. Security, privacy and permission governance
+9. Documents, PDFs, spreadsheets and presentations
+10. Marketing, SEO, audience growth and distribution
+11. Business operations, finance education and analytics
+12. Learning, tutoring, knowledge management and evaluation
+13. Automation, integrations, APIs and observability
+14. Project management, scheduling and quality assurance
+
+## Import policy
+
+- Discover broadly; import narrowly.
+- Keep upstream originals in `skills/external/` with provenance and licence.
+- Convert suitable material into MUSHII-native skills only after review.
+- Mark external imports QUARANTINED until they pass MUSHII tests.
+- Keep provider-specific API and MCP integrations separate from instruction-only skills.
+- Do not add dependencies, spend API credits, or activate cloud resources during skill discovery.
+- Keep each channel's knowledge, brand, files, and project context isolated.
