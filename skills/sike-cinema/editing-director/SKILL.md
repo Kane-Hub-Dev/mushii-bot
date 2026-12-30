@@ -28,7 +28,7 @@ Required:
 - P05 Film Director & Continuity Blueprint.
 - P06 generation package and actual generated-asset inventory.
 - Actual asset filenames, formats, durations, dimensions, frame rates when known, and approval status.
-- Target editing application and version, operating system, and creator skill level.
+- Target editing application and version, operating system, and creator skill level. Current creator setup: CapCut Desktop; exact version and operating system remain unconfirmed.
 - Target delivery specification, if already chosen.
 
 Optional:
@@ -38,7 +38,7 @@ Optional:
 - Existing editing project file or screenshots supplied by the creator.
 - Creator notes about pacing, visual style, accessibility, or delivery.
 
-If the editing application or version is missing, do not invent application-specific button names or workflows. Ask one direct question for the missing application before giving click-by-click instructions. A software-neutral edit decision list may still be prepared when all timeline inputs are available.
+If the editing application or version is missing, do not invent application-specific button names or workflows. CapCut Desktop is the selected editor for this creator, but its exact version is currently unknown. Use the CapCut Desktop adapter skill for version-tolerant guidance, and request a screenshot or version confirmation before relying on UI labels that may have changed. A software-neutral edit decision list may still be prepared when all timeline inputs are available.
 
 ## 4. Preconditions and permissions
 
@@ -238,4 +238,4 @@ Given no editing application/version, return `MISSING_INPUT` for click-by-click 
 Given mismatched P03/P05 Master Film IDs or an unapproved request to replace a locked scene, return `VERSION_MISMATCH` or `NEEDS_CREATOR_DECISION`; do not modify the locked master.
 
 ### Changelog
-- 0.1.0 — Initial draft. Software-neutral editing contract; application-specific adapter intentionally pending creator confirmation.
+- 0.1.1 — Selected CapCut Desktop as creator's editor; exact version remains unknown and is handled by the CapCut adapter's UI-verification rules.
