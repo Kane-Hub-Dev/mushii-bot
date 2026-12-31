@@ -78,6 +78,7 @@ test('stores context as DRAFT and requires a separate approval action', () => {
   const approved = store.readLatestApprovedContext({ channelId: 'sike-systems', projectId: 'project-001' });
   assert.equal(approved.metadata.version, 'v002');
   assert.equal(approved.context.scriptApproval, 'APPROVED');
+  assert.equal(approved.context.referencesReviewedByCreator, true);
   assert.equal(approved.context.approvedFromVersion, 'v001');
   assert.equal(approved.context.approvedScriptText, context().approvedScriptText);
 });
