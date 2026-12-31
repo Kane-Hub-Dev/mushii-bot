@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  createSceneIntelligenceService
+  createSceneIntelligenceService,
+  createPrivateSceneIntelligenceService
 } = require('../lib/scene-intelligence-service');
 
 const cues = [
@@ -182,4 +183,28 @@ test('keeps a validated draft unapproved if draft persistence fails', async () =
   assert.equal(result.draft.status, 'DRAFT');
   assert.equal(result.draft.approvalState, 'PENDING_CREATOR_REVIEW');
   assert.doesNotMatch(JSON.stringify(result), /credential detail/);
+});
+
+
+test('wires the provider-injected service to a private scene-plan store factory', async () => {
+  let saved = null, factoryArgs = null;
+  const service = createPrivateSceneIntelligenceService({
+    generate: async () => ({ provider: 'mock', model: 'scene-model', output: validPlan() }),
+    root: '/private/test-root',
+    now: () => new Date('2026-12-31T11:00:00.000Z'),
+    createStore: args => {
+      factoryArgs = args;
+      return {
+        saveDraft: async draft => { saved = draft; return { version: 'v001' }; },
+        readDraft: args => ({ requested: args }),
+        getLatestMetadata: args => ({ requested: args })
+      };
+    }
+  });
+  const result = await service.generateDraft(baseInput());
+  assert.equal(result.status, 'DRAFT_FOR_CREATOR_REVIEW');
+  assert.equal(result.persisted, true);
+  assert.equal(saved.approvalState, 'PENDING_CREATOR_REVIEW');
+  assert.equal(factoryArgs.root, '/private/test-root');
+  assert.equal(service.readDraft({ channelId: 'sike-systems', projectId: 'project-001' }).requested.projectId, 'project-001');
 });
