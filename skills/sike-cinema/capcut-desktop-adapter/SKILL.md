@@ -17,7 +17,11 @@ Provide a practical CapCut Desktop handoff for SIKE Cinema projects. This adapte
 
 This is an application adapter, not a replacement for the shared Editing Director or Voice-over & SRT Director. It is SIKE Cinema scoped and must not load SIKE Systems or KANE DECODING private project context.
 
-## 2. Shared adapter inheritance\n\nThe shared CapCut Desktop adapter is the base for all editing mechanics. When the shared and Cinema-specific instructions differ, keep shared mechanics and apply the stricter SIKE Cinema screenplay/continuity constraints. Do not access SIKE Systems or KANE DECODING project files.\n\n## 3. Current application facts
+## 2. Shared adapter inheritance
+
+The shared CapCut Desktop adapter is the base for all editing mechanics. When the shared and Cinema-specific instructions differ, keep shared mechanics and apply the stricter SIKE Cinema screenplay/continuity constraints. Do not access SIKE Systems or KANE DECODING project files.
+
+## 3. Current application facts
 
 - Selected editor: CapCut Desktop.
 - Exact installed version: UNKNOWN.
@@ -180,4 +184,5 @@ Given an SRT from another project or an asset tagged to another channel, reject 
 
 ## 15. Changelog
 
-- 0.1.0 — Initial CapCut Desktop adapter draft; exact application version and OS remain unconfirmed.\n- 0.2.0 — Made the shared CapCut Desktop adapter the common editing-mechanics layer; retained Cinema-specific continuity and screenplay safeguards.
+- 0.1.0 — Initial CapCut Desktop adapter draft; exact application version and OS remain unconfirmed.
+- 0.2.0 — Made the shared CapCut Desktop adapter the common editing-mechanics layer; retained Cinema-specific continuity and screenplay safeguards.
