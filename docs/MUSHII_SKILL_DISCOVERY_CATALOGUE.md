@@ -166,3 +166,24 @@ New templates:
 - `skills/sike-systems/catalogue-audit/templates/catalogue-entry-template.md`
 
 These instruction files form the channel-context layer ahead of SIKE Systems topic discovery and scripting. They do not contain a completed creator-approved channel profile, private analytics, or an approved creator voice; those must be built from verified source material and creator decisions. The skills remain DRAFT, not runtime-enabled.
+
+
+## KANE DECODING native finance-education skill batch (DRAFT, 2026-12-31)
+
+Native skills:
+- `skills/kane-decoding/topic-scout/SKILL.md`
+- `skills/kane-decoding/financial-research-dossier/SKILL.md`
+- `skills/kane-decoding/concept-explainer-architect/SKILL.md`
+- `skills/kane-decoding/truthful-finance-hook-craft/SKILL.md`
+- `skills/kane-decoding/finance-script-writer/SKILL.md`
+- `skills/kane-decoding/financial-claim-audit/SKILL.md`
+- `skills/kane-decoding/2-5d-visual-director/SKILL.md`
+- `skills/kane-decoding/script-evaluator/SKILL.md`
+
+Templates:
+- `skills/kane-decoding/financial-research-dossier/templates/research-brief-template.md`
+- `skills/kane-decoding/financial-research-dossier/templates/financial-data-ledger-template.md`
+- `skills/kane-decoding/financial-claim-audit/templates/financial-claim-ledger-template.md`
+- `skills/kane-decoding/2-5d-visual-director/templates/2-5d-shot-card-template.md`
+
+The KANE DECODING SRT adapter is version 0.3.0 and now calls the channel-specific 2.5D Visual Director between shared Scene Intelligence and shared Visual Production orchestration. This is a documented workflow contract, not proof that the WhatsApp runtime automatically loads these skills. All new files remain DRAFT pending evaluation and creator approval.
