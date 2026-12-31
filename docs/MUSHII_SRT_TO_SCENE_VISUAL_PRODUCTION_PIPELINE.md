@@ -106,7 +106,7 @@ The focused local Node 22 run passed 31 tests for the SRT parser, private projec
 - Semantic AI grouping of cues into final scenes.
 - Model/provider routing for Scene Intelligence.
 - Automatic provider-backed scene/shot generation; the new contract module only prepares prompts and validates model-returned JSON, without making a provider call.
-- Persistent approved scene blueprints and review states.
+- Automatic provider-backed scene generation from the WhatsApp SRT command and creator approval/update workflow.
 - CapCut Desktop project manipulation or automated editing/export.
 
 Those capabilities remain design/skill specifications until the next implementation stages are built and tested. No claim is made that the WhatsApp command now constructs complete scenes automatically.
@@ -121,14 +121,14 @@ The feature branch now includes:
 - KANE DECODING data visualizations require valid project data references or an explicitly hypothetical flag and visible hypothetical/illustrative overlay.
 - SIKE Cinema scenes require approved screenplay scene ID mapping; continuity-sensitive shots require approved continuity references.
 
-This module does not call any model provider. It prepares and validates the contract only. Automatic model-based grouping, a connected provider call, and approved persistent scene-plan storage are not yet integrated. Fifteen focused contract test cases are committed but still require execution.
+The contract module itself does not call any model provider. The orchestration service can call an explicitly injected provider and the private factory can persist a validated draft. Automatic model-based grouping from WhatsApp is still not integrated because the SRT plugin has no configured provider/router connection, and creator approval is still pending.
 
 ### Scene Intelligence orchestration service
 
 The feature branch now also contains:
-- `lib/scene-intelligence-service.js` — invokes only an explicitly injected `generate` function with task `scene-intelligence`; no implicit provider, anonymous fallback, or TTS action.
+- `lib/scene-intelligence-service.js` — invokes only an explicitly injected `generate` function with task `scene-intelligence`; no implicit provider, anonymous fallback, or TTS action. `createPrivateSceneIntelligenceService()` connects the validated draft flow to the private scene-plan store.
 - The service prepares the provider-neutral prompt, validates the returned output with `lib/scene-intelligence-contract.js`, and blocks invalid scene plans.
-- Valid output is labelled `DRAFT` with `PENDING_CREATOR_REVIEW`. It is persisted only when a private `saveDraft` function is explicitly injected. No save adapter is configured in the current runtime.
+- Valid output is labelled `DRAFT` with `PENDING_CREATOR_REVIEW`. The private factory explicitly injects `lib/scene-plan-store.js`; the base service can still be used with a custom `saveDraft` adapter. The WhatsApp SRT plugin is not yet wired to a configured provider/service.
 - Provider errors do not trigger a second provider. Failure messages are redacted instead of returning raw credential/provider errors.
 - This service does not inspect audio waveforms; audio sync remains NOT VERIFIED by this service.
 
