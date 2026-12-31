@@ -112,11 +112,14 @@ The contract is infrastructure for a later configured provider integration; it d
 
 ## Scene Intelligence orchestration (feature branch)
 
-- `lib/scene-intelligence-service.js` — provider-injected orchestration wrapper. No provider is configured by default; it blocks invalid model output, avoids silent fallback, and leaves valid scene plans in DRAFT pending creator approval. Private persistence is injectable and not yet wired to a project store.
-- `tests/scene-intelligence-service.test.js` — seven tests for no-provider mode, mock-provider success, invalid output, provider failure, no fallback, draft persistence and approval state.
+- `lib/scene-intelligence-service.js` — provider-injected orchestration wrapper. No provider is configured by default; it blocks invalid model output, avoids silent fallback, and leaves valid scene plans in DRAFT pending creator approval. `createPrivateSceneIntelligenceService()` explicitly connects it to `lib/scene-plan-store.js`.
+- `tests/scene-intelligence-service.test.js` — eight tests for no-provider mode, mock-provider success, invalid output, provider failure, no fallback, private store wiring, persistence and approval state.
+- `lib/scene-plan-store.js` — private, versioned and integrity-checked scene-plan draft storage. Stores only validated DRAFT plans that are pending creator review.
+- `tests/scene-plan-store.test.js` — eight tests for versioning, validation/approval state, channel isolation, integrity and symlink protection.
 
 Verification update:
 - SRT parser/private store/plugin: 31/31 focused local Node 22 tests passed.
 - Scene Intelligence contract: 15/15 tests passed against the exact branch source.
-- Scene Intelligence service: 7/7 tests passed against the exact branch source with a mock provider.
-- No live Gemini/OpenAI/Anthropic/xAI provider call or live WhatsApp media-download test was performed. The WhatsApp plugin remains SRT intake/storage only.
+- Scene Intelligence service: 8/8 tests passed against the exact branch source with a mock provider.
+- Scene-plan store: 8/8 focused local Node 22 tests passed.
+- No live Gemini/OpenAI/Anthropic/xAI provider call or live WhatsApp media-download test was performed. The WhatsApp plugin remains SRT intake/storage only; the new private scene-plan store is available through the service factory but not yet invoked by a live provider-connected command.
