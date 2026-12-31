@@ -68,3 +68,6 @@ Create a CapCut Desktop timeline plan using scene windows derived from SRT cues.
 - No unsupported visual implication is introduced.
 - Actual audio sync is NOT VERIFIED unless audio was supplied and inspected.
 - The creator approves the scene blueprint before it is treated as locked.
+
+## Changelog
+- 0.2.0 — Added Scene Intelligence and shared CapCut Desktop handoffs for evidence-led SIKE Systems editing.
