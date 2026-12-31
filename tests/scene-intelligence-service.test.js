@@ -120,6 +120,7 @@ test('uses only the injected scene-intelligence adapter and saves a pending draf
   assert.equal(result.persistence.version, 'scene-v001');
   assert.equal(saved.status, 'DRAFT');
   assert.equal(saved.approvalState, 'PENDING_CREATOR_REVIEW');
+  assert.equal(saved.projectContextVersion, 'context-v002');
   assert.equal(saved.audioWaveformSync, 'NOT_VERIFIED_BY_THIS_SERVICE');
   assert.deepEqual(saved.provider.usage, { input_tokens: 100, output_tokens: 200 });
   assert.equal(saved.scenes[0].startMs, 0);
