@@ -122,13 +122,17 @@ Verification update:
 - Scene Intelligence contract: 15/15 tests passed against the exact branch source.
 - Scene Intelligence service: 8/8 tests passed against the exact branch source with a mock provider.
 - Scene-plan store: 8/8 focused local Node 22 tests passed.
-- No live Gemini/OpenAI/Anthropic/xAI provider call or live WhatsApp media-download test was performed. The WhatsApp plugin remains SRT intake/storage only; the new private scene-plan store is available through the service factory but not yet invoked by a live provider-connected command.
+- Official provider adapters: 10/10 isolated tests passed using mock SDK clients.
+- Provider router: 12/12 isolated tests passed.
+- Scene Intelligence runtime: 5/5 isolated tests passed.
+- Combined focused verification: 39 local Node 22 tests plus 50 isolated branch-source tests = 89 passing tests.
+- No live Gemini/OpenAI/Anthropic/xAI provider call or live WhatsApp media-download test was performed. The WhatsApp plugin remains SRT intake/storage only; the provider runtime and private scene-plan store are implemented but are not yet invoked from the SRT command.
 
 ## Multi-model provider routing contract (feature branch)
 
 - `lib/ai/provider-router.js` — deterministic adapter registry/router for OpenAI, Anthropic, Google and xAI slots. Requires an explicitly configured default provider and a registered adapter. It normalizes outputs and safe error codes; fallback is opt-in only.
 - `createSceneIntelligenceGenerate()` adapts provider-router requests to the provider-injected Scene Intelligence service.
-- `tests/ai-provider-router.test.js` — 11 tests for provider selection, no-provider behavior, adapter availability, error handling, privacy, and explicit fallback.
+- `tests/ai-provider-router.test.js` — 12 tests for provider selection, no-provider behavior, adapter availability, error handling, privacy, explicit fallback and request-sent telemetry.
 - `tests/scene-intelligence-pipeline.integration.test.js` — mock end-to-end test from provider adapter through scene validation into a pending private draft.
 
 No official SDK adapter or API credential has been added. The provider router contains no network or API-key handling; official adapters must be added and configured separately. The current WhatsApp SRT command is not yet wired to the provider route.
