@@ -151,3 +151,18 @@ The first channel-specific scripting layer has been added on the feature branch:
 - `skills/sike-systems/script-evaluator/SKILL.md`
 
 These complement the existing shared voice-over/SRT, SRT-to-scene, Scene Intelligence, Visual Production Director and CapCut Desktop skills. They remain instruction-only DRAFT files; no skill registry/runtime loader, automated evaluation, model routing or production deployment is implied by their presence.
+
+
+## SIKE Systems channel intelligence batch (DRAFT, 2026-12-31)
+
+New native skills:
+- `skills/sike-systems/channel-intelligence/SKILL.md`
+- `skills/sike-systems/creator-voice/SKILL.md`
+- `skills/sike-systems/catalogue-audit/SKILL.md`
+
+New templates:
+- `skills/sike-systems/channel-intelligence/templates/channel-profile-template.md`
+- `skills/sike-systems/creator-voice/templates/creator-voice-profile-template.md`
+- `skills/sike-systems/catalogue-audit/templates/catalogue-entry-template.md`
+
+These instruction files form the channel-context layer ahead of SIKE Systems topic discovery and scripting. They do not contain a completed creator-approved channel profile, private analytics, or an approved creator voice; those must be built from verified source material and creator decisions. The skills remain DRAFT, not runtime-enabled.
