@@ -216,7 +216,7 @@ test('uses Google only as an explicitly enabled fallback when the primary is una
   assert.equal(result.status, 'DRAFT_FOR_CREATOR_REVIEW');
   assert.equal(saved.provider.id, 'google');
   assert.equal(saved.provider.fallbackUsed, true);
-  assert.equal(saved.provider.primaryFailureCode, 'AUTH_ERROR');
+  assert.equal(saved.provider.primaryFailureCode, 'UNAVAILABLE');
 });
 
 test('does not call fallback when the explicit allow-fallback flag is absent', async () => {
