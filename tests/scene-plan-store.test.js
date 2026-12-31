@@ -129,3 +129,39 @@ test('returns null when a project has no stored scene plan', () => {
   const store = createScenePlanStore({ root: makeTempRoot() });
   assert.equal(store.readDraft({ channelId: 'kane-decoding', projectId: 'finance-001' }), null);
 });
+
+
+test('approves an exact immutable scene-plan version and reads its approval record', () => {
+  const root = makeTempRoot();
+  const store = createScenePlanStore({ root, now: () => new Date('2026-12-31T14:00:00.000Z') });
+  const saved = store.saveDraft(makeDraft());
+  const approval = store.approveDraft({ channelId: 'sike-systems', projectId: 'project-001', version: saved.version });
+  assert.equal(approval.version, 'v001');
+  assert.equal(approval.status, 'APPROVED');
+  assert.equal(approval.approvalState, 'APPROVED_BY_CREATOR');
+  const record = store.readDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v001' });
+  assert.equal(record.draft.status, 'APPROVED');
+  assert.equal(record.draft.approvalState, 'APPROVED_BY_CREATOR');
+  assert.equal(record.approval.planSha256, record.metadata.sha256);
+  assert.equal(store.readLatestApprovedDraft({ channelId: 'sike-systems', projectId: 'project-001' }).metadata.version, 'v001');
+});
+
+test('does not approve the same scene plan twice or approve a missing version', () => {
+  const store = createScenePlanStore({ root: makeTempRoot() });
+  store.saveDraft(makeDraft());
+  store.approveDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v001' });
+  assert.throws(() => store.approveDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v001' }), /already approved/);
+  assert.throws(() => store.approveDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v002' }), /not found/);
+});
+
+test('rejects an approval record that no longer matches the saved plan hash', () => {
+  const root = makeTempRoot();
+  const store = createScenePlanStore({ root });
+  store.saveDraft(makeDraft());
+  store.approveDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v001' });
+  const approvalFile = path.join(root, 'sike-systems', 'project-001', 'scene-plan-approvals', 'scene_plan_v001.approval.json');
+  const approval = JSON.parse(fs.readFileSync(approvalFile, 'utf8'));
+  approval.planSha256 = 'tampered';
+  fs.writeFileSync(approvalFile, JSON.stringify(approval));
+  assert.throws(() => store.readDraft({ channelId: 'sike-systems', projectId: 'project-001' }), /does not match this exact project plan/);
+});
