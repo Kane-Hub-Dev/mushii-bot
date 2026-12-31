@@ -135,7 +135,7 @@ test('Google adapter uses the Interactions API with server storage disabled', as
   assert.equal(params.input, request.prompt);
   assert.equal(params.store, false);
   assert.equal(params.generation_config.max_output_tokens, 7000);
-  assert.equal(params.generation_config.temperature, 0.2);
+  assert.equal(Object.hasOwn(params.generation_config, 'temperature'), false);
   assert.equal(result.model, 'configured-gemini-model');
   assert.equal(result.requestId, 'interaction-001');
   assert.deepEqual(result.usage, { input_tokens: 90, output_tokens: 210, total_tokens: 300 });
