@@ -167,3 +167,29 @@ test('reports malformed SRT and preserves it as a versioned private source', asy
   assert.match(response, /MISSING_TIMESTAMP_LINE|MALFORMED_TIMESTAMP_LINE|INVALID_START_TIMESTAMP/);
   assert.match(response, /preserved as v001/i);
 });
+
+
+test('reports the latest or requested private SRT project version without an upload', async () => {
+  let response = '', lookup = null;
+  const plugin = createSrtScenePlugin({
+    readSrt: args => {
+      lookup = args;
+      return {
+        metadata: {
+          version: 'v002',
+          sourceFileName: 'voiceover.srt',
+          receivedAt: '2026-12-31T10:00:00.000Z'
+        },
+        buffer: Buffer.from(SAMPLE_SRT)
+      };
+    }
+  });
+  await plugin.run({}, makeMessage({}), ['status', 'sike-systems', 'project-001', 'v002'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.deepEqual(lookup, { channelId: 'sike-systems', projectId: 'project-001', version: 'v002' });
+  assert.match(response, /MUSHII SRT PROJECT STATUS/);
+  assert.match(response, /v002/);
+  assert.match(response, /SHA-256 verified/);
+});
