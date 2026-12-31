@@ -136,3 +136,18 @@ Verification update:
 - `tests/scene-intelligence-pipeline.integration.test.js` — mock end-to-end test from provider adapter through scene validation into a pending private draft.
 
 No official SDK adapter or API credential has been added. The provider router contains no network or API-key handling; official adapters must be added and configured separately. The current WhatsApp SRT command is not yet wired to the provider route.
+
+
+## Native SIKE Systems scripting skills (DRAFT, 2026-12-31)
+
+The first channel-specific scripting layer has been added on the feature branch:
+
+- `skills/sike-systems/topic-scout/SKILL.md`
+- `skills/sike-systems/evidence-dossier/SKILL.md`
+- `skills/sike-systems/documentary-structure/SKILL.md`
+- `skills/sike-systems/truthful-hook-craft/SKILL.md`
+- `skills/sike-systems/documentary-script-writer/SKILL.md`
+- `skills/sike-systems/claim-audit/SKILL.md`
+- `skills/sike-systems/script-evaluator/SKILL.md`
+
+These complement the existing shared voice-over/SRT, SRT-to-scene, Scene Intelligence, Visual Production Director and CapCut Desktop skills. They remain instruction-only DRAFT files; no skill registry/runtime loader, automated evaluation, model routing or production deployment is implied by their presence.
