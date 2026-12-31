@@ -352,3 +352,59 @@ test('requires JSON object output and exact channel/project binding', () => {
   const result = validateSystems(wrongChannel);
   assert.ok(result.errors.some(item => item.code === 'CHANNEL_MISMATCH'));
 });
+
+
+test('rejects duplicate cue use across shots and out-of-order shots', () => {
+  const duplicate = systemsPlan();
+  duplicate.scenes[0].shots[0].cue_ids = ['CUE-001'];
+  duplicate.scenes[0].shots.push({
+    ...structuredClone(duplicate.scenes[0].shots[0]),
+    shot_id: 'SH-003',
+    cue_ids: ['CUE-001', 'CUE-002']
+  });
+  const duplicateResult = validateSystems(duplicate);
+  assert.ok(duplicateResult.errors.some(item => item.code === 'DUPLICATE_SHOT_CUE'));
+
+  const reversed = systemsPlan();
+  reversed.scenes[0].shots[0].cue_ids = ['CUE-002'];
+  reversed.scenes[0].shots.push({
+    ...structuredClone(reversed.scenes[0].shots[0]),
+    shot_id: 'SH-003',
+    cue_ids: ['CUE-001']
+  });
+  const reversedResult = validateSystems(reversed);
+  assert.ok(reversedResult.errors.some(item => item.code === 'SHOT_ORDER'));
+});
+
+test('blocks Cinema plans when the approved screenplay scene allowlist is absent', () => {
+  const plan = {
+    channel_id: 'sike-cinema',
+    project_id: 'film-001',
+    scenes: [{
+      scene_id: 'SC-001',
+      source_scene_ids: ['P03-SC-01'],
+      title: 'Continuity scene',
+      cue_ids: ['CUE-001'],
+      visual_purpose: 'ESTABLISH',
+      viewer_takeaway: 'The setting is established.',
+      visual_concept: 'A matching establishing frame.',
+      shots: [{
+        shot_id: 'SH-001',
+        cue_ids: ['CUE-001'],
+        production_method: 'AI_STILL',
+        visual_action: 'A static establishing frame.',
+        prompt: 'A cinematic establishing frame.',
+        continuity_sensitive: true,
+        continuity_refs: ['CONT-01']
+      }]
+    }]
+  };
+  const result = validateSceneIntelligenceOutput({
+    output: plan,
+    channelId: 'sike-cinema',
+    projectId: 'film-001',
+    cues: [cues[0]],
+    continuityReferences: ['CONT-01']
+  });
+  assert.ok(result.errors.some(item => item.code === 'CANON_SCENE_ALLOWLIST_REQUIRED'));
+});
