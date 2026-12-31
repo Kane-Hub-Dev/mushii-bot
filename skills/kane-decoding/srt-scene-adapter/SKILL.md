@@ -1,6 +1,6 @@
 ---
 name: kane-decoding-srt-scene-adapter
-version: 0.2.0
+version: 0.3.0
 status: DRAFT
 channel: kane-decoding
 ---
@@ -33,7 +33,7 @@ The creator runs Gemini Flash TTS independently and returns the SRT. MUSHII does
 10. Keep educational explanation distinct from personalized investment recommendations.
 
 ## Scene Intelligence and visual production handoff
-After cue mapping, invoke `skills/shared/scene-intelligence-engine/SKILL.md` and then `skills/shared/visual-production-director/SKILL.md`. Choose 2.5D diagrams, timelines, process flows, and motion graphics when they improve understanding. Use charts only with sourced values, dates, units, and fair comparison scales. Assign exact labels, formulas, captions, and numbers to controlled editor/Blender overlays unless generator text reliability is verified. Do not create illustrative returns or market values that could be mistaken for actual performance.
+After cue mapping, follow this channel-specific sequence:\n1. Invoke `skills/shared/scene-intelligence-engine/SKILL.md` to identify the visual job and shot requirements for each narration beat.\n2. Invoke `skills/kane-decoding/2-5d-visual-director/SKILL.md` to design the finance-specific 2.5D visual language, layer stack, motion, diagrams, charts, formula builds and controlled labels.\n3. Invoke `skills/shared/visual-production-director/SKILL.md` for section-by-section production orchestration, asset tracking and handoff.\n4. Use `skills/shared/capcut-desktop-adapter/SKILL.md` for CapCut Desktop timeline and finishing guidance.\n\nChoose 2.5D diagrams, timelines, money-flow maps, balance-sheet layouts, formula builds and motion graphics when they improve understanding. Use charts only with sourced values, dates, units, jurisdiction and fair comparison scales. Assign exact labels, formulas, captions, caveats and numbers to controlled editor/Blender overlays unless generator text reliability is verified. Do not create illustrative returns or market values that could be mistaken for actual performance. The 2.5D director produces planning specifications only; it does not claim to generate media, run Blender or control CapCut.
 
 ## Scene card requirements
 Each scene must include:
@@ -46,7 +46,7 @@ Each scene must include:
 - on-screen text and disclaimer/qualification needs;
 - motion, composition, and transition;
 - asset status and creation task;
-- creator decisions and approval state.
+- creator decisions and approval state.\n- layer/object IDs, depth order and camera/parallax intent.\n- source IDs for all chart values, formulas and on-screen financial labels.\n- production method, asset-rights status and lower-cost fallback.
 
 ## Visual risk checks
 Flag unsupported data, stale data presented as current, misleading axes or comparisons, unlabeled hypothetical values, implied guarantees, and visuals that turn education into personalized advice.
@@ -59,7 +59,7 @@ Prepare a CapCut Desktop scene/timeline plan with narration, captions, graphics,
 - Hypothetical values are labelled.
 - Every SRT cue maps to a scene or has an explained disposition.
 - Audio sync is NOT VERIFIED unless actual audio is supplied and inspected.
-- Creator approval is required before locking the scene blueprint.
+- Creator approval is required before locking the scene blueprint.\n- Each chart has source IDs, dates, units, jurisdiction and a fair scale.\n- Hypothetical examples remain clearly labelled in narration and on-screen graphics.\n- The 2.5D shot card separates factual data from illustrative objects and metaphor.\n- Visuals do not imply guaranteed profit, low risk or universal suitability.
 
 ## Changelog
-- 0.2.0 — Added Scene Intelligence and shared CapCut Desktop handoffs for source-backed finance education visuals.
+- 0.2.0 — Added Scene Intelligence and shared CapCut Desktop handoffs for source-backed finance education visuals.\n- 0.3.0 — Integrated the dedicated KANE DECODING 2.5D Visual Director and its shot-card contract.
