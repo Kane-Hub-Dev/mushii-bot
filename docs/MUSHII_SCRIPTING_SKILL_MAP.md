@@ -110,3 +110,27 @@ Templates:
 - `skills/sike-systems/catalogue-audit/templates/catalogue-entry-template.md`
 
 The skills distinguish creator-confirmed facts from observed patterns and hypotheses. They do not claim access to private YouTube Studio analytics, infer audience demographics, or create a voice from unapproved material. All remain DRAFT and require creator review before a canonical channel or voice profile is saved.
+
+
+## KANE DECODING specialist skills — 2026-12-31 (DRAFT)
+
+KANE DECODING now has a first channel-specific finance-education skill layer:
+
+1. `skills/kane-decoding/topic-scout/SKILL.md` — finance-literacy topic discovery and learning-objective ranking.
+2. `skills/kane-decoding/financial-research-dossier/SKILL.md` — authoritative source research, financial data definitions, calculations, jurisdiction and risk context.
+3. `skills/kane-decoding/concept-explainer-architect/SKILL.md` — progressive learning design, mechanism maps, examples and misconceptions.
+4. `skills/kane-decoding/truthful-finance-hook-craft/SKILL.md` — evidence-bound educational hooks without guarantees or pressure.
+5. `skills/kane-decoding/finance-script-writer/SKILL.md` — record-ready narration with source/figure traceability and a creator-run voice-over/SRT handoff.
+6. `skills/kane-decoding/financial-claim-audit/SKILL.md` — audit of financial statements, formulas, definitions, jurisdiction and visual claims.
+7. `skills/kane-decoding/2-5d-visual-director/SKILL.md` — layered 2.5D visual design, accurate money flows, formula builds and source-bound charts.
+8. `skills/kane-decoding/script-evaluator/SKILL.md` — educational clarity, numerical integrity, risk balance and visual explainability review.
+
+Templates:
+- `skills/kane-decoding/financial-research-dossier/templates/research-brief-template.md`
+- `skills/kane-decoding/financial-research-dossier/templates/financial-data-ledger-template.md`
+- `skills/kane-decoding/financial-claim-audit/templates/financial-claim-ledger-template.md`
+- `skills/kane-decoding/2-5d-visual-director/templates/2-5d-shot-card-template.md`
+
+The existing `skills/kane-decoding/srt-scene-adapter/SKILL.md` has been updated to route returned-SRT work through the shared Scene Intelligence engine, the KANE-specific 2.5D director, the shared Visual Production Director and CapCut Desktop adapter. These are instruction-level handoffs only.
+
+All eight new skills are DRAFT and not runtime-enabled. They do not authorize personalized financial advice, recommendations, product promotion, external spending, audio generation, media generation, editing, rendering or publication. Financial claims remain subject to source and calculation audit. The creator continues to generate/record narration independently and returns the SRT.
