@@ -151,7 +151,6 @@ test('blocks manifest paths that resolve outside the repository root', t => {
   const { rootDir } = makeFixture(t);
   const result = validateNativeSkillRegistry({
     rootDir,
-    manifest: { entries: [] },
     manifestPath: '../outside.json'
   });
   assert.equal(result.ok, false);
