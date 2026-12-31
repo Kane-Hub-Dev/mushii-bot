@@ -152,13 +152,14 @@ The branch now includes `lib/ai/provider-router.js`:
 - The router has no HTTP client, SDK or API-key reader. Provider adapters must be implemented using the relevant official SDK and explicitly registered by the runtime.
 
 Current boundary:
-- There are no registered official SDK adapters and no provider is configured on this feature branch.
+- The official adapter wrappers and exact package pins are committed, but the SDK packages have not yet been installed on the Enzonic runtime and no provider secrets/model IDs have been configured.
 - No OpenAI, Anthropic, Google or xAI API request has been sent.
 - The provider-router tests use mock adapters. They prove deterministic selection and opt-in fallback, not live provider connectivity.
 - The WhatsApp `.srt` command still saves and validates SRT only; the model router/service is not yet connected to the command.
 
 Additional verification:
-- Provider-router tests: 11/11 passed against exact branch source.
-- Full mock integration test from provider router → scene validator → private draft-store injection: 1/1 passed against exact branch source.
+- Provider-router tests: 12/12 passed against exact branch source.
+- Official SDK adapter tests: 10/10 passed with injected mock SDK clients.
+- Scene Intelligence runtime tests: 5/5 passed with mock SDK clients and private store.
 
 Focused test totals across the current feature work: 39/39 Node 22 tests for SRT intake/storage and private scene-plan storage; 35/35 isolated JavaScript tests for Scene Intelligence contract, service, provider router and their mock integration. These runs use injected or mock providers; no live AI provider was used.
