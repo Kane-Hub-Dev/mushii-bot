@@ -72,3 +72,26 @@ Use finance-education scripting, concept simplification, transparent assumptions
 - Never copy a creator-specific voice, channel memory or private analytics from an external example.
 - Any external tools, APIs, scripts, credentials, package installations or paid services require separate review and approval.
 - Skills do not override channel isolation, source verification, creator approvals or production safety rules.
+
+
+## Native SIKE Systems scripting skills — 2026-12-31 (DRAFT)
+
+The first native SIKE Systems scripting batch is now represented by these channel-specific instruction files:
+
+1. `skills/sike-systems/topic-scout/SKILL.md` — channel-aware topic discovery, catalogue overlap checks, opportunity ranking and event/publication-date handling.
+2. `skills/sike-systems/evidence-dossier/SKILL.md` — primary-source research, evidence ledger, engineering/economic figure definitions, stakeholder roles and uncertainty.
+3. `skills/sike-systems/documentary-structure/SKILL.md` — viewer promise, central mechanism, causal beat map, counterpoints and visual-proof planning.
+4. `skills/sike-systems/truthful-hook-craft/SKILL.md` — multiple evidence-bound hooks, re-hooks and a promise/payoff ledger.
+5. `skills/sike-systems/documentary-script-writer/SKILL.md` — segmented spoken narration, claim-to-evidence references, clean recording copy and creator voice-over/SRT handoff.
+6. `skills/sike-systems/claim-audit/SKILL.md` — atomic claim IDs, exact evidence review, verdicts, correction proposals and freshness checks.
+7. `skills/sike-systems/script-evaluator/SKILL.md` — script quality diagnosis, prioritized revisions and readiness status after claim audit.
+
+Shared handoffs remain:
+- `skills/shared/channel-isolation/SKILL.md` — channel and project boundary.
+- `skills/shared/voiceover-srt-director/SKILL.md` — creator-run narration/voice-over, returned SRT and discrepancy handling.
+- `skills/shared/srt-to-scene-director/SKILL.md` — SRT validation and cue-to-scene mapping.
+- `skills/sike-systems/srt-scene-adapter/SKILL.md` — SIKE Systems evidence-led visual rules.
+- `skills/shared/scene-intelligence-engine/SKILL.md` and `skills/shared/visual-production-director/SKILL.md` — shot design and production planning.
+- `skills/shared/capcut-desktop-adapter/SKILL.md` — CapCut Desktop editing guidance.
+
+All seven new native skills are DRAFT instruction files. They have not been runtime-enabled, tested as an automated agent workflow, or connected to a live model. They do not alter the existing SRT runtime or production WhatsApp bot. The native skills preserve the creator's independent audio/TTS step: the creator returns the SRT to MUSHII.
