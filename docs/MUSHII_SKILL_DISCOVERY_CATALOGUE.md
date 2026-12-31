@@ -198,3 +198,34 @@ Core adapters: `p01-screenplay-architect`, `p02-forensic-script-audit`, `p03-fin
 Specialists: `project-canon-manager`, `character-continuity-intelligence`, `cinematography-director`, `cinematic-motion-director`, and `cinematic-sound-designer`.
 
 Templates include film canon, character state/prop continuity, cinematography shot cards, sound cue sheets and child-generation-unit manifests. These skills preserve the original V5.0 prompt library; they are not replacements. All remain DRAFT instruction files pending testing and creator approval.
+
+
+## MUSHII Skill Orchestration layer — 2026-12-31 (DRAFT)
+
+The native registry currently indexes 48 MUSHII skill instruction files. The registry is a catalogue, not a runtime loader.
+
+Machine-readable index and schema:
+- `skills/registry/native-skills.json` — native skill paths and declared scope.
+- `skills/registry/manifest.schema.json` — JSON Schema for the registry manifest.
+
+Five orchestration skills:
+- `skills/shared/skill-registry/SKILL.md` — index validation, lifecycle state and provenance.
+- `skills/shared/skill-router/SKILL.md` — minimal, channel-safe skill route proposal and dependency checks.
+- `skills/shared/creator-activity-director/SKILL.md` — one creator-facing activity at a time, explicit action and pause/resume.
+- `skills/shared/skill-evaluation-engine/SKILL.md` — document, scenario, runtime and integration evaluation; mock/live distinction.
+- `skills/shared/project-progress-manager/SKILL.md` — milestones, dependency states, blockers, approval records and resume checkpoints.
+
+Templates and acceptance cases are located beneath each skill directory.
+
+## Lifecycle and execution truth
+
+- DRAFT skills are not production-enabled.
+- TESTED requires actual recorded test execution against the exact version.
+- APPROVED requires explicit creator approval of that tested version.
+- ENABLED requires verified runtime wiring and separately authorized deployment.
+- The current manifest declares `runtime_loader_status: NOT_IMPLEMENTED`; it does not execute skill files or infer LLM capabilities.
+- `skills/external/` remains excluded and quarantined.
+
+The intended flow is Creator outcome → Channel/project resolution → registry validation → route proposal → next activity card → skill output and review → progress update → evaluation/approval gate. A DRAFT route may guide supervised drafting, but cannot claim automated production execution.
+
+These additions are instruction and data-contract work. They do not connect the registry to the WhatsApp command handler or enable automatic skill selection in the live bot.
