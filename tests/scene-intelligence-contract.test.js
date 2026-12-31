@@ -320,6 +320,8 @@ test('requires approved Cinema canon mapping and continuity references', () => {
     continuityReferences: [{ id: 'CONT-01' }]
   });
   assert.equal(valid.valid, true);
+  assert.deepEqual(valid.scenes[0].sourceSceneIds, ['P03-SC-01']);
+  assert.equal(valid.scenes[0].shots[0].continuitySensitive, true);
 
   const missing = structuredClone(plan);
   missing.scenes[0].shots[0].continuity_refs = [];
