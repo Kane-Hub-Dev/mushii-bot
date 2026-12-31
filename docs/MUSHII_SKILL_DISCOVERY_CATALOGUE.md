@@ -109,3 +109,14 @@ Focused SRT parser/store/plugin test status: 31 tests passed in a local Node 22 
 - `tests/scene-intelligence-contract.test.js` — contract tests for prompt construction, scene grouping, timing integrity, channel-specific evidence, data, and continuity safeguards.
 
 The contract is infrastructure for a later configured provider integration; it does not yet perform automatic semantic scene grouping or save approved scene blueprints.
+
+## Scene Intelligence orchestration (feature branch)
+
+- `lib/scene-intelligence-service.js` — provider-injected orchestration wrapper. No provider is configured by default; it blocks invalid model output, avoids silent fallback, and leaves valid scene plans in DRAFT pending creator approval. Private persistence is injectable and not yet wired to a project store.
+- `tests/scene-intelligence-service.test.js` — seven tests for no-provider mode, mock-provider success, invalid output, provider failure, no fallback, draft persistence and approval state.
+
+Verification update:
+- SRT parser/private store/plugin: 31/31 focused local Node 22 tests passed.
+- Scene Intelligence contract: 15/15 tests passed against the exact branch source.
+- Scene Intelligence service: 7/7 tests passed against the exact branch source with a mock provider.
+- No live Gemini/OpenAI/Anthropic/xAI provider call or live WhatsApp media-download test was performed. The WhatsApp plugin remains SRT intake/storage only.
