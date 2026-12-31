@@ -28,7 +28,7 @@ function makeDraft(channelId = 'sike-systems', projectId = 'project-001') {
     provider: { id: 'test-provider', model: 'test-model', usage: { input_tokens: 10 } },
     timingSource: 'validated-srt',
     audioWaveformSync: 'NOT_VERIFIED_BY_THIS_SERVICE',
-    scenes: [{ sceneId: 'SC-001', startMs: 0, endMs: 1000, cueIds: ['CUE-001'] }],
+    scenes: [{ sceneId: 'SC-001', title: 'Port to rail connection', startMs: 0, endMs: 1000, cueIds: ['CUE-001'] }],
     validation: { valid: true, errors: [], warnings: [], modelTimestampsIgnored: true }
   };
 }
@@ -50,7 +50,7 @@ test('stores versioned pending scene drafts and verifies their hashes', () => {
   assert.equal(latest.metadata.version, 'v002');
   assert.equal(latest.draft.scenes[0].title, 'Updated scene proposal');
   assert.equal(latest.draft.approvalState, 'PENDING_CREATOR_REVIEW');
-  assert.equal(store.readDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v001' }).draft.scenes[0].title, undefined);
+  assert.equal(store.readDraft({ channelId: 'sike-systems', projectId: 'project-001', version: 'v001' }).draft.scenes[0].title, 'Port to rail connection');
   assert.equal(store.getLatestMetadata({ channelId: 'sike-systems', projectId: 'project-001' }).version, 'v002');
 
   const directory = path.join(root, 'sike-systems', 'project-001', 'scene-plans');
@@ -75,8 +75,8 @@ test('rejects non-draft, approved or unvalidated scene plans', () => {
 
 test('rejects channel or project metadata mismatch', () => {
   const store = createScenePlanStore({ root: makeTempRoot() });
-  const draft = makeDraft('sike-cinema', 'film-001');
-  assert.throws(() => store.saveDraft({ ...draft, projectId: 'other-project' }), /does not match the target workspace/);
+  const draft = makeDraft('SIKE-CINEMA', 'film-001');
+  assert.throws(() => store.saveDraft(draft), /does not match the target workspace/);
 });
 
 test('keeps scene plans isolated by channel and project', () => {
