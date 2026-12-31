@@ -210,3 +210,30 @@ test('Scene Intelligence adapter requires explicit fallback configuration', asyn
   assert.equal(primaryCalls, 2);
   assert.equal(fallbackCalls, 1);
 });
+
+
+test('reports whether a provider request was actually sent', async () => {
+  const noProvider = createProviderRouter({});
+  const noProviderResult = await noProvider.generate({ task: 'scene-intelligence', system: 's', prompt: 'p' });
+  assert.equal(noProviderResult.requestSent, false);
+
+  const missingAdapter = createProviderRouter({ defaultProvider: 'openai' });
+  const missingResult = await missingAdapter.generate({ task: 'scene-intelligence', system: 's', prompt: 'p' });
+  assert.equal(missingResult.requestSent, false);
+
+  const successful = createProviderRouter({
+    defaultProvider: 'openai',
+    adapters: { openai: adapter() }
+  });
+  const successResult = await successful.generate({ task: 'scene-intelligence', system: 's', prompt: 'p' });
+  assert.equal(successResult.requestSent, true);
+
+  const failed = createProviderRouter({
+    defaultProvider: 'openai',
+    adapters: {
+      openai: adapter({ error: Object.assign(new Error('mock timeout'), { code: 'TIMEOUT' }) })
+    }
+  });
+  const failedResult = await failed.generate({ task: 'scene-intelligence', system: 's', prompt: 'p' });
+  assert.equal(failedResult.requestSent, true);
+});
