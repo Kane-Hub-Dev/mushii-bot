@@ -83,14 +83,9 @@ function baseInput() {
 }
 
 test('returns the prepared prompt without making a model call when no provider is configured', async () => {
-  let called = false;
-  const service = createSceneIntelligenceService({
-    generate: async () => { called = true; }
-  });
   const result = await createSceneIntelligenceService().generateDraft(baseInput());
   assert.equal(result.status, 'PROVIDER_NOT_CONFIGURED');
   assert.equal(result.providerCallPerformed, false);
-  assert.equal(called, false);
   assert.equal(result.preparedPrompt.providerCallPerformed, false);
   assert.match(result.message, /No model request was made/);
 });
