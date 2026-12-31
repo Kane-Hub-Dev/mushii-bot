@@ -1,6 +1,6 @@
 ---
 name: visual-production-director
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 scope: shared
 channels:
@@ -13,7 +13,7 @@ channels:
 
 ## 1. Purpose
 
-Turn an approved script and storyboard into a section-by-section visual production package using Blender Python, AI video generation, approved still/reference assets, and the creator's selected editor. Guide the creator from the first section through the final section of the video, completing and checking one section before advancing.
+Consume the approved scene-intelligence matrix and turn each section's shot plan into a section-by-section visual production package using Blender Python, AI video generation, approved still/reference assets, and the creator's selected editor. Guide the creator from the first section through the final section of the video, completing and checking one section before advancing.
 
 This is a shared orchestration skill. It does not merge channel identities or private project context. It delegates final editing instructions to the relevant editor adapter (currently CapCut Desktop for the creator) and uses the shared channel-isolation rules.
 
@@ -59,7 +59,19 @@ Before producing final prompts or scripts, collect/verify:
 
 Do not block a software-neutral plan because an optional version is unknown. Instead, mark the version-specific part as NEEDS_VERIFICATION and avoid unverified UI names, APIs, parameters, durations, resolutions, or model features.
 
-## 5. Section planning and production ledger
+## 5. Scene Intelligence integration
+
+Before production planning, invoke `skills/shared/scene-intelligence-engine/SKILL.md` using the validated scene blueprint from `skills/shared/srt-to-scene-director/SKILL.md`. The Scene Intelligence Engine decides each narration beat's visual job, representation, shot breakdown, production method, prompt/specification, continuity controls, and fallback. This Visual Production Director is the downstream production orchestrator: it organizes the approved shot plan into sections, prepares Blender/AI-video instructions where selected, manages asset review, and hands off to CapCut Desktop. Do not duplicate or contradict the scene-intelligence decisions silently. If new production evidence requires a change, propose a revision and obtain creator approval.
+
+Required planning artifacts before section production:
+- Scene Intelligence Summary and narration-beat matrix.
+- Scene-to-shot mapping with SRT cue traceability.
+- Per-shot production method, reason, and fallback.
+- Prompt cards or deterministic production specifications.
+- Project-scoped continuity/reference ledger.
+- Section progress ledger.
+
+## 6. Section planning and production ledger
 
 Create a master section ledger. Each section must include:
 - stable `section_id`, title, order, and start/end timecode;
@@ -79,7 +91,7 @@ Use statuses: `PLANNED`, `READY_TO_GENERATE`, `GENERATING`, `REVIEW_REQUIRED`, `
 
 Never mark an asset as generated, rendered, imported, or approved without evidence.
 
-## 6. Tool-selection recommendation engine
+## 7. Tool-selection recommendation engine
 
 For each shot, compare the actual needs, not tool popularity.
 
@@ -106,7 +118,7 @@ For each shot, compare the actual needs, not tool popularity.
 
 Recommendations must explain trade-offs: fidelity, continuity, controllability, time, cost, render load, retry risk, and rights/provenance. Do not assume a paid subscription or unlimited credits. Offer a lower-cost fallback when possible.
 
-## 7. Blender Python production contract
+## 8. Blender Python production contract
 
 When Blender is selected, provide a complete, version-aware `.py` script or a clearly labelled script fragment only when the creator requests a fragment. The script package should include:
 - target Blender version or an explicit compatibility warning;
@@ -130,7 +142,7 @@ Rules:
 - Include a preview/low-cost render path before final quality rendering.
 - If Blender version, render engine, or hardware capability is unknown, state assumptions and avoid brittle version-specific APIs.
 
-## 8. AI video prompt production contract
+## 9. AI video prompt production contract
 
 For every AI-generated shot, create a self-contained prompt that specifies only what is needed and what the selected generator supports:
 1. Shot ID and intended duration (duration must be within verified model limits).
@@ -153,7 +165,7 @@ Prompt rules:
 - Keep dialogue/narration separate from generated visuals unless the creator explicitly approves generated speech.
 - Provide a prompt revision note explaining what changed after a failed generation.
 
-## 9. Reference and continuity management
+## 10. Reference and continuity management
 
 Maintain a reference registry containing:
 - reference_id, channel_id, project_id, asset path, version and approval state;
@@ -164,7 +176,7 @@ Maintain a reference registry containing:
 
 Do not assume an AI generator remembers prior shots. Repeat critical approved details in each prompt or supply verified reference inputs. A generated clip that conflicts with a locked reference must be rejected or sent for creator review.
 
-## 10. Section production loop
+## 11. Section production loop
 
 For each section, perform these steps:
 
@@ -192,7 +204,7 @@ Create a section-level CapCut handoff: asset list, timeline order, clip duration
 ### H. Approve and advance
 Ask the creator to approve or request changes. Only an approved section advances to final assembly. Then move to the next section while preserving the overall progress ledger.
 
-## 11. Voice-over and SRT integration
+## 12. Voice-over and SRT integration
 
 The creator records their own voice-over and supplies the audio and SRT after recording. Treat these as separate assets from the approved script:
 - approved script = intended wording;
@@ -203,7 +215,7 @@ Do not alter the creator's recording or SRT silently. Validate SRT structure and
 
 Use the actual recording as the timing anchor for narration-led editing when the creator approves. Align visual cuts to meaning, pacing and approved shot coverage, not mechanically to every subtitle boundary.
 
-## 12. Final assembly and video-end completion
+## 13. Final assembly and video-end completion
 
 After all sections are individually approved:
 - reconcile section order and total duration with the locked script;
@@ -217,18 +229,20 @@ After all sections are individually approved:
 
 The project is not complete merely because every section has prompts. Completion requires approved assets, an assembled edit, and final QC evidence or explicit NOT VERIFIED labels.
 
-## 13. Output package
+## 14. Output package
 
 For each section, provide:
-1. Section brief and shot list.
-2. Tool recommendations with reasons.
-3. Blender script(s), where selected.
-4. AI video prompts, where selected.
-5. Reference/continuity checklist.
-6. Asset naming and output manifest.
-7. Generation review report.
-8. CapCut section handoff.
-9. Creator decision and approval record.
+1. Scene Intelligence Summary and narration-beat/visual-purpose matrix.
+2. Scene-to-shot map with SRT cue traceability.
+3. Section brief and shot list.
+4. Tool recommendations with reasons.
+5. Blender script(s), where selected.
+6. AI video and image prompts, where selected.
+7. Reference/continuity checklist.
+8. Asset naming and output manifest.
+9. Generation review report.
+10. CapCut section handoff.
+11. Creator decision and approval record.
 
 For the whole project, maintain:
 - master section progress ledger;
@@ -239,7 +253,7 @@ For the whole project, maintain:
 - final export/QC report;
 - version and approval history.
 
-## 14. Failure states
+## 15. Failure states
 
 - `CHANNEL_MISMATCH`: asset or project belongs to another channel.
 - `SCRIPT_NOT_APPROVED`: stop visual production that depends on locked wording.
@@ -253,7 +267,7 @@ For the whole project, maintain:
 - `VOICEOVER_SRT_MISMATCH`: report cue-level differences and request a creator decision.
 - `QC_NOT_VERIFIED`: never convert missing evidence into a pass.
 
-## 15. Approval and safety boundaries
+## 16. Approval and safety boundaries
 
 - Creator retains final creative decisions and publishing authority.
 - Ask before paid generation, paid assets, external uploads, destructive file operations, publishing or sharing private media.
@@ -262,7 +276,7 @@ For the whole project, maintain:
 - Never clone or imitate a real person's voice without explicit authorization and appropriate rights.
 - No silent changes to production code, channel identity, locked scripts or approved assets.
 
-## 16. Acceptance tests
+## 17. Acceptance tests
 
 1. A 3-section project is processed in chronological order; section 2 cannot be marked approved before its own review.
 2. Each shot receives a reasoned tool choice; Blender is preferred for deterministic maps/diagrams, not automatically for every shot.
@@ -275,6 +289,7 @@ For the whole project, maintain:
 9. MUSHII never claims generation, rendering, editing, or export without evidence.
 10. The project reaches video-end QC only after all required sections and transitions have been reviewed.
 
-## 17. Changelog
+## 18. Changelog
 
 - 0.1.0 — Initial shared section-by-section visual production director draft.
+- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers.
