@@ -1,6 +1,6 @@
 ---
 name: sike-systems-srt-scene-adapter
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 channel: sike-systems
 ---
@@ -31,6 +31,9 @@ The creator—not MUSHII—runs Gemini Flash TTS and returns the SRT. MUSHII doe
 8. If footage cannot prove a claim, use a sourced diagram or clearly labelled illustration instead.
 9. Keep all numbers, labels, map routes, dates, company names, and ownership relationships traceable to the project's evidence dossier.
 10. Preserve the approved narration wording. Report SRT/script differences for creator review.
+
+## Scene Intelligence and visual production handoff
+After cue mapping, invoke `skills/shared/scene-intelligence-engine/SKILL.md` and then `skills/shared/visual-production-director/SKILL.md`. Select real footage or verified stills for proof; maps, diagrams, process animation, and Blender for exact geography/mechanisms; data graphics only for sourced figures; and AI visuals only for clearly illustrative atmosphere or non-evidentiary concepts. A generated or stock visual must never be represented as a verified named port, vessel, cable, facility, route, company, or event without evidence. Every shot prompt must state what the image can establish and what it must not imply.
 
 ## Scene card requirements
 Each scene must include:
