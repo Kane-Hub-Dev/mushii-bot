@@ -74,6 +74,10 @@ Shared tools do not permit shared private content, project files, brand identiti
 - No skill may claim to have generated, rendered, edited, imported, exported, uploaded or published media without execution evidence.
 - Production code, WhatsApp behavior and live deployment are outside this documentation-only change.
 
+## Shared CapCut Desktop editing adapter
+
+Common editing mechanics for all three channels now live in `skills/shared/capcut-desktop-adapter/SKILL.md`. SIKE Cinema keeps a channel-specific extension for screenplay and continuity checks; SIKE Systems and KANE DECODING use the shared adapter directly. The installed CapCut version and OS remain UNKNOWN, so exact UI actions are not assumed.
+
 ## Current application/tool assumptions
 
 - Creator editor: CapCut Desktop.
