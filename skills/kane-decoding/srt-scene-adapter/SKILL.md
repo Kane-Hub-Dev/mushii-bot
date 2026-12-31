@@ -1,6 +1,6 @@
 ---
 name: kane-decoding-srt-scene-adapter
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 channel: kane-decoding
 ---
@@ -31,6 +31,9 @@ The creator runs Gemini Flash TTS independently and returns the SRT. MUSHII does
 8. Do not imply a hypothetical illustration predicts an outcome.
 9. Preserve approved narration. Report material SRT/script differences for creator review.
 10. Keep educational explanation distinct from personalized investment recommendations.
+
+## Scene Intelligence and visual production handoff
+After cue mapping, invoke `skills/shared/scene-intelligence-engine/SKILL.md` and then `skills/shared/visual-production-director/SKILL.md`. Choose 2.5D diagrams, timelines, process flows, and motion graphics when they improve understanding. Use charts only with sourced values, dates, units, and fair comparison scales. Assign exact labels, formulas, captions, and numbers to controlled editor/Blender overlays unless generator text reliability is verified. Do not create illustrative returns or market values that could be mistaken for actual performance.
 
 ## Scene card requirements
 Each scene must include:
