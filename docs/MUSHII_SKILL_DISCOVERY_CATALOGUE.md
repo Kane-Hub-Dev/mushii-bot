@@ -102,3 +102,10 @@ SIKE Systems and KANE DECODING scene adapters use the shared CapCut Desktop adap
 - `tests/srt-scene-plugin.test.js`
 
 Focused test status: 30 tests passed in a local Node 22 test run. The media downloader is dependency-injected in the plugin tests; live WhatsApp/Baileys download and deployed runtime behavior are not verified. The plugin is on the feature branch only.
+
+## Structured Scene Intelligence runtime contract (feature branch)
+
+- `lib/scene-intelligence-contract.js` — provider-neutral prompt builder and JSON output validator. It binds each request to one channel/project, preserves cue IDs, validates cue/shot coverage and reference allowlists, enforces evidence/data/continuity gates, and derives scene timings from SRT. It makes no model API call.
+- `tests/scene-intelligence-contract.test.js` — contract tests for prompt construction, scene grouping, timing integrity, channel-specific evidence, data, and continuity safeguards.
+
+The contract is infrastructure for a later configured provider integration; it does not yet perform automatic semantic scene grouping or save approved scene blueprints.
