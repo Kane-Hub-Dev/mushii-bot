@@ -222,3 +222,17 @@ Topic → source research → data verification → educational angle → script
 - Editing instructions are specific, honest about uncertainty and matched to the creator's editor.
 - Skills remain channel-isolated and versioned.
 - No production deployment or automatic publishing without creator approval.
+
+
+## 11. First orchestration contracts added — 2026-12-31
+
+The proposed orchestration components now have native skill instructions, templates and acceptance cases:
+- `skills/shared/skill-registry/SKILL.md`
+- `skills/shared/skill-router/SKILL.md`
+- `skills/shared/creator-activity-director/SKILL.md`
+- `skills/shared/skill-evaluation-engine/SKILL.md`
+- `skills/shared/project-progress-manager/SKILL.md`
+
+The machine-readable registry is `skills/registry/native-skills.json`, with `skills/registry/manifest.schema.json`. It indexes 48 native SKILL.md paths. Individual versions and lifecycle statuses remain in each SKILL.md frontmatter.
+
+This is a first documentation/manifest slice, not a connected runtime. The manifest currently declares `runtime_loader_status: NOT_IMPLEMENTED`. WhatsApp routing, persistent activity/progress storage, automated skill execution and evaluation runner remain later implementation steps. See `docs/MUSHII_SKILL_ORCHESTRATION_ARCHITECTURE.md` for the end-to-end contract and implementation sequence.
