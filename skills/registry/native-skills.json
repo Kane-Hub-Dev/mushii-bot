@@ -4,7 +4,7 @@
   "registry_purpose": "Index of MUSHII-native skill instruction files. This file does not load or execute skills.",
   "indexed_branch": "feature/sike-cinema-editing-director",
   "indexed_from_commit": "f3bbbe3b57d40c8c0e35b8eb991da190814e15dd",
-  "runtime_loader_status": "NOT_IMPLEMENTED",
+  "runtime_loader_status": "IMPLEMENTED_NOT_ENABLED",
   "external_import_policy": "skills/external/** is excluded; imported references remain quarantined.",
   "skill_count": 48,
   "lifecycle_source_of_truth": "Each SKILL.md frontmatter. Never duplicate version/status here.",
