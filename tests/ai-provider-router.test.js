@@ -87,7 +87,7 @@ test('does not use a configured fallback unless explicitly allowed', async () =>
     }
   });
   const result = await router.generate({ task: 'scene-intelligence', system: 'system', prompt: 'user' });
-  assert.equal(result.code, 'UNAVAILABLE');
+  assert.equal(result.code, 'AUTH_ERROR');
   assert.equal(openaiCalls, 1);
   assert.equal(googleCalls, 0);
   assert.doesNotMatch(JSON.stringify(result), /secret-bearing/);
