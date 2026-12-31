@@ -91,3 +91,14 @@ The SRT-to-Scene Director owns cue/timing traceability; Scene Intelligence owns 
 - `skills/sike-cinema/capcut-desktop-adapter/SKILL.md` — inherits shared editing mechanics and adds SIKE Cinema screenplay/continuity safeguards.
 
 SIKE Systems and KANE DECODING scene adapters use the shared CapCut Desktop adapter. The exact installed CapCut version and OS remain UNKNOWN; version-sensitive UI instructions must be verified against the creator's current screen or official version-specific documentation.
+
+## SRT intake runtime utilities (DRAFT / feature branch)
+
+- `lib/srt-scene-engine.js` — dependency-free SRT parser, conservative script comparison and cue-group validator.
+- `lib/srt-project-store.js` — private, versioned, integrity-checked SRT storage per channel/project, excluded from Git.
+- `plugins/srt-scene.js` — owner-only private-chat upload and status command.
+- `tests/srt-scene-engine.test.js`
+- `tests/srt-project-store.test.js`
+- `tests/srt-scene-plugin.test.js`
+
+Focused test status: 30 tests passed in a local Node 22 test run. The media downloader is dependency-injected in the plugin tests; live WhatsApp/Baileys download and deployed runtime behavior are not verified. The plugin is on the feature branch only.
