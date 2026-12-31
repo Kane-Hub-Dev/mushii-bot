@@ -340,3 +340,7 @@ Each artifact must include channel_id, project_id, deliverable_id, version, stat
 ## Runtime contract implementation boundary
 
 A provider-neutral prompt builder and output validator now exist in `lib/scene-intelligence-contract.js`. The validator checks project/channel binding, complete and ordered SRT cue coverage, unique scene/shot IDs, exactly one shot assignment per SRT cue, channel-specific evidence/data/continuity references, and derives timing from the source SRT rather than model timestamps. This code does not call a model or generate a scene plan by itself. Do not mark semantic scene generation as runtime-enabled until a configured provider adapter, persistent output store, and approval workflow are integrated and tested.
+
+### Provider-injected orchestration implementation
+
+`lib/scene-intelligence-service.js` now wraps the prompt builder and validator. It has no provider configured by default. It only calls a `generate` function explicitly injected by a future MUSHII model router, does not silently fall back to another provider, and requires the returned scene JSON to pass the channel-specific validator. A valid result remains DRAFT with creator approval pending. Private persistence occurs only when an explicit `saveDraft` adapter is supplied. The service does not generate TTS or inspect audio waveforms.
