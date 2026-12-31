@@ -123,3 +123,12 @@ Verification update:
 - Scene Intelligence service: 8/8 tests passed against the exact branch source with a mock provider.
 - Scene-plan store: 8/8 focused local Node 22 tests passed.
 - No live Gemini/OpenAI/Anthropic/xAI provider call or live WhatsApp media-download test was performed. The WhatsApp plugin remains SRT intake/storage only; the new private scene-plan store is available through the service factory but not yet invoked by a live provider-connected command.
+
+## Multi-model provider routing contract (feature branch)
+
+- `lib/ai/provider-router.js` — deterministic adapter registry/router for OpenAI, Anthropic, Google and xAI slots. Requires an explicitly configured default provider and a registered adapter. It normalizes outputs and safe error codes; fallback is opt-in only.
+- `createSceneIntelligenceGenerate()` adapts provider-router requests to the provider-injected Scene Intelligence service.
+- `tests/ai-provider-router.test.js` — 11 tests for provider selection, no-provider behavior, adapter availability, error handling, privacy, and explicit fallback.
+- `tests/scene-intelligence-pipeline.integration.test.js` — mock end-to-end test from provider adapter through scene validation into a pending private draft.
+
+No official SDK adapter or API credential has been added. The provider router contains no network or API-key handling; official adapters must be added and configured separately. The current WhatsApp SRT command is not yet wired to the provider route.
