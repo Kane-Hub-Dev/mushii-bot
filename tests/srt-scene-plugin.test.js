@@ -193,3 +193,128 @@ test('reports the latest or requested private SRT project version without an upl
   assert.match(response, /v002/);
   assert.match(response, /SHA-256 verified/);
 });
+
+
+test('blocks scene generation until an approved project context exists', async () => {
+  let generated = false, response = '';
+  const plugin = createSrtScenePlugin({
+    readSrt: () => ({ metadata: { version: 'v001' }, buffer: Buffer.from(SAMPLE_SRT) }),
+    readLatestApprovedContext: () => null,
+    sceneRuntime: { generateDraft: async () => { generated = true; } }
+  });
+  await plugin.run({}, makeMessage({}), ['scenes', 'sike-systems', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(generated, false);
+  assert.match(response, /No approved script\/project context/);
+});
+
+test('blocks scene generation when approved script and returned SRT differ', async () => {
+  let generated = false, response = '';
+  const plugin = createSrtScenePlugin({
+    readSrt: () => ({ metadata: { version: 'v001' }, buffer: Buffer.from(SAMPLE_SRT) }),
+    readLatestApprovedContext: () => ({
+      metadata: { version: 'v002' },
+      context: {
+        scriptVersion: 'script-v03',
+        approvedScriptText: 'The port does not handle cargo.',
+        evidenceReferences: [{ id: 'EV-01' }],
+        dataReferences: [],
+        continuityReferences: [],
+        allowedCanonSceneIds: [],
+        approvedStyleGuide: ''
+      }
+    }),
+    sceneRuntime: { generateDraft: async () => { generated = true; } }
+  });
+  await plugin.run({}, makeMessage({}), ['scenes', 'sike-systems', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(generated, false);
+  assert.match(response, /SCRIPT \/ SRT MISMATCH/);
+  assert.match(response, /No provider request was made/);
+});
+
+test('runs Scene Intelligence only after approved context and exact script/SRT text match', async () => {
+  let input = null, response = '';
+  const approvedText = 'The port handles cargo. The system moves goods inland.';
+  const plugin = createSrtScenePlugin({
+    readSrt: () => ({
+      metadata: { version: 'v002' },
+      buffer: Buffer.from(SAMPLE_SRT)
+    }),
+    readLatestApprovedContext: () => ({
+      metadata: { version: 'v003' },
+      context: {
+        title: 'Port explainer',
+        scriptVersion: 'script-v04',
+        approvedScriptText: approvedText,
+        evidenceReferences: [{ id: 'EV-01' }],
+        dataReferences: [],
+        continuityReferences: [],
+        allowedCanonSceneIds: [],
+        approvedStyleGuide: 'Clean documentary visuals.'
+      }
+    }),
+    sceneRuntime: {
+      generateDraft: async value => {
+        input = value;
+        return {
+          status: 'DRAFT_FOR_CREATOR_REVIEW',
+          persisted: true,
+          persistence: { version: 'scene-v001' },
+          draft: {
+            scriptVersion: value.scriptVersion,
+            srtVersion: value.srtVersion,
+            scenes: [{ sceneId: 'SC-001' }],
+            provider: { id: 'openai', model: 'test-model', fallbackUsed: false },
+            audioWaveformSync: 'NOT_VERIFIED_BY_THIS_SERVICE'
+          }
+        };
+      }
+    }
+  });
+  await plugin.run({}, makeMessage({}), ['scenes', 'sike-systems', 'project-001', 'v002'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(input.channelId, 'sike-systems');
+  assert.equal(input.projectId, 'project-001');
+  assert.equal(input.scriptVersion, 'script-v04');
+  assert.equal(input.srtVersion, 'v002');
+  assert.equal(input.evidenceReferences[0].id, 'EV-01');
+  assert.equal(input.audioSupplied, false);
+  assert.match(response, /SCENE INTELLIGENCE DRAFT CREATED/);
+  assert.match(response, /PENDING_CREATOR_REVIEW/);
+  assert.match(response, /NOT VERIFIED/);
+});
+
+test('does not claim scene generation when the provider is not configured', async () => {
+  let response = '';
+  const plugin = createSrtScenePlugin({
+    readSrt: () => ({ metadata: { version: 'v001' }, buffer: Buffer.from(SAMPLE_SRT) }),
+    readLatestApprovedContext: () => ({
+      metadata: { version: 'v001' },
+      context: {
+        scriptVersion: 'script-v01',
+        approvedScriptText: 'The port handles cargo. The system moves goods inland.',
+        evidenceReferences: [{ id: 'EV-01' }],
+        dataReferences: [],
+        continuityReferences: [],
+        allowedCanonSceneIds: [],
+        approvedStyleGuide: ''
+      }
+    }),
+    sceneRuntime: {
+      generateDraft: async () => ({ status: 'PROVIDER_NOT_CONFIGURED', providerCallPerformed: false })
+    }
+  });
+  await plugin.run({}, makeMessage({}), ['scenes', 'sike-systems', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.match(response, /not configured yet/);
+  assert.match(response, /no model request was made/i);
+});
