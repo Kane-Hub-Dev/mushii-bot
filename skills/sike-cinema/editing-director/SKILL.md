@@ -1,6 +1,6 @@
 ---
 name: sike-cinema-editing-director
-version: 0.2.0
+version: 0.3.0
 status: DRAFT
 channel: sike-cinema
 language: English production instructions with Kinyarwanda explanations when requested
@@ -244,3 +244,23 @@ Given mismatched P03/P05 Master Film IDs or an unapproved request to replace a l
 ### Changelog
 - 0.1.1 — Selected CapCut Desktop as creator's editor; exact version remains unknown and is handled by the CapCut adapter's UI-verification rules.
 - 0.2.0 — Integrated the shared SRT-to-Scene Director as the required intake and scene-mapping stage for SIKE Cinema P08.
+
+
+## 13. V5.0 prompt-chain integration
+
+The canonical SIKE FILMS V5.0 source remains the seven creator-owned prompts P01–P07. This P08 editing skill is a MUSHII production extension; it does not replace or modify those prompts.
+
+The ordered handoff is:
+- P01 creates the screenplay draft.
+- P02 audits the complete screenplay.
+- P03 locks the creator-approved master and exact runtime.
+- P04 plans/records approved continuity references.
+- P05 creates the full directing, child-unit, coverage and continuity blueprint.
+- P06 prepares Google Flow operation prompts after live capability verification.
+- P08 (this skill) receives generated/supplied assets, creator-returned narration audio/SRT, and the approved P05/P06 records to produce the CapCut Desktop editing package.
+- P07 prepares release packaging only from the creator-approved finished film and verified final cut.
+
+The creator independently generates or records narration and returns the resulting SRT to MUSHII. This editing workflow must not assume P06 generated narration audio, must not call TTS on the creator's behalf, and must not claim audio synchronization from an SRT alone. P07 must not alter P03/P05/P06 or the final cut to satisfy a title/thumbnail promise; packaging must match the actual approved film.
+
+### Changelog
+- 0.3.0 — Documented the original P01–P07 chain and MUSHII's separate P08 editing extension, preserving the creator-controlled narration/SRT handoff.
