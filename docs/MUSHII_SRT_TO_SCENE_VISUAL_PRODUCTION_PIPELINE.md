@@ -122,3 +122,20 @@ The feature branch now includes:
 - SIKE Cinema scenes require approved screenplay scene ID mapping; continuity-sensitive shots require approved continuity references.
 
 This module does not call any model provider. It prepares and validates the contract only. Automatic model-based grouping, a connected provider call, and approved persistent scene-plan storage are not yet integrated. Fifteen focused contract test cases are committed but still require execution.
+
+### Scene Intelligence orchestration service
+
+The feature branch now also contains:
+- `lib/scene-intelligence-service.js` — invokes only an explicitly injected `generate` function with task `scene-intelligence`; no implicit provider, anonymous fallback, or TTS action.
+- The service prepares the provider-neutral prompt, validates the returned output with `lib/scene-intelligence-contract.js`, and blocks invalid scene plans.
+- Valid output is labelled `DRAFT` with `PENDING_CREATOR_REVIEW`. It is persisted only when a private `saveDraft` function is explicitly injected. No save adapter is configured in the current runtime.
+- Provider errors do not trigger a second provider. Failure messages are redacted instead of returning raw credential/provider errors.
+- This service does not inspect audio waveforms; audio sync remains NOT VERIFIED by this service.
+
+Verification:
+- SRT parser/private store/plugin focused suite: 31/31 tests passed locally on Node 22. The current parser, plugin and store modules were the source modules used in that run; the live WhatsApp media downloader was stubbed.
+- Scene Intelligence contract: 15/15 committed test cases passed against the exact GitHub branch source.
+- Scene Intelligence orchestration: 7/7 committed test cases passed against the exact GitHub branch source using an injected mock provider.
+- No live provider credentials/model were used in these Scene Intelligence tests. They verify contract and orchestration behavior, not real model quality or provider connectivity.
+
+The WhatsApp SRT plugin still performs intake, validation and private storage only. It is not yet wired to this service, no production provider adapter is configured, and there is no automatic scene generation from a real WhatsApp upload yet.
