@@ -2,7 +2,7 @@ name: MUSHII tests
 
 on:
   push:
-    branches: [main, feature/mushii-native-session, feature/mushii-content-studio]
+    branches: [main, feature/mushii-native-session, feature/mushii-content-studio, feature/sike-cinema-editing-director]
   pull_request:
     branches: [main]
 
