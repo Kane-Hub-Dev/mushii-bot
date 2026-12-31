@@ -95,3 +95,18 @@ Shared handoffs remain:
 - `skills/shared/capcut-desktop-adapter/SKILL.md` — CapCut Desktop editing guidance.
 
 All seven new native skills are DRAFT instruction files. They have not been runtime-enabled, tested as an automated agent workflow, or connected to a live model. They do not alter the existing SRT runtime or production WhatsApp bot. The native skills preserve the creator's independent audio/TTS step: the creator returns the SRT to MUSHII.
+
+
+## Channel intelligence and catalogue foundation — 2026-12-31 (DRAFT)
+
+The second SIKE Systems native skill batch adds:
+- `skills/sike-systems/channel-intelligence/SKILL.md` — evidence-classified channel profile and minimal task brief for downstream skills.
+- `skills/sike-systems/creator-voice/SKILL.md` — creator-approved written/narration voice profile built from representative channel samples.
+- `skills/sike-systems/catalogue-audit/SKILL.md` — structured catalogue, content coverage, subject/question/angle overlap and catalogue-gap analysis.
+
+Templates:
+- `skills/sike-systems/channel-intelligence/templates/channel-profile-template.md`
+- `skills/sike-systems/creator-voice/templates/creator-voice-profile-template.md`
+- `skills/sike-systems/catalogue-audit/templates/catalogue-entry-template.md`
+
+The skills distinguish creator-confirmed facts from observed patterns and hypotheses. They do not claim access to private YouTube Studio analytics, infer audience demographics, or create a voice from unapproved material. All remain DRAFT and require creator review before a canonical channel or voice profile is saved.
