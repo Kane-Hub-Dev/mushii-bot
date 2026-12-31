@@ -48,7 +48,7 @@ test('accepts BOM, CRLF and period millisecond separators', () => {
 test('reports malformed timestamps, empty cue text and non-positive duration', () => {
   const source = [
     '1', '00:61:00,000 --> 00:61:00,000', '',
-    '2', 'not-a-time --> 00:00:01,000', ''
+    '2', '00:00:00,000-->00:00:01,000', ''
   ].join('\n');
   const result = parseSrt(source);
   assert.equal(result.valid, false);
