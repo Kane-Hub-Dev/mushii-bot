@@ -242,4 +242,5 @@ Given no editing application/version, return `MISSING_INPUT` for click-by-click 
 Given mismatched P03/P05 Master Film IDs or an unapproved request to replace a locked scene, return `VERSION_MISMATCH` or `NEEDS_CREATOR_DECISION`; do not modify the locked master.
 
 ### Changelog
-- 0.1.1 — Selected CapCut Desktop as creator's editor; exact version remains unknown and is handled by the CapCut adapter's UI-verification rules.\n- 0.2.0 — Integrated the shared SRT-to-Scene Director as the required intake and scene-mapping stage for SIKE Cinema P08.
+- 0.1.1 — Selected CapCut Desktop as creator's editor; exact version remains unknown and is handled by the CapCut adapter's UI-verification rules.
+- 0.2.0 — Integrated the shared SRT-to-Scene Director as the required intake and scene-mapping stage for SIKE Cinema P08.
