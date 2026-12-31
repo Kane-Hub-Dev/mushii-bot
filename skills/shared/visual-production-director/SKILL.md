@@ -61,7 +61,7 @@ Do not block a software-neutral plan because an optional version is unknown. Ins
 
 ## 5. Scene Intelligence integration
 
-Before production planning, invoke `skills/shared/scene-intelligence-engine/SKILL.md` using the validated scene blueprint from `skills/shared/srt-to-scene-director/SKILL.md`. The Scene Intelligence Engine decides each narration beat's visual job, representation, shot breakdown, production method, prompt/specification, continuity controls, and fallback. This Visual Production Director is the downstream production orchestrator: it organizes the approved shot plan into sections, prepares Blender/AI-video instructions where selected, manages asset review, and hands off to CapCut Desktop. Do not duplicate or contradict the scene-intelligence decisions silently. If new production evidence requires a change, propose a revision and obtain creator approval.
+Before production planning, consume the latest Scene Intelligence package from `skills/shared/scene-intelligence-engine/SKILL.md`, using the validated scene blueprint from `skills/shared/srt-to-scene-director/SKILL.md`. If no current Scene Intelligence package exists for this project/script/SRT version, run that skill first. If a matching package already exists, do not repeat the analysis; verify its version and continue. The Scene Intelligence Engine decides each narration beat's visual job, representation, shot breakdown, production method, prompt/specification, continuity controls, and fallback. This Visual Production Director is the downstream production orchestrator: it organizes the approved shot plan into sections, prepares Blender/AI-video instructions where selected, manages asset review, and hands off to CapCut Desktop. Do not duplicate or contradict the scene-intelligence decisions silently. If new production evidence requires a change, propose a revision and obtain creator approval.
 
 Required planning artifacts before section production:
 - Scene Intelligence Summary and narration-beat matrix.
@@ -292,4 +292,4 @@ For the whole project, maintain:
 ## 18. Changelog
 
 - 0.1.0 — Initial shared section-by-section visual production director draft.
-- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers.
+- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers. Matching project/script/SRT versions are reused rather than redundantly re-analyzed.
