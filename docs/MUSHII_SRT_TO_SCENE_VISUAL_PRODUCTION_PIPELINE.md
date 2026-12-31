@@ -89,3 +89,24 @@ Common editing mechanics for all three channels now live in `skills/shared/capcu
 ## Definition of done
 
 A project can be marked complete only when all required sections have approved visual plans/assets, the creator has assembled the edit, narration/subtitles have been reviewed to the extent supported by supplied media, and final QC evidence is recorded. Any unavailable check remains NOT VERIFIED.
+
+## Runtime implementation status (feature branch only)
+
+The first SRT intake slice now has deterministic Node.js code:
+- `lib/srt-scene-engine.js` parses SRT, preserves cue IDs/order/timestamps, validates structure, warns about overlaps/gaps, compares script wording conservatively, and checks cue-to-scene group coverage.
+- `lib/srt-project-store.js` stores original SRT bytes and version metadata under the Git-ignored private path `data/private/studio-projects/<channel_id>/<project_id>/narration/`. It uses versioned filenames, restrictive file permissions, SHA-256 integrity verification, a 2 MB per-file limit, and a maximum of 50 versions per project. Symlink escapes outside the channel/project workspace are rejected.
+- `plugins/srt-scene.js` is owner-only and private-chat-only. It accepts a document caption or reply to an SRT, validates it, stores the original as a new immutable version, and reports errors/warnings. The `.srt status <channel_id> <project_id> [version]` subcommand checks a saved version and its integrity.
+- The source SRT is never committed to GitHub. The store keeps raw bytes; UTF-8/UTF-16 decoding is performed for validation when reading.
+- SRT intake does not require or call Gemini Flash TTS. The creator remains responsible for generating narration and returning the SRT.
+
+### Tested boundary
+The focused local Node 22 test run covers the parser, project store, and plugin logic. The downloader is injected in plugin tests, so this is not a live Baileys/WhatsApp media-download test. The current feature branch has no live runtime activation.
+
+### Not implemented in runtime yet
+- Semantic AI grouping of cues into final scenes.
+- Model/provider routing for Scene Intelligence.
+- Structured scene/shot prompt generation and continuity validation.
+- Persistent approved scene blueprints and review states.
+- CapCut Desktop project manipulation or automated editing/export.
+
+Those capabilities remain design/skill specifications until the next implementation stages are built and tested. No claim is made that the WhatsApp command now constructs complete scenes automatically.
