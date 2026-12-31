@@ -110,3 +110,15 @@ The focused local Node 22 test run covers the parser, project store, and plugin 
 - CapCut Desktop project manipulation or automated editing/export.
 
 Those capabilities remain design/skill specifications until the next implementation stages are built and tested. No claim is made that the WhatsApp command now constructs complete scenes automatically.
+
+### Structured Scene Intelligence contract
+
+The feature branch now includes:
+- `lib/scene-intelligence-contract.js` — builds a provider-neutral, channel-scoped Scene Intelligence prompt from validated SRT cues and project reference IDs.
+- It validates model-returned JSON for channel/project identity, cue mapping and order, unique scene/shot IDs, complete shot coverage, allowed visual purposes/methods, and valid evidence/data/continuity reference IDs.
+- It derives scene and shot time ranges from the original validated SRT; model-supplied timestamps are ignored.
+- SIKE Systems factual visuals require valid project evidence references. AI visuals must be marked illustrative and have a visible label.
+- KANE DECODING data visualizations require valid project data references or an explicitly hypothetical flag and visible hypothetical/illustrative overlay.
+- SIKE Cinema scenes require approved screenplay scene ID mapping; continuity-sensitive shots require approved continuity references.
+
+This module does not call any model provider. It prepares and validates the contract only. Automatic model-based grouping, a connected provider call, and approved persistent scene-plan storage are not yet integrated.
