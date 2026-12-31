@@ -76,7 +76,7 @@ test('shows usage when channel or project identity is missing', async () => {
 });
 
 test('validates an uploaded SRT and reports cue timing without storing it', async () => {
-  let downloaded = 0, response = '';
+  let downloaded = 0, saved = null, response = '';
   const doc = {
     fileName: 'voice.srt',
     mimetype: 'application/x-subrip',
@@ -88,16 +88,21 @@ test('validates an uploaded SRT and reports cue timing without storing it', asyn
       assert.equal(document, doc);
       assert.equal(mediaType, 'document');
       return Buffer.from(SAMPLE_SRT);
-    }
+    },
+    saveSrt: payload => { saved = payload; return { version: 'v001' }; }
   });
   await plugin.run({}, makeMessage(doc), ['sike-systems', 'project-001'], {
     jid: 'owner@s.whatsapp.net',
     reply: async text => { response = text; }
   });
   assert.equal(downloaded, 1);
+  assert.equal(saved.channelId, 'sike-systems');
+  assert.equal(saved.projectId, 'project-001');
+  assert.equal(saved.buffer.toString('utf8'), SAMPLE_SRT);
   assert.match(response, /SRT structure validated/);
   assert.match(response, /Cues parsed:\* 2/);
-  assert.match(response, /not saved/);
+  assert.match(response, /private server project data/i);
+  assert.match(response, /v001/);
   assert.match(response, /NOT VERIFIED/);
 });
 
@@ -156,5 +161,6 @@ test('reports malformed SRT and preserves the uploaded source', async () => {
   });
   assert.match(response, /SRT needs correction/);
   assert.match(response, /MISSING_TIMESTAMP_LINE|MALFORMED_TIMESTAMP_LINE|INVALID_START_TIMESTAMP/);
-  assert.match(response, /original file not saved/i);
+  assert.equal(saved.validation.valid, false);
+  assert.match(response, /preserved as v001/i);
 });
