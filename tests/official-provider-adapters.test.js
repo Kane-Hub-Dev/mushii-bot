@@ -54,6 +54,7 @@ test('OpenAI adapter loads lazily and uses the Responses API without hidden retr
   assert.equal(params.instructions, request.system);
   assert.equal(params.input, request.prompt);
   assert.equal(params.max_output_tokens, 7000);
+  assert.equal(params.store, false);
   assert.equal(Object.hasOwn(params, 'temperature'), false);
   assert.equal(options.timeout, 45000);
   assert.equal(result.text, '{"scenes":[]}');
