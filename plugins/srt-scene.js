@@ -54,8 +54,8 @@ function decodeSrtBuffer(buffer) {
 
 function sanitizeFileName(value) {
   return String(value || 'unnamed.srt')
-    .replace(/[\\u0000-\\u001f\\u007f]/g, '')
-    .replace(/[\\u202a-\\u202e\\u2066-\\u2069]/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[\u202a-\u202e\u2066-\u2069]/g, '')
     .slice(0, 100)
     .trim() || 'unnamed.srt';
 }
