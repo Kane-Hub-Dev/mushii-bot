@@ -122,7 +122,7 @@ test('blocks unsupported file types before downloading', async () => {
 test('blocks oversized declared files without downloading', async () => {
   let downloaded = 0, response = '';
   const plugin = createSrtScenePlugin({
-    maxBytes: 100,
+    maxBytes: 1024 * 1024,
     downloadBuffer: async () => { downloaded++; return Buffer.from(SAMPLE_SRT); }
   });
   await plugin.run({}, makeMessage({
@@ -134,7 +134,7 @@ test('blocks oversized declared files without downloading', async () => {
     reply: async text => { response = text; }
   });
   assert.equal(downloaded, 0);
-  assert.match(response, /exceeds the 0 MB intake limit/);
+  assert.match(response, /exceeds the 1 MB intake limit/);
 });
 
 test('rejects an unknown channel before media download', async () => {
