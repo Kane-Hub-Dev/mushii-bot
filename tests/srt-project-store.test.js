@@ -7,7 +7,8 @@ const path = require('node:path');
 const {
   createSrtProjectStore,
   validateIdentity,
-  sanitizeSourceName
+  sanitizeSourceName,
+  MAX_SRT_VERSIONS
 } = require('../lib/srt-project-store');
 
 function makeTempRoot() {
@@ -80,4 +81,36 @@ test('rejects empty uploads and invalid identities before saving', () => {
   const store = createSrtProjectStore({ root });
   assert.throws(() => store.saveSrt({ channelId: 'sike-systems', projectId: 'p1', fileName: 'v.srt', buffer: Buffer.alloc(0) }), /non-empty Buffer/);
   assert.throws(() => store.saveSrt({ channelId: 'bad-channel', projectId: 'project-001', fileName: 'v.srt', buffer: Buffer.from('x') }), /Unknown channel/);
+});
+
+test('rejects symlink escapes from the private root', () => {
+  const root = makeTempRoot();
+  const outside = makeTempRoot();
+  fs.symlinkSync(outside, path.join(root, 'sike-systems'), 'dir');
+  const store = createSrtProjectStore({ root });
+  assert.throws(() => store.saveSrt({
+    channelId: 'sike-systems',
+    projectId: 'project-001',
+    fileName: 'voice.srt',
+    buffer: Buffer.from('payload')
+  }), /outside the private root/);
+});
+
+test('caps version history to protect project storage from unlimited uploads', () => {
+  const root = makeTempRoot();
+  const store = createSrtProjectStore({ root });
+  for (let index = 0; index < MAX_SRT_VERSIONS; index++) {
+    store.saveSrt({
+      channelId: 'sike-systems',
+      projectId: 'project-001',
+      fileName: 'voice.srt',
+      buffer: Buffer.from('SRT version ' + index)
+    });
+  }
+  assert.throws(() => store.saveSrt({
+    channelId: 'sike-systems',
+    projectId: 'project-001',
+    fileName: 'voice.srt',
+    buffer: Buffer.from('excess')
+  }), /maximum of 50 stored SRT versions/);
 });
