@@ -67,3 +67,18 @@ Channel adapters:
 - `skills/kane-decoding/srt-scene-adapter/SKILL.md` — finance education and 2.5D visual storytelling with strict source-backed numeric claims.
 
 All of these are DRAFT instruction files. They are not runtime integrations and do not enable automated TTS, CapCut control, media generation, upload, publishing, or production changes.
+
+
+## Scene Intelligence and Visual Production Engine (DRAFT)
+
+Shared:
+- `skills/shared/scene-intelligence-engine/SKILL.md` — narration-beat analysis, visual-purpose selection, visual representation and production-method decisions, shot breakdown, prompt/specification contracts, continuity controls, and approval gates.
+- `skills/shared/scene-intelligence-engine/templates/scene-intelligence-matrix-template.md`
+- `skills/shared/scene-intelligence-engine/templates/shot-prompt-card-template.md`
+- `skills/shared/scene-intelligence-engine/templates/continuity-reference-ledger-template.md`
+- `skills/shared/scene-intelligence-engine/templates/section-progress-ledger-template.md`
+- `skills/shared/scene-intelligence-engine/tests/acceptance-cases.md` — channel-aware examples for factual proof, continuity, data labels, SRT timing, asset rights, and CapCut version uncertainty.
+- `skills/shared/visual-production-director/SKILL.md` — consumes the matching Scene Intelligence package and owns section-by-section production orchestration.
+- `docs/MUSHII_SRT_TO_SCENE_VISUAL_PRODUCTION_PIPELINE.md` — documents the creator-controlled Gemini Flash TTS handoff and the responsibilities of each workflow layer.
+
+The SRT-to-Scene Director owns cue/timing traceability; Scene Intelligence owns visual reasoning and shot design; Visual Production Director owns section-level production planning and review. The creator remains responsible for running Gemini Flash TTS and returning the SRT. These files remain DRAFT instructions and templates, not runtime integrations.
