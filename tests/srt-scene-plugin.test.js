@@ -318,3 +318,101 @@ test('does not claim scene generation when the provider is not configured', asyn
   assert.match(response, /not configured yet/);
   assert.match(response, /no model request was made/i);
 });
+
+
+function sampleSceneRecord(overrides = {}) {
+  return {
+    metadata: { version: 'v001', sha256: 'plan-hash' },
+    draft: {
+      status: 'DRAFT',
+      approvalState: 'PENDING_CREATOR_REVIEW',
+      scriptVersion: 'script-v03',
+      srtVersion: 'v001',
+      projectContextVersion: 'v002',
+      provider: { id: 'openai', model: 'scene-model', fallbackUsed: false, primaryFailureCode: '' },
+      scenes: [{
+        sceneId: 'SC-001',
+        title: 'Port-to-rail connection',
+        startMs: 0,
+        endMs: 2000,
+        visualPurpose: 'EXPLAIN',
+        viewerTakeaway: 'The port connects ships to rail.',
+        shots: [{
+          shotId: 'SH-001',
+          productionMethod: 'DIAGRAM',
+          visualAction: 'Show the quay connected to the rail terminal.',
+          prompt: 'Create a clean, source-labelled port-to-rail diagram.'
+        }]
+      }],
+      ...overrides
+    }
+  };
+}
+
+test('shows the exact stored scene-plan version and its visual prompts for review', async () => {
+  let lookup = null, response = '';
+  const plugin = createSrtScenePlugin({
+    readSceneDraft: args => { lookup = args; return sampleSceneRecord(); }
+  });
+  await plugin.run({}, makeMessage({}), ['scene-status', 'sike-systems', 'project-001', 'v001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.deepEqual(lookup, { channelId: 'sike-systems', projectId: 'project-001', version: 'v001' });
+  assert.match(response, /SCENE PLAN STATUS/);
+  assert.match(response, /Port-to-rail connection/);
+  assert.match(response, /Create a clean, source-labelled/);
+  assert.match(response, /PENDING_CREATOR_REVIEW/);
+});
+
+test('approves an exact scene-plan version only when latest SRT and approved context still match', async () => {
+  let approved = null, response = '';
+  const plugin = createSrtScenePlugin({
+    readSceneDraft: () => sampleSceneRecord(),
+    readSrt: () => ({ metadata: { version: 'v001' }, buffer: Buffer.from(SAMPLE_SRT) }),
+    readLatestApprovedContext: () => ({ metadata: { version: 'v002' }, context: {} }),
+    approveSceneDraft: args => {
+      approved = args;
+      return { version: args.version, status: 'APPROVED', approvalState: 'APPROVED_BY_CREATOR', approvedAt: '2026-12-31T14:00:00.000Z' };
+    }
+  });
+  await plugin.run({}, makeMessage({}), ['approve-scenes', 'sike-systems', 'project-001', 'v001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.deepEqual(approved, { channelId: 'sike-systems', projectId: 'project-001', version: 'v001' });
+  assert.match(response, /SCENE PLAN APPROVED/);
+  assert.match(response, /does not generate media/);
+});
+
+test('blocks scene-plan approval if the latest SRT has changed', async () => {
+  let approved = false, response = '';
+  const plugin = createSrtScenePlugin({
+    readSceneDraft: () => sampleSceneRecord(),
+    readSrt: () => ({ metadata: { version: 'v002' }, buffer: Buffer.from(SAMPLE_SRT) }),
+    readLatestApprovedContext: () => ({ metadata: { version: 'v002' }, context: {} }),
+    approveSceneDraft: () => { approved = true; }
+  });
+  await plugin.run({}, makeMessage({}), ['approve-scenes', 'sike-systems', 'project-001', 'v001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(approved, false);
+  assert.match(response, /latest saved SRT differs/);
+});
+
+test('blocks scene-plan approval if the approved project context has changed', async () => {
+  let approved = false, response = '';
+  const plugin = createSrtScenePlugin({
+    readSceneDraft: () => sampleSceneRecord(),
+    readSrt: () => ({ metadata: { version: 'v001' }, buffer: Buffer.from(SAMPLE_SRT) }),
+    readLatestApprovedContext: () => ({ metadata: { version: 'v003' }, context: {} }),
+    approveSceneDraft: () => { approved = true; }
+  });
+  await plugin.run({}, makeMessage({}), ['approve-scenes', 'sike-systems', 'project-001', 'v001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(approved, false);
+  assert.match(response, /approved script\/project context changed/);
+});
