@@ -336,3 +336,7 @@ Each artifact must include channel_id, project_id, deliverable_id, version, stat
 ## 14. Changelog
 
 - 0.1.0 — Initial shared Scene Intelligence and Visual Production Engine draft, designed to consume SRT-mapped scenes and delegate production handoff to the existing Visual Production Director.
+
+## Runtime contract implementation boundary
+
+A provider-neutral prompt builder and output validator now exist in `lib/scene-intelligence-contract.js`. The validator checks project/channel binding, complete and ordered SRT cue coverage, unique scene/shot IDs, shot coverage, channel-specific evidence/data/continuity references, and derives timing from the source SRT rather than model timestamps. This code does not call a model or generate a scene plan by itself. Do not mark semantic scene generation as runtime-enabled until a configured provider adapter, persistent output store, and approval workflow are integrated and tested.
