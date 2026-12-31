@@ -139,3 +139,26 @@ Verification:
 - No live provider credentials/model were used in these Scene Intelligence tests. They verify contract and orchestration behavior, not real model quality or provider connectivity.
 
 The WhatsApp SRT plugin still performs intake, validation and private storage only. It is not yet wired to this service, no production provider adapter is configured, and there is no automatic scene generation from a real WhatsApp upload yet.
+
+### Provider routing contract
+
+The branch now includes `lib/ai/provider-router.js`:
+- Supports registered adapter slots for `openai`, `anthropic`, `google`, and `xai`.
+- Selects one explicitly configured default provider for a task; it never guesses a vendor or calls an unregistered adapter.
+- The common adapter contract is `isConfigured()` plus `generate({ task, channelId, projectId, model, system, prompt, maxOutputTokens, temperature, timeoutMs })`.
+- Normalizes text, provider/model/request metadata and token usage while redacting provider errors.
+- Fallback is disabled by default. It requires a configured fallback provider and an explicit `allowFallback` setting.
+- `createSceneIntelligenceGenerate()` adapts the router to the Scene Intelligence service interface.
+- The router has no HTTP client, SDK or API-key reader. Provider adapters must be implemented using the relevant official SDK and explicitly registered by the runtime.
+
+Current boundary:
+- There are no registered official SDK adapters and no provider is configured on this feature branch.
+- No OpenAI, Anthropic, Google or xAI API request has been sent.
+- The provider-router tests use mock adapters. They prove deterministic selection and opt-in fallback, not live provider connectivity.
+- The WhatsApp `.srt` command still saves and validates SRT only; the model router/service is not yet connected to the command.
+
+Additional verification:
+- Provider-router tests: 11/11 passed against exact branch source.
+- Full mock integration test from provider router → scene validator → private draft-store injection: 1/1 passed against exact branch source.
+
+Focused test totals across the current feature work: 39/39 Node 22 tests for SRT intake/storage and private scene-plan storage; 35/35 isolated JavaScript tests for Scene Intelligence contract, service, provider router and their mock integration. These runs use injected or mock providers; no live AI provider was used.
