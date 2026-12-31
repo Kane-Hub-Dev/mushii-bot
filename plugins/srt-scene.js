@@ -69,7 +69,7 @@ function getDeclaredSize(document) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BYTES, saveSrt = projectStore.saveSrt } = {}) {
+function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BYTES, saveSrt = projectStore.saveSrt, readSrt = projectStore.readSrt } = {}) {
   return {
     commands: ['srt', 'srtcheck'],
     description: 'Validate a creator-returned SRT file and prepare a cue timing ledger',
@@ -99,7 +99,7 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
       if (statusMode) {
         let stored;
         try {
-          stored = projectStore.readSrt({ channelId, projectId, version: requestedVersion || undefined });
+          stored = readSrt({ channelId, projectId, version: requestedVersion || undefined });
         } catch (error) {
           return reply('Could not verify the stored SRT: ' + (error.message || 'integrity check failed'));
         }
@@ -120,7 +120,7 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
           '*Integrity:* SHA-256 verified',
           '*Storage:* Private channel/project workspace'
         ];
-        return reply(statusLines.join('\\n'));
+        return reply(statusLines.join('\n'));
       }
 
       const document = getDocumentMessage(message);
