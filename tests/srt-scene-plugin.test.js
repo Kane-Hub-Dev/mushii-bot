@@ -1,0 +1,165 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  getDocumentMessage,
+  decodeSrtBuffer,
+  sanitizeFileName,
+  createSrtScenePlugin,
+  MAX_SRT_BYTES
+} = require('../plugins/srt-scene');
+
+const SAMPLE_SRT = [
+  '1',
+  '00:00:00,000 --> 00:00:02,000',
+  'The port handles cargo.',
+  '',
+  '2',
+  '00:00:02,000 --> 00:00:04,000',
+  'The system moves goods inland.'
+].join('\n');
+
+function makeMessage(documentMessage) {
+  return {
+    key: { remoteJid: 'owner@s.whatsapp.net', id: 'message-id' },
+    message: { documentMessage }
+  };
+}
+
+test('finds direct, quoted and wrapped SRT documents', () => {
+  const doc = { fileName: 'voice.srt' };
+  assert.equal(getDocumentMessage(makeMessage(doc)), doc);
+  const quoted = {
+    key: { remoteJid: 'owner@s.whatsapp.net' },
+    message: { extendedTextMessage: { contextInfo: { quotedMessage: { documentMessage: doc } } } }
+  };
+  assert.equal(getDocumentMessage(quoted), doc);
+  const wrapped = {
+    key: { remoteJid: 'owner@s.whatsapp.net' },
+    message: { documentWithCaptionMessage: { message: { documentMessage: doc } } }
+  };
+  assert.equal(getDocumentMessage(wrapped), doc);
+});
+
+test('decodes UTF-8 BOM, UTF-16LE and UTF-16BE SRT content', () => {
+  const utf8 = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(SAMPLE_SRT, 'utf8')]);
+  assert.equal(decodeSrtBuffer(utf8), SAMPLE_SRT);
+
+  const le = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(SAMPLE_SRT, 'utf16le')]);
+  assert.equal(decodeSrtBuffer(le), SAMPLE_SRT);
+
+  const leBody = Buffer.from(SAMPLE_SRT, 'utf16le');
+  const be = Buffer.alloc(leBody.length + 2);
+  be[0] = 0xfe; be[1] = 0xff;
+  for (let i = 0; i + 1 < leBody.length; i += 2) {
+    be[i + 2] = leBody[i + 1];
+    be[i + 3] = leBody[i];
+  }
+  assert.equal(decodeSrtBuffer(be), SAMPLE_SRT);
+});
+
+test('sanitizes upload filenames before displaying them', () => {
+  assert.equal(sanitizeFileName('voice\nSRT.srt'), 'voiceSRT.srt');
+  assert.equal(sanitizeFileName(''), 'unnamed.srt');
+});
+
+test('plugin is owner-only and private-chat only', () => {
+  const plugin = createSrtScenePlugin();
+  assert.equal(plugin.permission, 'owner');
+  assert.equal(plugin.group, false);
+  assert.equal(plugin.private, true);
+});
+
+test('shows usage when channel or project identity is missing', async () => {
+  const plugin = createSrtScenePlugin();
+  let response = '';
+  await plugin.run({}, makeMessage({ fileName: 'voice.srt' }), [], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.match(response, /MUSHII SRT INTAKE/);
+});
+
+test('validates an uploaded SRT and reports cue timing without storing it', async () => {
+  let downloaded = 0, response = '';
+  const doc = {
+    fileName: 'voice.srt',
+    mimetype: 'application/x-subrip',
+    fileLength: Buffer.byteLength(SAMPLE_SRT)
+  };
+  const plugin = createSrtScenePlugin({
+    downloadBuffer: async (document, mediaType) => {
+      downloaded++;
+      assert.equal(document, doc);
+      assert.equal(mediaType, 'document');
+      return Buffer.from(SAMPLE_SRT);
+    }
+  });
+  await plugin.run({}, makeMessage(doc), ['sike-systems', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(downloaded, 1);
+  assert.match(response, /SRT structure validated/);
+  assert.match(response, /Cues parsed:\* 2/);
+  assert.match(response, /not saved/);
+  assert.match(response, /NOT VERIFIED/);
+});
+
+test('blocks unsupported file types before downloading', async () => {
+  let downloaded = 0, response = '';
+  const plugin = createSrtScenePlugin({
+    downloadBuffer: async () => { downloaded++; return Buffer.from(SAMPLE_SRT); }
+  });
+  await plugin.run({}, makeMessage({ fileName: 'notes.pdf', mimetype: 'application/pdf' }), ['sike-systems', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(downloaded, 0);
+  assert.match(response, /does not look like an SRT/);
+});
+
+test('blocks oversized declared files without downloading', async () => {
+  let downloaded = 0, response = '';
+  const plugin = createSrtScenePlugin({
+    maxBytes: 100,
+    downloadBuffer: async () => { downloaded++; return Buffer.from(SAMPLE_SRT); }
+  });
+  await plugin.run({}, makeMessage({
+    fileName: 'large.srt',
+    mimetype: 'application/x-subrip',
+    fileLength: MAX_SRT_BYTES
+  }), ['sike-systems', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(downloaded, 0);
+  assert.match(response, /exceeds the 0 MB intake limit/);
+});
+
+test('rejects an unknown channel before media download', async () => {
+  let downloaded = 0, response = '';
+  const plugin = createSrtScenePlugin({
+    downloadBuffer: async () => { downloaded++; return Buffer.from(SAMPLE_SRT); }
+  });
+  await plugin.run({}, makeMessage({ fileName: 'voice.srt' }), ['unknown', 'project-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.equal(downloaded, 0);
+  assert.match(response, /Unknown channel_id/);
+});
+
+test('reports malformed SRT and preserves the uploaded source', async () => {
+  let response = '';
+  const plugin = createSrtScenePlugin({
+    downloadBuffer: async () => Buffer.from('1\nnot-a-time --> wrong\n')
+  });
+  await plugin.run({}, makeMessage({ fileName: 'broken.srt', mimetype: 'text/plain' }), ['sike-cinema', 'film-001'], {
+    jid: 'owner@s.whatsapp.net',
+    reply: async text => { response = text; }
+  });
+  assert.match(response, /SRT needs correction/);
+  assert.match(response, /MISSING_TIMESTAMP_LINE|MALFORMED_TIMESTAMP_LINE|INVALID_START_TIMESTAMP/);
+  assert.match(response, /original file not saved/i);
+});
