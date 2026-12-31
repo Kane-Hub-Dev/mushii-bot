@@ -1,0 +1,127 @@
+# MUSHII Skill Orchestration Architecture
+
+Status: DRAFT — contracts and native registry manifest authored; runtime execution is not connected.
+Date: 2026-12-31
+Branch: `feature/sike-cinema-editing-director`
+
+## Goal
+
+The creator should request an outcome in natural language, not choose internal SKILL.md filenames. MUSHII should resolve the correct channel/project, identify the minimal skill route, present one useful activity at a time, retain progress, and require the correct approval before advancing.
+
+## Components
+
+| Component | Source | Responsibility | Current status |
+|---|---|---|---|
+| Native registry | `skills/registry/native-skills.json` | Index native skill paths and scope | DRAFT manifest |
+| Registry schema | `skills/registry/manifest.schema.json` | Validate manifest structure | Authored; schema validation not yet run |
+| Skill Registry | `skills/shared/skill-registry/SKILL.md` | Inspect paths/frontmatter, lifecycle and provenance | DRAFT instruction |
+| Skill Router | `skills/shared/skill-router/SKILL.md` | Validate a minimal channel-safe workflow route | DRAFT instruction |
+| Creator Activity Director | `skills/shared/creator-activity-director/SKILL.md` | Present one action/review at a time | DRAFT instruction |
+| Skill Evaluation Engine | `skills/shared/skill-evaluation-engine/SKILL.md` | Evaluate exact skill versions | DRAFT instruction |
+| Project Progress Manager | `skills/shared/project-progress-manager/SKILL.md` | Track stages, dependencies and resume checkpoints | DRAFT instruction |
+
+## Intended request lifecycle
+
+```mermaid
+flowchart TD
+  A["Creator requests an outcome"] --> B["Resolve channel + project"]
+  B --> C{"Identity verified?"}
+  C -->|No| X["NEEDS_CHANNEL_SELECTION"]
+  C -->|Yes| D["Validate native skill registry"]
+  D --> E{"Registry valid and current?"}
+  E -->|No| Y["BLOCKED: refresh or repair registry"]
+  E -->|Yes| F["Propose minimal skill route"]
+  F --> G{"Dependencies + lifecycle valid?"}
+  G -->|No| Z["DRAFT_ROUTE / BLOCKED with reasons"]
+  G -->|Yes| H["Create next creator activity"]
+  H --> I["Run authorized draft/review work"]
+  I --> J["Evidence + quality checks"]
+  J --> K{"Creator decision required?"}
+  K -->|Yes| L["Wait for exact artifact/version decision"]
+  K -->|No| M["Record verified completion"]
+  L --> N["Record approve/change/reject/pause"]
+  M --> O["Update project progress"]
+  N --> O
+  O --> P{"All required stages complete?"}
+  P -->|No| H
+  P -->|Yes| Q["Final QC + creator release decision"]
+```
+
+## Key contracts
+
+### Identity and isolation
+- Every route, activity, output and progress snapshot carries channel_id and project_id.
+- Valid channels: `sike-systems`, `sike-cinema`, `kane-decoding`.
+- The project mapping is authoritative; no channel guessing.
+- Shared skills may receive only the minimum approved context needed.
+- External imported skills in `skills/external/` remain quarantined and are not in the native registry.
+
+### Skill lifecycle
+`DRAFT → TESTED → APPROVED → ENABLED → DEPRECATED`
+
+- DRAFT is not production-enabled.
+- TESTED requires actual documented tests for the exact version.
+- APPROVED requires explicit creator approval of that tested version.
+- ENABLED requires verified runtime wiring and separately authorized deployment.
+- Any revision after approval creates a new version and returns it to DRAFT.
+- The registry reads version/status from SKILL.md frontmatter; it does not duplicate or guess those values.
+
+### Route validation
+The router receives a proposed skill sequence and validates exact paths, scope, version, status, prerequisites, outputs and approvals. DRAFT skills may appear in a supervised DRAFT_ROUTE; they cannot be represented as enabled production capabilities.
+
+### Activity design
+An activity card includes:
+- one goal and one next creator action;
+- why it matters;
+- artifacts already prepared, with versions/links;
+- verified steps and expected visible result;
+- completion evidence and status;
+- exact creator controls: approve, request change, ask for help, pause; skip only when optional and dependency-safe.
+
+Sending instructions is not completion. “Looks good” without a target artifact/version is not approval.
+
+### Evaluation
+Document review, scenario testing, deterministic runtime tests and live integration checks are separate evaluation types. Mocked provider tests are labelled MOCKED. A file-format review is not a runtime test. No evaluation engine may self-approve or self-enable a skill.
+
+### Progress
+Activity, artifact and project status are different state machines. Completion counts are not quality scores. Changed upstream artifacts invalidate dependent checks where applicable. Pause/resume preserves project IDs, artifact versions, decisions and the next pending activity.
+
+## Channel workflow entry points
+
+- SIKE Systems: channel intelligence/catalogue → topic scout → evidence dossier → outline/hook/script → claim audit/evaluation → creator narration/SRT → scene intelligence → visual production → CapCut → QC/release decision.
+- KANE DECODING: topic scout → financial research/data ledger → learning outline/hook/script → financial claim audit/evaluation → creator narration/SRT → 2.5D visuals → CapCut → QC/release decision.
+- SIKE Cinema: project canon → P01 → P02 → creator-approved P03 lock → P04 → P05 → P06 → creator narration/SRT as applicable → P08 editing → P07 packaging/release decision.
+
+These are workflow designs, not automatic runtime dispatch. Stage-specific permissions and source-of-truth rules remain in their own skills.
+
+## What is present now
+
+- Five orchestration SKILL.md contracts.
+- A machine-readable native manifest with 48 indexed SKILL.md paths.
+- A JSON Schema for the manifest.
+- Reusable workflow, activity, evaluation and project-progress templates.
+- Acceptance case documents for the five orchestration skills.
+- Updated skill discovery catalogue.
+
+## What is not yet present
+
+- No runtime code currently reads `skills/registry/native-skills.json`.
+- No WhatsApp command or natural-language intent handler invokes the Skill Router.
+- No persistent activity/progress store is connected to these contracts.
+- No creator approval event handler is integrated with the activity state model.
+- No automated evaluation runner loads and tests SKILL.md instructions.
+- No CI has validated the registry schema or the full skill inventory for this batch.
+- No skills have been automatically changed to TESTED, APPROVED or ENABLED.
+
+## Implementation sequence after this documentation batch
+
+1. Implement a read-only registry loader that validates paths/frontmatter and exposes status.
+2. Add a route-plan validator for channel, lifecycle, prerequisites and approval gates.
+3. Add private project-scoped activity/progress storage with versioning and safe-write rules.
+4. Connect the owner-only WhatsApp interaction layer to one activity at a time.
+5. Add evaluation execution/report persistence after tests and fixtures exist.
+6. Run exact-version tests in CI and obtain creator approval before any production enablement.
+
+## Definition of done for the orchestration layer
+
+A creator can request a project without knowing skill names; MUSHII resolves the right channel/project, proposes a minimal valid route, presents one activity at a time, saves progress, records exact approvals, blocks unsafe dependencies, resumes correctly, and never claims a DRAFT skill or unexecuted tool is production-enabled.
