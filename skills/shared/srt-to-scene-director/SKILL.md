@@ -227,6 +227,8 @@ Use statuses: DRAFT, REVIEW, APPROVED, LOCKED, BLOCKED, NOT_VERIFIED.
 11. Missing assets are listed rather than fabricated.
 12. CapCut UI-specific instructions remain unverified until the creator's version/screen supports them.
 13. Creator approval is required before locking or external action.
+14. Each scene's visual job, production method, prompt/specification and continuity references are included before production is handed downstream.
 
 ## Changelog
 - 0.1.0 — Initial shared SRT-to-Scene workflow draft. Creator uses Gemini Flash TTS independently and returns the SRT to MUSHII.
+- 0.2.0 — Added required Scene Intelligence and Visual Production Director handoffs with distinct ownership of cue mapping, shot design, and section production.
