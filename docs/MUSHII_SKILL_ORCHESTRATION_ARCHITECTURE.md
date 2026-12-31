@@ -1,6 +1,6 @@
 # MUSHII Skill Orchestration Architecture
 
-Status: DRAFT — contracts and native registry manifest authored; runtime execution is not connected.
+Status: DRAFT — registry and route-validation libraries are implemented in isolation; production runtime integration is not connected.
 Date: 2026-12-31
 Branch: `feature/sike-cinema-editing-director`
 
@@ -12,7 +12,9 @@ The creator should request an outcome in natural language, not choose internal S
 
 | Component | Source | Responsibility | Current status |
 |---|---|---|---|
-| Native registry | `skills/registry/native-skills.json` | Index native skill paths and scope | DRAFT manifest |
+| Native registry | `skills/registry/native-skills.json` | Index native skill paths and scope | DRAFT manifest; read-only loader implemented but not runtime-enabled |
+| Read-only registry loader | `lib/skill-registry.js` | Validate manifest paths, frontmatter, lifecycle and channel inventory | Implemented as an isolated Node library; not connected to WhatsApp/runtime dispatch |
+| Route-plan validator | `lib/skill-route-validator.js` | Validate route order, dependencies, channel isolation and lifecycle | Implemented as an isolated deterministic Node library; no natural-language router invokes it yet |
 | Registry schema | `skills/registry/manifest.schema.json` | Validate manifest structure | Authored; schema validation not yet run |
 | Skill Registry | `skills/shared/skill-registry/SKILL.md` | Inspect paths/frontmatter, lifecycle and provenance | DRAFT instruction |
 | Skill Router | `skills/shared/skill-router/SKILL.md` | Validate a minimal channel-safe workflow route | DRAFT instruction |
@@ -97,6 +99,9 @@ These are workflow designs, not automatic runtime dispatch. Stage-specific permi
 ## What is present now
 
 - Five orchestration SKILL.md contracts.
+- A read-only Node registry loader that derives lifecycle metadata from the source SKILL.md frontmatter and validates native paths.
+- A deterministic route validator for channel scope, prerequisites, lifecycle state and exact runtime version confirmation.
+- Focused `node:test` coverage for registry and route validation cases.
 - A machine-readable native manifest with 48 indexed SKILL.md paths.
 - A JSON Schema for the manifest.
 - Reusable workflow, activity, evaluation and project-progress templates.
@@ -105,22 +110,21 @@ These are workflow designs, not automatic runtime dispatch. Stage-specific permi
 
 ## What is not yet present
 
-- No runtime code currently reads `skills/registry/native-skills.json`.
+- No production WhatsApp or studio runtime path invokes the read-only registry library yet.
 - No WhatsApp command or natural-language intent handler invokes the Skill Router.
 - No persistent activity/progress store is connected to these contracts.
 - No creator approval event handler is integrated with the activity state model.
 - No automated evaluation runner loads and tests SKILL.md instructions.
-- No CI has validated the registry schema or the full skill inventory for this batch.
+- The focused Node test file is authored; it still needs an actual test-run result. Registry schema validation and CI validation remain pending.
 - No skills have been automatically changed to TESTED, APPROVED or ENABLED.
 
-## Implementation sequence after this documentation batch
+## Remaining implementation sequence
 
-1. Implement a read-only registry loader that validates paths/frontmatter and exposes status.
-2. Add a route-plan validator for channel, lifecycle, prerequisites and approval gates.
-3. Add private project-scoped activity/progress storage with versioning and safe-write rules.
-4. Connect the owner-only WhatsApp interaction layer to one activity at a time.
-5. Add evaluation execution/report persistence after tests and fixtures exist.
-6. Run exact-version tests in CI and obtain creator approval before any production enablement.
+1. Run the focused registry/route tests and validate the JSON Schema against the live manifest.
+2. Add private project-scoped activity/progress storage with versioning and safe-write rules.
+3. Connect the owner-only WhatsApp interaction layer to one activity at a time.
+4. Add evaluation execution/report persistence after tests and fixtures exist.
+5. Run exact-version tests in CI and obtain creator approval before any production enablement.
 
 ## Definition of done for the orchestration layer
 
