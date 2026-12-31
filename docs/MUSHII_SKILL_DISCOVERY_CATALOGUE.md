@@ -82,3 +82,12 @@ Shared:
 - `docs/MUSHII_SRT_TO_SCENE_VISUAL_PRODUCTION_PIPELINE.md` — documents the creator-controlled Gemini Flash TTS handoff and the responsibilities of each workflow layer.
 
 The SRT-to-Scene Director owns cue/timing traceability; Scene Intelligence owns visual reasoning and shot design; Visual Production Director owns section-level production planning and review. The creator remains responsible for running Gemini Flash TTS and returning the SRT. These files remain DRAFT instructions and templates, not runtime integrations.
+
+
+## Shared CapCut Desktop editing layer (DRAFT)
+
+- `skills/shared/capcut-desktop-adapter/SKILL.md` — common channel-isolated preflight, timeline planning, narration/SRT synchronization rules, caption workflow, one-action-at-a-time guidance, and export QC for the creator's CapCut Desktop setup.
+- `skills/shared/capcut-desktop-adapter/templates/capcut-timeline-template.md`
+- `skills/sike-cinema/capcut-desktop-adapter/SKILL.md` — inherits shared editing mechanics and adds SIKE Cinema screenplay/continuity safeguards.
+
+SIKE Systems and KANE DECODING scene adapters use the shared CapCut Desktop adapter. The exact installed CapCut version and OS remain UNKNOWN; version-sensitive UI instructions must be verified against the creator's current screen or official version-specific documentation.
