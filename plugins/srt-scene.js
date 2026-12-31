@@ -14,6 +14,7 @@ const HELP = [
   '.srt sike-systems project-id',
   '.srt sike-cinema project-id',
   '.srt kane-decoding project-id',
+  '.srt status sike-systems project-id',
   '',
   'MUSHII checks timestamps, cue order, overlaps, gaps and empty captions.',
   'The original SRT is stored in the private server project workspace, never in GitHub.',
@@ -70,7 +71,7 @@ function getDeclaredSize(document) {
 
 function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BYTES, saveSrt = projectStore.saveSrt } = {}) {
   return {
-    commands: ['srt', 'srtplan', 'sceneplan'],
+    commands: ['srt', 'srtcheck'],
     description: 'Validate a creator-returned SRT file and prepare a cue timing ledger',
     usage: '.srt <channel_id> <project_id> (send or reply to an SRT document)',
     permission: 'owner',
@@ -83,14 +84,43 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
         ? ctx.reply(value)
         : sock.sendMessage(jid, { text: value, contextInfo: ctx.contextInfo || {} }, { quoted: message });
 
-      const channelId = String(args[0] || '').trim().toLowerCase();
-      const projectId = String(args[1] || '').trim();
+      const statusMode = String(args[0] || '').trim().toLowerCase() === 'status';
+      const channelId = String(args[statusMode ? 1 : 0] || '').trim().toLowerCase();
+      const projectId = String(args[statusMode ? 2 : 1] || '').trim();
+      const requestedVersion = statusMode ? args[3] : null;
       if (!channelId || !projectId) return reply(HELP);
       if (!CHANNELS.includes(channelId)) {
         return reply('❌ Unknown channel_id. Use sike-systems, sike-cinema, or kane-decoding.');
       }
       if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$/.test(projectId)) {
         return reply('❌ project_id must be 2–64 characters using letters, numbers, dots, underscores or hyphens.');
+      }
+
+      if (statusMode) {
+        let stored;
+        try {
+          stored = projectStore.readSrt({ channelId, projectId, version: requestedVersion || undefined });
+        } catch (error) {
+          return reply('Could not verify the stored SRT: ' + (error.message || 'integrity check failed'));
+        }
+        if (!stored) return reply('No saved SRT was found for ' + channelId + ' / ' + projectId + '. Send one with .srt ' + channelId + ' ' + projectId + '.');
+        const statusParsed = parseSrt(decodeSrtBuffer(stored.buffer));
+        const statusLines = [
+          '🌱 *MUSHII SRT PROJECT STATUS*',
+          '',
+          '*Channel:* ' + channelId,
+          '*Project:* ' + projectId,
+          '*Version:* ' + stored.metadata.version,
+          '*Source file:* ' + stored.metadata.sourceFileName,
+          '*Received:* ' + stored.metadata.receivedAt,
+          '*SRT structure:* ' + (statusParsed.valid ? 'VALID' : 'NEEDS CORRECTION'),
+          '*Cues:* ' + statusParsed.summary.cueCount,
+          '*Subtitle span:* ' + (statusParsed.summary.timedCueCount ? formatSrtTimestamp(statusParsed.summary.totalSpanMs) : 'Unavailable'),
+          '*Errors / warnings:* ' + statusParsed.errors.length + ' / ' + statusParsed.warnings.length,
+          '*Integrity:* SHA-256 verified',
+          '*Storage:* Private channel/project workspace'
+        ];
+        return reply(statusLines.join('\\n'));
       }
 
       const document = getDocumentMessage(message);
