@@ -1,6 +1,6 @@
 ---
 name: visual-production-director
-version: 0.2.0
+version: 0.3.0
 status: DRAFT
 scope: shared
 channels:
@@ -292,4 +292,5 @@ For the whole project, maintain:
 ## 18. Changelog
 
 - 0.1.0 — Initial shared section-by-section visual production director draft.
-- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers. Matching project/script/SRT versions are reused rather than redundantly re-analyzed.\n- 0.3.0 — Standardized the editing handoff on the shared, channel-isolated CapCut Desktop adapter.
+- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers. Matching project/script/SRT versions are reused rather than redundantly re-analyzed.
+- 0.3.0 — Standardized the editing handoff on the shared, channel-isolated CapCut Desktop adapter.
