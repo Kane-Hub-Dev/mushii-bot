@@ -100,12 +100,12 @@ The first SRT intake slice now has deterministic Node.js code:
 - SRT intake does not require or call Gemini Flash TTS. The creator remains responsible for generating narration and returning the SRT.
 
 ### Tested boundary
-The focused local Node 22 test run covers the parser, project store, and plugin logic. The downloader is injected in plugin tests, so this is not a live Baileys/WhatsApp media-download test. The current feature branch has no live runtime activation.
+The focused local Node 22 run passed 31 tests for the SRT parser, private project store, and owner-only plugin logic. The parser, plugin and current storage module were tested locally; the downloader is injected in plugin tests, so this is not a live Baileys/WhatsApp media-download test. The additional Scene Intelligence contract tests have been committed but were not part of that 31-test run and have not yet been executed. No live runtime activation has occurred.
 
 ### Not implemented in runtime yet
 - Semantic AI grouping of cues into final scenes.
 - Model/provider routing for Scene Intelligence.
-- Structured scene/shot prompt generation and continuity validation.
+- Automatic provider-backed scene/shot generation; the new contract module only prepares prompts and validates model-returned JSON, without making a provider call.
 - Persistent approved scene blueprints and review states.
 - CapCut Desktop project manipulation or automated editing/export.
 
@@ -116,9 +116,9 @@ Those capabilities remain design/skill specifications until the next implementat
 The feature branch now includes:
 - `lib/scene-intelligence-contract.js` — builds a provider-neutral, channel-scoped Scene Intelligence prompt from validated SRT cues and project reference IDs.
 - It validates model-returned JSON for channel/project identity, cue mapping and order, unique scene/shot IDs, complete shot coverage, allowed visual purposes/methods, and valid evidence/data/continuity reference IDs.
-- It derives scene and shot time ranges from the original validated SRT; model-supplied timestamps are ignored.
+- It derives scene and shot time ranges from the original validated SRT; model-supplied timestamps are ignored. Each cue belongs to exactly one scene and one shot, keeping the timing deterministic when only an SRT is available.
 - SIKE Systems factual visuals require valid project evidence references. AI visuals must be marked illustrative and have a visible label.
 - KANE DECODING data visualizations require valid project data references or an explicitly hypothetical flag and visible hypothetical/illustrative overlay.
 - SIKE Cinema scenes require approved screenplay scene ID mapping; continuity-sensitive shots require approved continuity references.
 
-This module does not call any model provider. It prepares and validates the contract only. Automatic model-based grouping, a connected provider call, and approved persistent scene-plan storage are not yet integrated.
+This module does not call any model provider. It prepares and validates the contract only. Automatic model-based grouping, a connected provider call, and approved persistent scene-plan storage are not yet integrated. Fifteen focused contract test cases are committed but still require execution.
