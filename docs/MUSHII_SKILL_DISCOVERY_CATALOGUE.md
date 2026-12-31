@@ -187,3 +187,14 @@ Templates:
 - `skills/kane-decoding/2-5d-visual-director/templates/2-5d-shot-card-template.md`
 
 The KANE DECODING SRT adapter is version 0.3.0 and now calls the channel-specific 2.5D Visual Director between shared Scene Intelligence and shared Visual Production orchestration. This is a documented workflow contract, not proof that the WhatsApp runtime automatically loads these skills. All new files remain DRAFT pending evaluation and creator approval.
+
+ 
+## SIKE Cinema V5.0 adapter and specialist batch (DRAFT, 2026-12-31)
+
+See `docs/MUSHII_SIKE_CINEMA_V5_SKILL_ADAPTER_MAP.md` for the complete canonical P01–P07 and MUSHII P08 editing handoff.
+
+Core adapters: `p01-screenplay-architect`, `p02-forensic-script-audit`, `p03-final-master-lock`, `p04-reference-sheet-architect`, `p05-film-director-continuity`, `p06-google-flow-prompt-engineer`, and `p07-packaging-release-master` under `skills/sike-cinema/`.
+
+Specialists: `project-canon-manager`, `character-continuity-intelligence`, `cinematography-director`, `cinematic-motion-director`, and `cinematic-sound-designer`.
+
+Templates include film canon, character state/prop continuity, cinematography shot cards, sound cue sheets and child-generation-unit manifests. These skills preserve the original V5.0 prompt library; they are not replacements. All remain DRAFT instruction files pending testing and creator approval.
