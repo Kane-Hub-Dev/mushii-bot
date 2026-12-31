@@ -1,6 +1,6 @@
 ---
 name: sike-cinema-capcut-desktop-adapter
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 channel: sike-cinema
 application: CapCut Desktop
@@ -11,11 +11,13 @@ application_version: UNKNOWN
 
 ## 1. Purpose and scope
 
+Provide SIKE Cinema-specific continuity and production rules on top of the shared `skills/shared/capcut-desktop-adapter/SKILL.md`. Use the shared adapter for common CapCut Desktop preflight, timeline, SRT, voice-over, action-card, and export mechanics. This adapter adds Cinema-specific requirements and must not duplicate or contradict the shared editing mechanics.
+
 Provide a practical CapCut Desktop handoff for SIKE Cinema projects. This adapter turns an approved edit decision list, creator-recorded voice-over, validated SRT, and verified media inventory into beginner-friendly editing actions and professional timeline notes.
 
 This is an application adapter, not a replacement for the shared Editing Director or Voice-over & SRT Director. It is SIKE Cinema scoped and must not load SIKE Systems or KANE DECODING private project context.
 
-## 2. Current application facts
+## 2. Shared adapter inheritance\n\nThe shared CapCut Desktop adapter is the base for all editing mechanics. When the shared and Cinema-specific instructions differ, keep shared mechanics and apply the stricter SIKE Cinema screenplay/continuity constraints. Do not access SIKE Systems or KANE DECODING project files.\n\n## 3. Current application facts
 
 - Selected editor: CapCut Desktop.
 - Exact installed version: UNKNOWN.
@@ -23,7 +25,7 @@ This is an application adapter, not a replacement for the shared Editing Directo
 - Therefore, do not assume exact menu names, button positions, keyboard shortcuts, supported codecs, subtitle import behavior, or export options.
 - Prefer stable concepts and verify UI labels against the creator's visible screen before giving version-sensitive clicks.
 
-## 3. Required inputs
+## 4. Required inputs
 
 - channel_id = sike-cinema
 - project_id and Master Film ID
@@ -37,7 +39,7 @@ This is an application adapter, not a replacement for the shared Editing Directo
 
 Missing inputs must be listed; never invent asset filenames or assume an SRT has been imported.
 
-## 4. Preflight and project organization
+## 5. Preflight and project organization
 
 Before editing:
 1. Confirm project ID, channel, locked script version, and current editing package version.
@@ -57,7 +59,7 @@ Before editing:
 5. Before importing, check that expected files exist and that no file belongs to another channel/project.
 6. Ask the creator to create/open a CapCut project and confirm the visible project workspace. Do not claim the project has been created by MUSHII.
 
-## 5. Timeline assembly order
+## 6. Timeline assembly order
 
 Use the following logical track plan. Actual track names and available track behavior may differ by CapCut version.
 
@@ -71,7 +73,7 @@ Use the following logical track plan. Actual track names and available track beh
 
 Do not bake music into the creator's dry voice-over source. Preserve original audio assets and use non-destructive edits where possible.
 
-## 6. Voice-over-first synchronization workflow
+## 7. Voice-over-first synchronization workflow
 
 1. Identify the approved narration version and the corresponding recording filename.
 2. Listen/inspect the supplied recording when supported; do not assume the recording matches the script.
@@ -86,7 +88,7 @@ Do not bake music into the creator's dry voice-over source. Preserve original au
 
 If only SRT is supplied, perform structural and script-text checks only. Mark waveform/audio synchronization as NOT VERIFIED.
 
-## 7. SRT and caption workflow
+## 8. SRT and caption workflow
 
 - Preserve the original received SRT unchanged.
 - Use the validated, versioned SRT for the editing project.
@@ -98,7 +100,7 @@ If only SRT is supplied, perform structural and script-text checks only. Mark wa
 - Apply a consistent subtitle style only after the channel's approved style guide is available. Do not invent a new SIKE Cinema brand treatment.
 - Keep subtitle text faithful to the approved narration. Do not auto-rewrite for style.
 
-## 8. Beginner action-card format
+## 9. Beginner action-card format
 
 Give one action at a time. Each card must include:
 
@@ -112,7 +114,7 @@ Give one action at a time. Each card must include:
 
 Never deliver a long chain of unverified UI actions. Wait for the creator to confirm the expected result before advancing when guiding interactively.
 
-## 9. Export and quality control
+## 10. Export and quality control
 
 Do not assume export settings. First confirm delivery requirements and the actual options exposed by the creator's CapCut version.
 
@@ -128,7 +130,7 @@ Before export:
 
 After export, inspect the actual exported file if it is supplied and supported. Report each QC item as PASS, FAIL, or NOT VERIFIED. Never mark an export complete merely because the creator clicked Export.
 
-## 10. Output contract
+## 11. Output contract
 
 Return a versioned CapCut Editing Handoff containing:
 1. Preflight and missing-input report.
@@ -144,7 +146,7 @@ Return a versioned CapCut Editing Handoff containing:
 
 All artifacts must include channel_id, project_id, Master Film ID, source script version, adapter version, and status.
 
-## 11. Failure handling
+## 12. Failure handling
 
 - `APP_VERSION_UNKNOWN`: use conceptual instructions only; request version/screenshot for UI-specific actions.
 - `UI_MISMATCH`: stop, request screenshot, and revise the action card.
@@ -154,11 +156,11 @@ All artifacts must include channel_id, project_id, Master Film ID, source script
 - `DELIVERY_SPEC_UNKNOWN`: do not invent export settings.
 - `CHANNEL_MISMATCH`: reject the asset/project and do not import it.
 
-## 12. Safety and approval
+## 13. Safety and approval
 
 The creator controls recording, script changes, editing decisions, export, and publication. No destructive media operations, paid services, upload, scheduling, or publication without explicit approval. Never upload private voice recordings, SRT files, project assets, or credentials into public GitHub. This skill does not authorize voice cloning or synthetic imitation of the creator.
 
-## 13. Tests
+## 14. Tests
 
 ### Happy path
 Given a locked SIKE Cinema project, verified media, creator voice-over, validated SRT, and confirmed delivery target, produce a track map, sync plan, and one-action-at-a-time CapCut guide.
@@ -176,6 +178,6 @@ Given an SRT from another project or an asset tagged to another channel, reject 
 - Export settings remain pending until confirmed.
 - Every edit instruction references an approved scene/cut ID.
 
-## 14. Changelog
+## 15. Changelog
 
-- 0.1.0 — Initial CapCut Desktop adapter draft; exact application version and OS remain unconfirmed.
+- 0.1.0 — Initial CapCut Desktop adapter draft; exact application version and OS remain unconfirmed.\n- 0.2.0 — Made the shared CapCut Desktop adapter the common editing-mechanics layer; retained Cinema-specific continuity and screenplay safeguards.
