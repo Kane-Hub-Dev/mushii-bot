@@ -16,6 +16,24 @@ const {
 } = require('../lib/skill-registry');
 const { validateSkillRoute } = require('../lib/skill-route-validator');
 
+test('validates the committed native registry inventory', () => {
+  const registry = loadNativeSkillRegistry();
+  assert.equal(registry.ok, true, JSON.stringify(registry.errors, null, 2));
+  assert.equal(registry.summary.declaredCount, 48);
+  assert.equal(registry.summary.loadedCount, 48);
+
+  const counts = Object.fromEntries(['shared', 'sike-systems', 'sike-cinema', 'kane-decoding'].map(scope => [
+    scope,
+    registry.skills.filter(skill => skill.scope === scope).length
+  ]));
+  assert.deepEqual(counts, {
+    shared: 14,
+    'sike-systems': 11,
+    'sike-cinema': 14,
+    'kane-decoding': 9
+  });
+});
+
 function makeFixture(t) {
   const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mushii-native-skills-'));
   t.after(() => fs.rmSync(rootDir, { recursive: true, force: true }));
