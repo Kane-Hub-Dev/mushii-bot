@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.0.0",
+  "registry_status": "DRAFT",
+  "registry_purpose": "Index of MUSHII-native skill instruction files. This file does not load or execute skills.",
+  "indexed_branch": "feature/sike-cinema-editing-director",
+  "indexed_from_commit": "f3bbbe3b57d40c8c0e35b8eb991da190814e15dd",
+  "runtime_loader_status": "NOT_IMPLEMENTED",
+  "external_import_policy": "skills/external/** is excluded; imported references remain quarantined.",
+  "skill_count": 48,
+  "lifecycle_source_of_truth": "Each SKILL.md frontmatter. Never duplicate version/status here.",
+  "entries": [
+    {
+      "skill_id": "kane-decoding.2-5d-visual-director",
+      "path": "skills/kane-decoding/2-5d-visual-director/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.concept-explainer-architect",
+      "path": "skills/kane-decoding/concept-explainer-architect/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.finance-script-writer",
+      "path": "skills/kane-decoding/finance-script-writer/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.financial-claim-audit",
+      "path": "skills/kane-decoding/financial-claim-audit/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.financial-research-dossier",
+      "path": "skills/kane-decoding/financial-research-dossier/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.script-evaluator",
+      "path": "skills/kane-decoding/script-evaluator/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.srt-scene-adapter",
+      "path": "skills/kane-decoding/srt-scene-adapter/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.topic-scout",
+      "path": "skills/kane-decoding/topic-scout/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.truthful-finance-hook-craft",
+      "path": "skills/kane-decoding/truthful-finance-hook-craft/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.bilingual-script-review",
+      "path": "skills/shared/bilingual-script-review/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.capcut-desktop-adapter",
+      "path": "skills/shared/capcut-desktop-adapter/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.channel-isolation",
+      "path": "skills/shared/channel-isolation/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.creator-approval",
+      "path": "skills/shared/creator-approval/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.pdf-packager",
+      "path": "skills/shared/pdf-packager/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.scene-intelligence-engine",
+      "path": "skills/shared/scene-intelligence-engine/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.srt-to-scene-director",
+      "path": "skills/shared/srt-to-scene-director/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.visual-production-director",
+      "path": "skills/shared/visual-production-director/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.voiceover-srt-director",
+      "path": "skills/shared/voiceover-srt-director/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.capcut-desktop-adapter",
+      "path": "skills/sike-cinema/capcut-desktop-adapter/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.character-continuity-intelligence",
+      "path": "skills/sike-cinema/character-continuity-intelligence/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.cinematic-motion-director",
+      "path": "skills/sike-cinema/cinematic-motion-director/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.cinematic-sound-designer",
+      "path": "skills/sike-cinema/cinematic-sound-designer/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.cinematography-director",
+      "path": "skills/sike-cinema/cinematography-director/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.editing-director",
+      "path": "skills/sike-cinema/editing-director/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p01-screenplay-architect",
+      "path": "skills/sike-cinema/p01-screenplay-architect/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p02-forensic-script-audit",
+      "path": "skills/sike-cinema/p02-forensic-script-audit/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p03-final-master-lock",
+      "path": "skills/sike-cinema/p03-final-master-lock/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p04-reference-sheet-architect",
+      "path": "skills/sike-cinema/p04-reference-sheet-architect/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p05-film-director-continuity",
+      "path": "skills/sike-cinema/p05-film-director-continuity/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p06-google-flow-prompt-engineer",
+      "path": "skills/sike-cinema/p06-google-flow-prompt-engineer/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.p07-packaging-release-master",
+      "path": "skills/sike-cinema/p07-packaging-release-master/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-cinema.project-canon-manager",
+      "path": "skills/sike-cinema/project-canon-manager/SKILL.md",
+      "scope": "sike-cinema",
+      "channel": "sike-cinema",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.catalogue-audit",
+      "path": "skills/sike-systems/catalogue-audit/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.channel-intelligence",
+      "path": "skills/sike-systems/channel-intelligence/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.claim-audit",
+      "path": "skills/sike-systems/claim-audit/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.creator-voice",
+      "path": "skills/sike-systems/creator-voice/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.documentary-script-writer",
+      "path": "skills/sike-systems/documentary-script-writer/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.documentary-structure",
+      "path": "skills/sike-systems/documentary-structure/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.evidence-dossier",
+      "path": "skills/sike-systems/evidence-dossier/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.script-evaluator",
+      "path": "skills/sike-systems/script-evaluator/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.srt-scene-adapter",
+      "path": "skills/sike-systems/srt-scene-adapter/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.topic-scout",
+      "path": "skills/sike-systems/topic-scout/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "sike-systems.truthful-hook-craft",
+      "path": "skills/sike-systems/truthful-hook-craft/SKILL.md",
+      "scope": "sike-systems",
+      "channel": "sike-systems",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.skill-registry",
+      "path": "skills/shared/skill-registry/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.skill-router",
+      "path": "skills/shared/skill-router/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.creator-activity-director",
+      "path": "skills/shared/creator-activity-director/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.skill-evaluation-engine",
+      "path": "skills/shared/skill-evaluation-engine/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.project-progress-manager",
+      "path": "skills/shared/project-progress-manager/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    }
+  ]
+}
