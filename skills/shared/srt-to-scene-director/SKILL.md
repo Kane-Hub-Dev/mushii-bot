@@ -232,3 +232,7 @@ Use statuses: DRAFT, REVIEW, APPROVED, LOCKED, BLOCKED, NOT_VERIFIED.
 ## Changelog
 - 0.1.0 — Initial shared SRT-to-Scene workflow draft. Creator uses Gemini Flash TTS independently and returns the SRT to MUSHII.
 - 0.2.0 — Added required Scene Intelligence and Visual Production Director handoffs with distinct ownership of cue mapping, shot design, and section production.
+
+## Runtime implementation boundary
+
+The feature branch includes a deterministic SRT parser, private versioned project store, and owner-only WhatsApp SRT intake/status command. The runtime currently validates and preserves returned SRT files and can verify a saved version. Semantic AI scene grouping, provider routing, scene/shot prompt generation, and CapCut automation are not yet wired into that command. Do not describe an intake result as a completed scene blueprint.
