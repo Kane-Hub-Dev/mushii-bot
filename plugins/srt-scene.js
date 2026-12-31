@@ -3,6 +3,7 @@
 const { dlBuffer } = require('../lib/dlmedia');
 const { unwrapMessageContent } = require('../lib/message-utils');
 const { parseSrt, buildCueLevelDraftScenes, formatSrtTimestamp } = require('../lib/srt-scene-engine');
+const projectStore = require('../lib/srt-project-store');
 
 const MAX_SRT_BYTES = 2 * 1024 * 1024;
 const CHANNELS = Object.freeze(['sike-systems', 'sike-cinema', 'kane-decoding']);
@@ -15,7 +16,7 @@ const HELP = [
   '.srt kane-decoding project-id',
   '',
   'MUSHII checks timestamps, cue order, overlaps, gaps and empty captions.',
-  'The original upload is analysed in memory and is not saved to GitHub.',
+  'The original SRT is stored in the private server project workspace, never in GitHub.',
   '',
   'This intake creates a timing ledger only. Semantic scene grouping, visual prompts and CapCut instructions are separate production steps.',
   'Gemini Flash TTS remains creator-operated; MUSHII does not generate narration audio.'
@@ -67,7 +68,7 @@ function getDeclaredSize(document) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BYTES } = {}) {
+function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BYTES, saveSrt = projectStore.saveSrt } = {}) {
   return {
     commands: ['srt', 'srtplan', 'sceneplan'],
     description: 'Validate a creator-returned SRT file and prepare a cue timing ledger',
@@ -116,6 +117,12 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
       if (buffer.length > maxBytes) return reply('❌ SRT file exceeds the intake limit. No file was processed.');
 
       const parsed = parseSrt(decodeSrtBuffer(buffer));
+      let stored;
+      try {
+        stored = saveSrt({ channelId, projectId, fileName, buffer, validation: parsed });
+      } catch (error) {
+        return reply('❌ SRT validation finished, but private project storage failed: ' + (error.message || 'storage error') + '. The file was not marked as received; please resend after the issue is fixed.');
+      }
       const draftScenes = buildCueLevelDraftScenes(parsed.cues);
       const duration = parsed.summary.timedCueCount
         ? formatSrtTimestamp(parsed.summary.totalSpanMs)
@@ -132,7 +139,8 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
         '*Subtitle span:* ' + duration,
         '*Errors:* ' + parsed.errors.length,
         '*Warnings:* ' + parsed.warnings.length,
-        '*Storage:* Analysed in memory; original file not saved.',
+        '*Private SRT version:* ' + stored.version,
+        '*Storage:* Saved to private server project data; excluded from GitHub.',
         ''
       ];
 
@@ -153,7 +161,7 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
           'SRT timestamps are planning references only. Audio waveform synchronization remains NOT VERIFIED unless the actual audio is also supplied and inspected.'
         );
       } else {
-        lines.push('Correct the SRT and send the revised file. The original upload was not modified.');
+        lines.push('The original upload remains preserved as ' + stored.version + '. Correct the source and send a new version; MUSHII will not overwrite this file.');
       }
       return reply(lines.join('\n'));
     }
