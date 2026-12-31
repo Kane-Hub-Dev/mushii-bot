@@ -52,6 +52,14 @@ function decodeSrtBuffer(buffer) {
   return buffer.toString('utf8');
 }
 
+function sanitizeFileName(value) {
+  return String(value || 'unnamed.srt')
+    .replace(/[\\u0000-\\u001f\\u007f]/g, '')
+    .replace(/[\\u202a-\\u202e\\u2066-\\u2069]/g, '')
+    .slice(0, 100)
+    .trim() || 'unnamed.srt';
+}
+
 function getDeclaredSize(document) {
   const value = document?.fileLength;
   if (value && typeof value.toNumber === 'function') return value.toNumber();
@@ -87,7 +95,7 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
       const document = getDocumentMessage(message);
       if (!document) return reply('📎 Attach an .srt document with the command caption, or reply to an uploaded SRT document with .srt ' + channelId + ' ' + projectId + '.');
 
-      const fileName = String(document.fileName || document.filename || '');
+      const fileName = sanitizeFileName(document.fileName || document.filename);
       const mimeType = String(document.mimetype || '').toLowerCase();
       if (!/\.srt$/i.test(fileName) && !/subrip|subrip\+xml/i.test(mimeType)) {
         return reply('❌ This does not look like an SRT file. Please send a document ending in .srt.');
@@ -153,5 +161,5 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
 }
 
 const plugin = createSrtScenePlugin();
-plugin.__test = { HELP, MAX_SRT_BYTES, CHANNELS, getDocumentMessage, decodeSrtBuffer, createSrtScenePlugin };
+plugin.__test = { HELP, MAX_SRT_BYTES, CHANNELS, getDocumentMessage, decodeSrtBuffer, sanitizeFileName, createSrtScenePlugin };
 module.exports = plugin;
