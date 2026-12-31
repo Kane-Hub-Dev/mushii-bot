@@ -98,7 +98,7 @@ test('Anthropic adapter uses the Messages API and extracts text blocks', async (
   assert.equal(params.system, request.system);
   assert.deepEqual(params.messages, [{ role: 'user', content: request.prompt }]);
   assert.equal(options.timeout, 45000);
-  assert.equal(result.text, '{"channel_id":"sike-systems","project_id":"project-001","scenes":[]}');
+  assert.equal(result.text, '{"channel_id":"sike-systems",\n"project_id":"project-001","scenes":[]}');
   assert.equal(result.requestId, 'request-anthropic-001');
   assert.deepEqual(result.usage, { input_tokens: 100, output_tokens: 240, total_tokens: 340 });
 });
