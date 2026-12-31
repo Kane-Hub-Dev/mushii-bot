@@ -1,6 +1,6 @@
 ---
 name: sike-cinema-editing-director
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 channel: sike-cinema
 language: English production instructions with Kinyarwanda explanations when requested
