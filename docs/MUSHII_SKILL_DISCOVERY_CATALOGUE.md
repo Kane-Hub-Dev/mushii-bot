@@ -101,7 +101,7 @@ SIKE Systems and KANE DECODING scene adapters use the shared CapCut Desktop adap
 - `tests/srt-project-store.test.js`
 - `tests/srt-scene-plugin.test.js`
 
-Focused test status: 30 tests passed in a local Node 22 test run. The media downloader is dependency-injected in the plugin tests; live WhatsApp/Baileys download and deployed runtime behavior are not verified. The plugin is on the feature branch only.
+Focused SRT parser/store/plugin test status: 31 tests passed in a local Node 22 run. The additional 15 Scene Intelligence contract tests are committed but not yet executed. The media downloader is dependency-injected in the plugin tests; live WhatsApp/Baileys download and deployed runtime behavior are not verified. The plugin is on the feature branch only.
 
 ## Structured Scene Intelligence runtime contract (feature branch)
 
