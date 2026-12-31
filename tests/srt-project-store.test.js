@@ -114,3 +114,37 @@ test('caps version history to protect project storage from unlimited uploads', (
     buffer: Buffer.from('excess')
   }), /maximum of 50 stored SRT versions/);
 });
+
+
+test('rejects a symlinked narration directory and symlinked stored SRT files', () => {
+  const root = makeTempRoot();
+  const outside = makeTempRoot();
+  const store = createSrtProjectStore({ root });
+  const projectDir = path.join(root, 'sike-systems', 'project-001');
+  fs.mkdirSync(projectDir, { recursive: true });
+  fs.symlinkSync(outside, path.join(projectDir, 'narration'), 'dir');
+  assert.throws(() => store.saveSrt({
+    channelId: 'sike-systems',
+    projectId: 'project-001',
+    fileName: 'voice.srt',
+    buffer: Buffer.from('payload')
+  }), /real directory inside this project/);
+
+  const safeRoot = makeTempRoot();
+  const safeStore = createSrtProjectStore({ root: safeRoot });
+  safeStore.saveSrt({
+    channelId: 'sike-systems',
+    projectId: 'project-002',
+    fileName: 'voice.srt',
+    buffer: Buffer.from('safe payload')
+  });
+  const narrationDir = path.join(safeRoot, 'sike-systems', 'project-002', 'narration');
+  const storedPath = path.join(narrationDir, 'srt_received_v001.srt');
+  fs.unlinkSync(storedPath);
+  fs.symlinkSync(path.join(outside, 'outside.srt'), storedPath, 'file');
+  fs.writeFileSync(path.join(outside, 'outside.srt'), 'outside payload');
+  assert.throws(() => safeStore.readSrt({
+    channelId: 'sike-systems',
+    projectId: 'project-002'
+  }), /regular file/);
+});
