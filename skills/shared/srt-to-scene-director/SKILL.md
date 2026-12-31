@@ -1,6 +1,6 @@
 ---
 name: srt-to-scene-director
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 scope: shared
 ---
@@ -115,6 +115,10 @@ For every scene, specify:
 - verification notes, risks, and creator approval state.
 
 Scene timing must be traceable to SRT cues. If a scene needs a hold, silence, or visual-only interval not represented by cues, label it as a proposed editorial extension and ask for approval; do not fabricate narration timestamps.
+
+### Stage 5B — Scene Intelligence handoff
+
+After cue-to-scene mapping, invoke `skills/shared/scene-intelligence-engine/SKILL.md` to determine the visual job of each narration beat, select an appropriate visual representation and production method, break scenes into shot cards, prepare prompts/specifications, and record continuity references and production risks. The scene blueprint remains the timing/provenance input; the Scene Intelligence Engine must preserve cue IDs and source timecodes. The downstream `skills/shared/visual-production-director/SKILL.md` organizes the approved shot plan into production sections and manages asset review and CapCut handoff. Do not make SRT-to-Scene Director, Scene Intelligence Engine, and Visual Production Director competing sources of truth: SRT mapping owns cue/scene traceability, Scene Intelligence owns visual reasoning and shot design, and Visual Production Director owns section-level production orchestration.
 
 ### Stage 6 — Channel-specific visual logic
 Load only the active channel profile and its approved project materials.
