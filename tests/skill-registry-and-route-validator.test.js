@@ -81,6 +81,18 @@ test('loads the native manifest and derives lifecycle metadata from SKILL.md', t
   assert.deepEqual(resolveSkillById(registry, 'sike-systems.research').requires, ['shared.core']);
 });
 
+test('derives a channel skill scope from its native path when frontmatter omits scope', t => {
+  const { rootDir, manifest } = makeFixture(t);
+  const relativePath = manifest.entries[1].path;
+  const absolutePath = path.join(rootDir, ...relativePath.split('/'));
+  const original = fs.readFileSync(absolutePath, 'utf8');
+  fs.writeFileSync(absolutePath, original.replace('scope: sike-systems\\n', ''), 'utf8');
+
+  const registry = validateNativeSkillRegistry({ rootDir, manifest });
+  assert.equal(registry.ok, true);
+  assert.equal(resolveSkillById(registry, 'sike-systems.research').scope, 'sike-systems');
+});
+
 test('lists shared skills with the selected channel and excludes other channels', t => {
   const { registry } = makeFixture(t);
   const systems = listSkillsForChannel(registry, 'sike-systems').map(skill => skill.skillId);
