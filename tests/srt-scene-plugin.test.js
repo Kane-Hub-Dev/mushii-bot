@@ -1,13 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {
-  getDocumentMessage,
-  decodeSrtBuffer,
-  sanitizeFileName,
-  createSrtScenePlugin,
-  MAX_SRT_BYTES
-} = require('../plugins/srt-scene');
+const pluginModule = require('../plugins/srt-scene');
+const { getDocumentMessage, decodeSrtBuffer, sanitizeFileName, createSrtScenePlugin, MAX_SRT_BYTES } = pluginModule.__test;
 
 const SAMPLE_SRT = [
   '1',
