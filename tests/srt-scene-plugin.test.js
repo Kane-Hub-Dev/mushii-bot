@@ -75,7 +75,7 @@ test('shows usage when channel or project identity is missing', async () => {
   assert.match(response, /MUSHII SRT INTAKE/);
 });
 
-test('validates an uploaded SRT and reports cue timing without storing it', async () => {
+test('validates an uploaded SRT and reports its private project version', async () => {
   let downloaded = 0, saved = null, response = '';
   const doc = {
     fileName: 'voice.srt',
@@ -150,17 +150,20 @@ test('rejects an unknown channel before media download', async () => {
   assert.match(response, /Unknown channel_id/);
 });
 
-test('reports malformed SRT and preserves the uploaded source', async () => {
-  let response = '';
+test('reports malformed SRT and preserves it as a versioned private source', async () => {
+  let response = '', saved = null;
   const plugin = createSrtScenePlugin({
-    downloadBuffer: async () => Buffer.from('1\nnot-a-time --> wrong\n')
+    downloadBuffer: async () => Buffer.from('1\\nnot-a-time --> wrong\\n'),
+    saveSrt: payload => { saved = payload; return { version: 'v001' }; }
   });
   await plugin.run({}, makeMessage({ fileName: 'broken.srt', mimetype: 'text/plain' }), ['sike-cinema', 'film-001'], {
     jid: 'owner@s.whatsapp.net',
     reply: async text => { response = text; }
   });
+  assert.equal(saved.channelId, 'sike-cinema');
+  assert.equal(saved.projectId, 'film-001');
+  assert.equal(saved.validation.valid, false);
   assert.match(response, /SRT needs correction/);
   assert.match(response, /MISSING_TIMESTAMP_LINE|MALFORMED_TIMESTAMP_LINE|INVALID_START_TIMESTAMP/);
-  assert.equal(saved.validation.valid, false);
   assert.match(response, /preserved as v001/i);
 });
