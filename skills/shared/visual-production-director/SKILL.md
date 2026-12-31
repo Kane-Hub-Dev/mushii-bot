@@ -15,7 +15,7 @@ channels:
 
 Consume the approved scene-intelligence matrix and turn each section's shot plan into a section-by-section visual production package using Blender Python, AI video generation, approved still/reference assets, and the creator's selected editor. Guide the creator from the first section through the final section of the video, completing and checking one section before advancing.
 
-This is a shared orchestration skill. It does not merge channel identities or private project context. It delegates final editing instructions to the relevant editor adapter (currently CapCut Desktop for the creator) and uses the shared channel-isolation rules.
+This is a shared orchestration skill. It does not merge channel identities or private project context. It delegates final editing instructions to `skills/shared/capcut-desktop-adapter/SKILL.md` (CapCut Desktop for the creator) and uses the shared channel-isolation rules.
 
 ## 2. Core operating principle: section-by-section, end-to-end
 
@@ -292,4 +292,4 @@ For the whole project, maintain:
 ## 18. Changelog
 
 - 0.1.0 — Initial shared section-by-section visual production director draft.
-- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers. Matching project/script/SRT versions are reused rather than redundantly re-analyzed.
+- 0.2.0 — Added Scene Intelligence Engine as the required upstream visual reasoning layer and expanded the output package to include cue-traced scene matrices, shot cards, and continuity/progress ledgers. Matching project/script/SRT versions are reused rather than redundantly re-analyzed.\n- 0.3.0 — Standardized the editing handoff on the shared, channel-isolated CapCut Desktop adapter.
