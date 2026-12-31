@@ -60,3 +60,6 @@ Prepare a CapCut Desktop scene/timeline plan with narration, captions, graphics,
 - Every SRT cue maps to a scene or has an explained disposition.
 - Audio sync is NOT VERIFIED unless actual audio is supplied and inspected.
 - Creator approval is required before locking the scene blueprint.
+
+## Changelog
+- 0.2.0 — Added Scene Intelligence and shared CapCut Desktop handoffs for source-backed finance education visuals.
