@@ -77,6 +77,7 @@ function baseInput() {
     deliverableId: 'video-001',
     scriptVersion: 'script-v03',
     srtVersion: 'v001',
+    projectContextVersion: 'context-v002',
     cues,
     approvedScriptText: cues.map(cue => cue.text).join(' '),
     evidenceReferences: ['EV-01']
