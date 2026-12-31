@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mushii.local/schemas/native-skills-registry.schema.json",
+  "title": "MUSHII Native Skill Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_status",
+    "registry_purpose",
+    "indexed_branch",
+    "runtime_loader_status",
+    "external_import_policy",
+    "skill_count",
+    "lifecycle_source_of_truth",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "registry_status": {
+      "enum": [
+        "DRAFT",
+        "VALIDATED"
+      ]
+    },
+    "registry_purpose": {
+      "type": "string"
+    },
+    "indexed_branch": {
+      "type": "string"
+    },
+    "indexed_from_commit": {
+      "type": "string"
+    },
+    "runtime_loader_status": {
+      "enum": [
+        "NOT_IMPLEMENTED",
+        "IMPLEMENTED_NOT_ENABLED",
+        "ENABLED"
+      ]
+    },
+    "external_import_policy": {
+      "type": "string"
+    },
+    "skill_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lifecycle_source_of_truth": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "skill_id",
+          "path",
+          "scope",
+          "channel",
+          "metadata_source"
+        ],
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^skills/(shared|sike-systems|sike-cinema|kane-decoding)/.+/SKILL\\.md$"
+          },
+          "scope": {
+            "enum": [
+              "shared",
+              "sike-systems",
+              "sike-cinema",
+              "kane-decoding"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "shared",
+              "sike-systems",
+              "sike-cinema",
+              "kane-decoding"
+            ]
+          },
+          "metadata_source": {
+            "const": "SKILL.md frontmatter"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
