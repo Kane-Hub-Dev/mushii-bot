@@ -52,7 +52,7 @@ Each scene must include:
 Flag unsupported data, stale data presented as current, misleading axes or comparisons, unlabeled hypothetical values, implied guarantees, and visuals that turn education into personalized advice.
 
 ## Editing handoff
-Prepare a CapCut Desktop scene/timeline plan with narration, captions, graphics, SFX, ambience, and music kept as separate logical layers. Do not assume exact CapCut controls while the installed version remains unknown.
+Prepare a CapCut Desktop scene/timeline plan with narration, captions, graphics, SFX, ambience, and music kept as separate logical layers, following `skills/shared/capcut-desktop-adapter/SKILL.md` for shared editing mechanics. Do not assume exact CapCut controls while the installed version remains unknown.
 
 ## Acceptance
 - Every factual figure is source-backed and date-stamped where relevant.
