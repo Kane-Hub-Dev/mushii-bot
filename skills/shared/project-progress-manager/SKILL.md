@@ -1,6 +1,6 @@
 ---
 name: mushii-project-progress-manager
-version: 0.1.0
+version: 0.2.0
 status: DRAFT
 scope: shared
 description: Maintain project milestones, dependency states, approvals, blockers, change history and reliable pause/resume checkpoints across MUSHII channels.
@@ -41,7 +41,7 @@ Project status:
 
 Activity status:
 - NOT_STARTED;
-- READY;
+- READY (derived readiness, not a stored completion state);
 - IN_PROGRESS;
 - WAITING_FOR_CREATOR;
 - BLOCKED;
@@ -56,10 +56,14 @@ Artifact status:
 - REVIEW;
 - APPROVED;
 - LOCKED;
-- SUPERSEDED;
 - REJECTED.
 
-Do not conflate activity completion with artifact approval or project completion.
+Verification check status:
+- UNVERIFIED;
+- FAILED;
+- VERIFIED.
+
+Do not conflate activity completion with artifact approval, QC verification or project completion.
 
 ## Progress procedure
 
@@ -73,6 +77,40 @@ Do not conflate activity completion with artifact approval or project completion
 8. Record blockers with owner, impact, next action and condition for resolution.
 9. Support PAUSE and RESUME without losing IDs, versions, decisions or next activity.
 10. Complete the project only after all required stages, approvals and final QA evidence meet the workflow's definition of done.
+
+## Persistent storage contract
+
+The isolated Node implementation is `lib/studio-progress-store.js`. It uses the existing private project root and stores data under:
+
+`data/private/studio-projects/{channel_id}/{project_id}/progress/`
+
+Each mutation writes a new immutable snapshot (`progress_v001.json`, `progress_v002.json`, etc.) plus metadata containing the SHA-256 digest. Older snapshots are retained. Directories use owner-only permissions (0700) and files use 0600. Writes use a temporary file and atomic rename; a project lock prevents concurrent write collisions.
+
+Create an isolated store in tests or a runtime adapter:
+
+```js
+const { createProjectProgressStore } = require('./lib/studio-progress-store');
+const progress = createProjectProgressStore();
+```
+
+Core operations:
+
+- `createProject({ channelId, projectId, title, requestedOutcome, workflowId, workflowVersion, route, timezone, activities })`
+- `readProject({ channelId, projectId, version? })`
+- `updateActivityStatus({ channelId, projectId, activityId, status, evidence, reason })`
+- `registerArtifact({ channelId, projectId, artifactId, version, kind, title, dependsOn })`
+- `decideArtifact({ channelId, projectId, actor: 'creator', artifactId, version, decisionId, decision, response, evidence })`
+- `lockArtifact({ channelId, projectId, actor: 'creator', artifactId, version })`
+- `updateActivityApprovalRequirements({ channelId, projectId, activityId, approvalRequirements })`
+- `resolveStaleItem({ channelId, projectId, actor: 'creator', staleItemId, evidence, reason })`
+- `addVerificationCheck(...) and recordVerificationResult(...)`
+- `addBlocker(...) and resolveBlocker(...)`
+- `pauseProject(...) and resumeProject(...)`
+- `completeProject({ channelId, projectId, actor: 'creator', finalQcEvidence, releaseDecision: 'APPROVE_RELEASE' })`
+
+The store returns the new snapshot, storage metadata and a derived summary. Completion requires evidence; optional activities can be skipped only when no downstream activity depends on them. Creator decisions must target an exact artifact ID/version. A new source artifact version records stale downstream artifacts and activity approval gates. Revalidation requires creator evidence.
+
+A project can only be marked COMPLETED after required activities, required verification checks, blockers and stale items are resolved, final QC evidence is recorded, and the creator explicitly approves the release decision. This is a project-state decision only: the store never publishes or uploads anything.
 
 ## Milestones
 
@@ -91,8 +129,9 @@ Show counts transparently:
 - blocked activities;
 - waiting-for-creator activities;
 - optional skipped activities;
-- unverified checks;
-- approval gates remaining.
+- required verification checks still unverified;
+- approval gates remaining;
+- open stale/revalidation items.
 
 Do not report a percentage that implies quality or readiness. If a progress percentage is requested, state that it measures activity completion only, not quality.
 
@@ -109,20 +148,6 @@ Record:
 
 Never overwrite an approved/locked artifact; create a new version and mark previous downstream checks stale where needed.
 
-## Required outputs
-
-Use `templates/project-progress-template.md`. Include:
-- project/channel identity;
-- project status and current stage;
-- route and artifact versions;
-- milestone ledger;
-- earliest next activity;
-- blockers and their resolution conditions;
-- waiting-for-creator decisions;
-- stale/revalidation items;
-- pause/resume checkpoint;
-- completion/definition-of-done evidence.
-
 ## Boundaries
 
 - No false completion claims.
@@ -130,6 +155,8 @@ Use `templates/project-progress-template.md`. Include:
 - No publishing, upload, spend, merge or deploy.
 - No change of channel/project identity without creator-approved new project.
 - No clearing a blocker by deleting or hiding a failed artifact.
+- Do not mark an activity complete merely because instructions were sent.
+- Do not use the project-state store as proof that media was actually rendered, uploaded or published.
 - No background/asynchronous work promise; progress updates describe work actually completed in the current session or verified connected automation.
 
 ## Acceptance tests
@@ -138,10 +165,13 @@ Use `templates/project-progress-template.md`. Include:
 2. A creator approval unlocks only dependent stages for that exact artifact/version.
 3. A changed script marks dependent claim audit/scene plans stale as defined by the route.
 4. A paused project resumes at its saved activity.
-5. Blockers identify a condition for resolution.
+5. Blockers identify a condition for resolution and need evidence to close.
 6. Project completion requires final QC and creator release decision when applicable.
 7. Cross-channel project data never appears in the wrong progress record.
+8. Required verification checks remain visible until evidence is recorded.
+9. A locked artifact version cannot be overwritten.
 
 ## Changelog
 
+- 0.2.0 — Added isolated project-scoped snapshot storage, activity/artifact/decision/check/blocker APIs, integrity checks, and pause/resume support. Runtime integration remains DRAFT.
 - 0.1.0 — Initial milestone, dependency, blocker and pause/resume manager.
