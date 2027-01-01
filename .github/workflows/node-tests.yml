@@ -25,6 +25,9 @@ jobs:
       - name: Run dependency-free skill registry tests
         run: node --test tests/skill-registry-and-route-validator.test.js
 
+      - name: Run dependency-free studio progress store tests
+        run: node --test tests/studio-progress-store.test.js
+
       - name: Install dependencies
         run: npm ci
 
