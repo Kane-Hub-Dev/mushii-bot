@@ -1,7 +1,7 @@
 # MUSHII Skill Orchestration Architecture
 
-Status: DRAFT — registry and route-validation libraries are implemented in isolation; production runtime integration is not connected.
-Date: 2026-12-31
+Status: DRAFT — registry, route validation and project-progress storage libraries are implemented in isolation; production runtime integration is not connected.
+Date: 2027-01-01
 Branch: `feature/sike-cinema-editing-director`
 
 ## Goal
@@ -20,7 +20,7 @@ The creator should request an outcome in natural language, not choose internal S
 | Skill Router | `skills/shared/skill-router/SKILL.md` | Validate a minimal channel-safe workflow route | DRAFT instruction |
 | Creator Activity Director | `skills/shared/creator-activity-director/SKILL.md` | Present one action/review at a time | DRAFT instruction |
 | Skill Evaluation Engine | `skills/shared/skill-evaluation-engine/SKILL.md` | Evaluate exact skill versions | DRAFT instruction |
-| Project Progress Manager | `skills/shared/project-progress-manager/SKILL.md` | Track stages, dependencies and resume checkpoints | DRAFT instruction |
+| Project Progress Manager | `skills/shared/project-progress-manager/SKILL.md` + `lib/studio-progress-store.js` | Track stages, artifacts, evidence, approvals, blockers and resume checkpoints | Storage library implemented and locally tested; manager remains DRAFT and is not runtime-connected |
 
 ## Intended request lifecycle
 
@@ -85,6 +85,20 @@ Sending instructions is not completion. “Looks good” without a target artifa
 ### Evaluation
 Document review, scenario testing, deterministic runtime tests and live integration checks are separate evaluation types. Mocked provider tests are labelled MOCKED. A file-format review is not a runtime test. No evaluation engine may self-approve or self-enable a skill.
 
+### Persistent project progress
+The isolated storage library is `lib/studio-progress-store.js`. It stores immutable, versioned snapshots inside the existing private per-channel/per-project workspace. The associated metadata has SHA-256 integrity verification; writes use restrictive permissions, atomic rename and a per-project lock.
+
+The library records:
+- ordered activity dependencies and evidence-backed completion;
+- exact artifact versions and creator decisions;
+- approval gates tied to those exact artifact versions;
+- stale downstream artifacts and activity gates when a source version changes;
+- verification checks, blockers and their evidence-backed resolution;
+- pause/resume checkpoints and an append-only change history;
+- a final project completion state only after required work, checks, final QC and creator release approval.
+
+The API is covered by `tests/studio-progress-store.test.js`. The focused tests run before `npm ci` in the MUSHII Node workflow, so the storage checks do not depend on the existing lockfile install. The module is not yet called by WhatsApp or the studio runtime.
+
 ### Progress
 Activity, artifact and project status are different state machines. Completion counts are not quality scores. Changed upstream artifacts invalidate dependent checks where applicable. Pause/resume preserves project IDs, artifact versions, decisions and the next pending activity.
 
@@ -101,7 +115,9 @@ These are workflow designs, not automatic runtime dispatch. Stage-specific permi
 - Five orchestration SKILL.md contracts.
 - A read-only Node registry loader that derives lifecycle metadata from the source SKILL.md frontmatter and validates native paths.
 - A deterministic route validator for channel scope, prerequisites, lifecycle state and exact runtime version confirmation.
-- Focused `node:test` coverage for registry and route validation cases.
+- A private, project-scoped progress store with immutable snapshots, SHA-256 metadata, atomic writes and safe directory/file permissions.
+- Activity dependency and evidence tracking, exact-version artifact approvals, stale dependency records, verification checks, blockers and pause/resume APIs.
+- Focused `node:test` coverage for registry/route validation and 13 project-progress cases.
 - A machine-readable native manifest with 48 indexed SKILL.md paths.
 - A JSON Schema for the manifest.
 - Reusable workflow, activity, evaluation and project-progress templates.
@@ -110,21 +126,20 @@ These are workflow designs, not automatic runtime dispatch. Stage-specific permi
 
 ## What is not yet present
 
-- No production WhatsApp or studio runtime path invokes the read-only registry library yet.
+- No production WhatsApp or studio runtime path invokes the registry or progress libraries.
 - No WhatsApp command or natural-language intent handler invokes the Skill Router.
-- No persistent activity/progress store is connected to these contracts.
 - No creator approval event handler is integrated with the activity state model.
 - No automated evaluation runner loads and tests SKILL.md instructions.
-- The focused Node test file is authored; it still needs an actual test-run result. Registry schema validation and CI validation remain pending.
+- The new progress-store tests passed in the local Node 22 test environment; the repository Actions run is still required to verify the committed implementation against the real project-store dependency.
+- The full bot test suite still runs after `npm ci`; any existing package-lock mismatch can block that later stage even if the dependency-free focused tests pass.
 - No skills have been automatically changed to TESTED, APPROVED or ENABLED.
 
 ## Remaining implementation sequence
 
-1. Run the focused registry/route tests and validate the JSON Schema against the live manifest.
-2. Add private project-scoped activity/progress storage with versioning and safe-write rules.
-3. Connect the owner-only WhatsApp interaction layer to one activity at a time.
-4. Add evaluation execution/report persistence after tests and fixtures exist.
-5. Run exact-version tests in CI and obtain creator approval before any production enablement.
+1. Verify the committed focused tests in GitHub Actions and resolve any failures.
+2. Connect the owner-only WhatsApp interaction layer to one activity at a time, with creator decisions bound to exact artifact versions.
+3. Add evaluation execution/report persistence after tests and fixtures exist.
+4. Run exact-version tests in CI and obtain creator approval before any production enablement.
 
 ## Definition of done for the orchestration layer
 
