@@ -22,7 +22,9 @@ function makeHarness() {
     async query(sql, values) {
       calls.push({ scope: 'pool', sql, values });
       if (String(sql).includes('SELECT token_hash, csrf_hash FROM mushii_studio_sessions')) {
-        return { rows: [{ token_hash: digest('owner-session'), csrf_hash: digest('csrf-token') }] };
+        return values && values[0] === digest('owner-session') && values[1] === 'primary-owner'
+          ? { rows: [{ token_hash: digest('owner-session'), csrf_hash: digest('csrf-token') }] }
+          : { rows: [] };
       }
       return { rows: [] };
     },
