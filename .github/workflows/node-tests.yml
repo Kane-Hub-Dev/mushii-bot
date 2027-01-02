@@ -46,6 +46,9 @@ jobs:
       - name: Run dependency-free research source validation tests
         run: node --test tests/studio-research.test.js
 
+      - name: Run dependency-free channel-aware idea tests
+        run: node --test tests/studio-ideas.test.js tests/studio-ideas-ui.test.js
+
       - name: Run private Studio production API authorization tests
         run: node --test tests/studio-production-web.test.js
 
@@ -56,7 +59,7 @@ jobs:
         run: node --test tests/studio-production-ui.test.js
 
       - name: Check Studio production server and API syntax
-        run: node --check lib/studio-srt.js && node --check lib/studio-transcript-audit.js && node --check lib/studio-audio-storage.js && node --check lib/studio-research.js && node --check lib/studio-production-web.js && node --check studio-server.js
+        run: node --check lib/studio-srt.js && node --check lib/studio-transcript-audit.js && node --check lib/studio-audio-storage.js && node --check lib/studio-research.js && node --check lib/studio-ideas.js && node --check lib/studio-production-web.js && node --check studio-server.js
 
       - name: Check standalone Studio server syntax
         run: node --check studio-server.js
