@@ -14,6 +14,9 @@ test('private Production Room browser script parses and uses only the same-origi
   assert.match(html, /\/projects\/' \+ encodeURIComponent\(projectId\) \+ '\/srt/);
   assert.match(html, /CapCut Desktop/);
   assert.match(html, /Gemini Flash TTS/);
+  assert.match(html, /Script Studio/);
+  assert.match(html, /Lock approved script/);
+  assert.match(html, /newScriptRevision/);
   assert.match(html, /kane-decoding/);
   new vm.Script(scripts[0][1], { filename: 'smm/production.html:inline-script' });
 });
