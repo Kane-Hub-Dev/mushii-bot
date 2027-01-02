@@ -118,3 +118,10 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 ## Deployment boundary
 
 The branch is code-only. No environment variables have been created, no PostgreSQL instance has been provisioned, no worker has been started, no domain records have been changed and no production deployment has been performed. Complete security review and testing before hosting or DNS work.
+
+
+## Focused Studio verification
+
+- `npm run studio:syntax` checks the standalone Studio server and production API entry files.
+- `npm run test:studio:focused` runs the Studio owner-auth, browser-shell, SRT, transcript-audit, private audio-storage and production API tests.
+- The `Sync feature branch npm lockfile` workflow regenerates and commits package-lock.json when package.json or package-lock.json changes on this feature branch. It does not deploy the application.
