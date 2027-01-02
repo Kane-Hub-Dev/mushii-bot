@@ -11,7 +11,7 @@ const { createStudioProductionRouter } = require('../lib/studio-production-web')
 function digest(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
-function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT', storageDir = '' } = {}) {
+function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT', storageDir = '', ideaStatus = 'SELECTED' } = {}) {
   const routes = {};
   const router = {
     use() {},
@@ -29,12 +29,37 @@ function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT', stora
           ? { rows: [{ token_hash: digest('owner-session'), csrf_hash: digest('csrf-token') }] }
           : { rows: [] };
       }
+      if (String(sql).includes('FROM mushii_studio_ideas WHERE owner_id=$1')) return { rows: [] };
       return { rows: [] };
     },
     async connect() {
       return {
         async query(sql, values) {
           calls.push({ scope: 'transaction', sql, values });
+
+          if (String(sql).includes('SELECT idea_id,channel_id,title,premise,hook,audience_value,format,status,project_id FROM mushii_studio_ideas')) {
+            return { rows: [{
+              idea_id:values[0],channel_id:'sike-systems',title:'How ports work',
+              premise:'Explain port operations and global supply chains.',
+              hook:'The world economy starts at the port.',
+              audience_value:'Show a hidden infrastructure system.',
+              format:'DOCUMENTARY',status:ideaStatus,project_id:null
+            }] };
+          }
+          if (String(sql).includes('INSERT INTO mushii_studio_ideas')) {
+            return { rows: [{
+              idea_id:values[0],channel_id:values[2],title:values[3],premise:values[4],
+              hook:values[5],audience_value:values[6],format:values[7],
+              status:'INBOX',project_id:null,created_at:'2027-01-02T00:00:00.000Z'
+            }] };
+          }
+          if (String(sql).includes('INSERT INTO mushii_studio_projects')) {
+            return { rows: [{
+              project_id:values[0],channel_id:values[2],title:values[3],description:values[4],
+              status:'INTAKE',priority:'NORMAL',current_stage:'RESEARCH',
+              target_date:null,created_at:'2027-01-02T00:00:00.000Z'
+            }] };
+          }
           if (String(sql).includes('SELECT project_id,channel_id FROM mushii_studio_projects')) {
             return { rows: [{ project_id: '123e4567-e89b-42d3-a456-426614174000', channel_id: 'sike-systems' }] };
           }
@@ -316,4 +341,58 @@ test('research source API refuses unsafe links before creating a record', async 
   assert.equal(res.statusCode, 400);
   assert.match(res.payload.error, /HTTP or HTTPS/);
   assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_research_sources')), false);
+});
+
+
+test('Idea board saves channel-aware ideas into the private inbox', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /ideas'];
+  const req = h.request();
+  req.body = {
+    channelId:'kane-decoding',
+    title:'How compound interest compounds',
+    premise:'Explain the difference between simple and compound interest.',
+    hook:'A small percentage can have a large effect over time.',
+    audienceValue:'Give viewers a clear flat 2D visual explanation.'
+  };
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.idea.channel_id, 'kane-decoding');
+  assert.equal(res.payload.idea.format, 'FLAT_2D_EXPLAINER');
+  assert.equal(res.payload.idea.status, 'INBOX');
+  assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_ideas')));
+});
+
+test('idea promotion refuses to create a project before owner selection', async () => {
+  const h = makeHarness({ ideaStatus:'SHORTLISTED' });
+  const handlers = h.routes['POST /ideas/:ideaId/create-project'];
+  const req = h.request();
+  req.params = { ideaId:'123e4567-e89b-42d3-a456-426614174099' };
+  req.body = {};
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 409);
+  assert.match(res.payload.error, /SELECTED/);
+  assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_projects')), false);
+});
+
+test('only an owner-selected idea can create its linked project', async () => {
+  const h = makeHarness({ ideaStatus:'SELECTED' });
+  const handlers = h.routes['POST /ideas/:ideaId/create-project'];
+  const req = h.request();
+  req.params = { ideaId:'123e4567-e89b-42d3-a456-426614174099' };
+  req.body = {};
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.project.current_stage, 'RESEARCH');
+  assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_projects')));
+  assert.ok(h.calls.some(call => call.values && call.values.includes('PROJECT_CREATED_FROM_IDEA')));
 });
