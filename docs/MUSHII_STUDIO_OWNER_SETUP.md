@@ -32,6 +32,7 @@ Configure these values in the chosen hosting provider's private environment sett
 - NODE_ENV=production — enables the Secure cookie attribute and blocks owner sign-in unless Express recognizes the request as HTTPS.
 - DATABASE_SSL — SSL verification is enabled by default; use DATABASE_SSL=disable only for a trusted local PostgreSQL instance without TLS.
 - STUDIO_PORT (optional) — standalone web service port; otherwise the server uses PORT or 3000.
+- STUDIO_STORAGE_DIR — required for narration audio uploads; configure this as a private persistent mounted volume outside the application repository and public website directory. The service refuses audio upload when this is unset or points inside the app tree.
 - STUDIO_TRUST_PROXY=1 — set only when the hosting provider terminates TLS at a trusted reverse proxy that overwrites forwarded-protocol headers. This enables Express to recognize the HTTPS request. Never enable it behind an untrusted proxy.
 
 Do not put any of these values in frontend code, GitHub commits, public build variables or client-side configuration.
@@ -67,6 +68,7 @@ On first Studio API use, the backend creates:
 - mushii_studio_scripts
 - mushii_studio_srt_documents
 - mushii_studio_transcript_audits
+- mushii_studio_audio_assets
 - mushii_studio_scene_plans
 
 Session tokens are hashed before storage. Project rows are tied to the fixed primary-owner identity and all project endpoints require the private owner session. Use a dedicated, restricted database role for the Studio service; do not expose the connection string to the browser.
@@ -89,6 +91,9 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 - POST /api/studio/projects/:projectId/srt — validates and versions an SRT upload linked to the latest locked script.
 - GET /api/studio/projects/:projectId/srt/audit — reads the latest text-comparison report.
 - POST /api/studio/projects/:projectId/srt/audit — compares latest SRT text with its linked locked script and records the result.
+- POST /api/studio/projects/:projectId/audio — uploads an audio file attached to the current SRT and latest locked script.
+- GET /api/studio/projects/:projectId/audio/latest — reads the current project's latest audio metadata.
+- GET /api/studio/audio/:audioId/play — streams private owner-only audio with HTTP byte-range playback support.
 - GET /api/studio/projects/:projectId/srt — reads the latest uploaded SRT cues.
 - POST /api/studio/projects/:projectId/scene-plans — creates a timing-preserving scene draft from an SRT.
 - GET /api/studio/projects/:projectId/scene-plans/latest — reads the latest scene plan.
@@ -99,7 +104,8 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 ## Known first-phase limits
 
 - No AI provider is connected to this website yet.
-- Audio upload and audio/SRT synchronization inspection are not implemented. The transcript check compares normalized text only; it does not verify audio, pronunciation, voice quality, timings, or synchronization.
+- Narration audio upload and private in-browser playback are implemented when STUDIO_STORAGE_DIR is configured on a persistent private volume. Supported formats are MP3, WAV, M4A, OGG and FLAC, up to 100 MB.
+- The audio is linked to the exact SRT and latest locked script. Audio playback enables manual listening; no automated waveform analysis, speech recognition, audio/SRT synchronization verification, or audio editing is implemented. The transcript check compares normalized text only; it does not verify audio, pronunciation, voice quality, timings, or synchronization.
 - Script drafting is a manual editor in this phase; no AI provider is connected to generate or research the script.
 - The scene draft is deterministic grouping logic, not an AI-generated creative treatment. AI provider integration is not connected. Each uploaded SRT is linked to the latest locked script version; a newer draft must be locked before another SRT can be imported.
 - The CapCut handoff is a CSV edit sheet, not a native CapCut project and does not control CapCut Desktop.
