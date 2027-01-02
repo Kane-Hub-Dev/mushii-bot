@@ -13,6 +13,11 @@ The feature branch now contains:
 - A five-attempt / fifteen-minute in-process sign-in limiter.
 - PostgreSQL-backed project creation, listing, pause/resume, update and event history.
 - Channel validation for SIKE Systems, SIKE Cinema and KANE DECODING.
+- A separate owner-protected Production Room at /production.
+- SRT upload with a 2 MB limit, strict timestamp validation, and preserved cue timing.
+- Versioned SRT source documents stored against the selected project.
+- Deterministic SRT-to-scene grouping with channel-specific starting directions (documentary, cinematic, or flat 2D).
+- Editable scene directions, owner approval, project event records, and a CapCut Desktop CSV edit-sheet export.
 
 The website is not live yet. sike.systems is registered at Name.com but has no website host or DNS deployment configured. Do not point DNS until hosting, HTTPS and private storage have been verified.
 
@@ -57,12 +62,15 @@ On first Studio API use, the backend creates:
 - mushii_studio_sessions
 - mushii_studio_projects
 - mushii_studio_project_events
+- mushii_studio_srt_documents
+- mushii_studio_scene_plans
 
 Session tokens are hashed before storage. Project rows are tied to the fixed primary-owner identity and all project endpoints require the private owner session. Use a dedicated, restricted database role for the Studio service; do not expose the connection string to the browser.
 
 ## Routes
 
 - GET /studio — private Studio login/dashboard shell; no project data is embedded in the HTML.
+- GET /production — private Production Room shell; all project data still requires the owner API session.
 - GET /api/studio/health — reports whether owner auth and database configuration are present.
 - POST /api/studio/login — owner sign-in.
 - GET /api/studio/session — validates the cookie and rotates the CSRF token.
@@ -71,16 +79,25 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 - POST /api/studio/projects — creates a channel-scoped project.
 - PATCH /api/studio/projects/:projectId — updates supported project fields.
 - GET /api/studio/projects/:projectId/events — reads project history.
+- POST /api/studio/projects/:projectId/srt — validates and versions an SRT upload.
+- GET /api/studio/projects/:projectId/srt — reads the latest uploaded SRT cues.
+- POST /api/studio/projects/:projectId/scene-plans — creates a timing-preserving scene draft from an SRT.
+- GET /api/studio/projects/:projectId/scene-plans/latest — reads the latest scene plan.
+- PATCH /api/studio/scene-plans/:planId/scenes/:sceneIndex — saves editable visual and editing directions.
+- POST /api/studio/scene-plans/:planId/approve — records explicit owner approval.
+- GET /api/studio/scene-plans/:planId/capcut.csv — exports a CapCut edit sheet.
 
 ## Known first-phase limits
 
 - No AI provider is connected to this website yet.
-- No SRT, audio or asset uploads are connected yet.
-- No scene director, CapCut handoff, calendar or website automation controls are connected yet.
+- Audio upload and audio/SRT synchronization inspection are not implemented.
+- The scene draft is deterministic grouping logic, not an AI-generated creative treatment. AI provider integration is not connected.
+- The CapCut handoff is a CSV edit sheet, not a native CapCut project and does not control CapCut Desktop.
+- General asset library, calendar and website automation controls are not connected yet.
 - The durable background queue exists separately, but its worker has no registered production handlers and is not started by this web API.
 - The web API currently uses a five-attempt in-process login limiter. Run one web instance for this phase and add a shared edge/database rate limiter before horizontal scaling.
 - This first phase protects access through the server-side owner API and private database connection. It does not create a public Supabase client or expose service-role credentials.
-- The website is a standalone process started with npm run start:studio. It is designed to deploy separately from the WhatsApp runtime; do not attach it to the existing bot process.
+- The website is a standalone process started with npm run start:studio. It is designed to deploy separately from the WhatsApp runtime; do not attach it to the existing bot process. The SRT/scene endpoints are mounted as a second owner-authenticated router and share the private Studio session and CSRF token.
 
 ## Deployment boundary
 
