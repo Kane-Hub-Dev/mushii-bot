@@ -4,6 +4,10 @@ const { dlBuffer } = require('../lib/dlmedia');
 const { unwrapMessageContent } = require('../lib/message-utils');
 const { parseSrt, buildCueLevelDraftScenes, formatSrtTimestamp } = require('../lib/srt-scene-engine');
 const projectStore = require('../lib/srt-project-store');
+const projectContextStore = require('../lib/studio-project-context-store');
+const scenePlanStore = require('../lib/scene-plan-store');
+const { createPrivateSceneIntelligenceService } = require('../lib/scene-intelligence-service');
+const { compareScriptToSrt } = require('../lib/srt-scene-engine');
 
 const MAX_SRT_BYTES = 2 * 1024 * 1024;
 const CHANNELS = Object.freeze(['sike-systems', 'sike-cinema', 'kane-decoding']);
@@ -15,6 +19,9 @@ const HELP = [
   '.srt sike-cinema project-id',
   '.srt kane-decoding project-id',
   '.srt status sike-systems project-id',
+  '.scenes sike-systems project-id [srt-version]',
+  '.scene-status sike-systems project-id scene-version',
+  '.approve-scenes sike-systems project-id scene-version',
   '',
   'MUSHII checks timestamps, cue order, overlaps, gaps and empty captions.',
   'The original SRT is stored in the private server project workspace, never in GitHub.',
@@ -69,9 +76,18 @@ function getDeclaredSize(document) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BYTES, saveSrt = projectStore.saveSrt, readSrt = projectStore.readSrt } = {}) {
+function createSrtScenePlugin({
+  downloadBuffer = dlBuffer,
+  maxBytes = MAX_SRT_BYTES,
+  saveSrt = projectStore.saveSrt,
+  readSrt = projectStore.readSrt,
+  readLatestApprovedContext = projectContextStore.readLatestApprovedContext,
+  sceneRuntime = createPrivateSceneIntelligenceService(),
+  readSceneDraft = scenePlanStore.readDraft,
+  approveSceneDraft = scenePlanStore.approveDraft
+} = {}) {
   return {
-    commands: ['srt', 'srtcheck'],
+    commands: ['srt', 'srtcheck', 'scenes', 'scene-status', 'approve-scenes'],
     description: 'Validate a creator-returned SRT file and prepare a cue timing ledger',
     usage: '.srt <channel_id> <project_id> (send or reply to an SRT document)',
     permission: 'owner',
@@ -84,7 +100,174 @@ function createSrtScenePlugin({ downloadBuffer = dlBuffer, maxBytes = MAX_SRT_BY
         ? ctx.reply(value)
         : sock.sendMessage(jid, { text: value, contextInfo: ctx.contextInfo || {} }, { quoted: message });
 
-      const statusMode = String(args[0] || '').trim().toLowerCase() === 'status';
+      const action = String(args[0] || '').trim().toLowerCase();
+      const sceneActions = ['scenes', 'scene-status', 'approve-scenes'];
+      if (sceneActions.includes(action)) {
+        const channelId = String(args[1] || '').trim().toLowerCase();
+        const projectId = String(args[2] || '').trim();
+        const requestedVersion = args[3] ? String(args[3]).trim() : undefined;
+        if (!channelId || !projectId) return reply(HELP);
+        if (!CHANNELS.includes(channelId)) {
+          return reply('❌ Unknown channel_id. Use sike-systems, sike-cinema, or kane-decoding.');
+        }
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,63}$/.test(projectId)) {
+          return reply('❌ project_id must be 2–64 characters using letters, numbers, dots, underscores or hyphens.');
+        }
+
+        if (action === 'scene-status') {
+          let record;
+          try {
+            record = await readSceneDraft({ channelId, projectId, version: requestedVersion });
+          } catch (error) {
+            return reply('Could not read the scene plan: ' + (error?.message || 'private storage error'));
+          }
+          if (!record) return reply('No saved scene plan was found for this project/version.');
+          const draft = record.draft || {};
+          const lines = [
+            '🌱 *SCENE PLAN STATUS*',
+            '',
+            '*Channel:* ' + channelId,
+            '*Project:* ' + projectId,
+            '*Version:* ' + (record.metadata?.version || requestedVersion || 'LATEST'),
+            '*Status:* ' + (draft.status || 'UNKNOWN'),
+            '*Approval:* ' + (draft.approvalState || 'UNKNOWN'),
+            '*Script version:* ' + (draft.scriptVersion || 'UNKNOWN'),
+            '*SRT version:* ' + (draft.srtVersion || 'UNKNOWN'),
+            '*Scenes:* ' + (Array.isArray(draft.scenes) ? draft.scenes.length : 0),
+            ''
+          ];
+          for (const scene of (draft.scenes || []).slice(0, 12)) {
+            lines.push('*' + (scene.sceneId || scene.title || 'SCENE') + '* ' + (scene.title || 'Untitled scene'));
+            if (Number.isFinite(scene.startMs) && Number.isFinite(scene.endMs)) {
+              lines.push('Timing: ' + formatSrtTimestamp(scene.startMs) + ' → ' + formatSrtTimestamp(scene.endMs));
+            }
+            for (const shot of (scene.shots || []).slice(0, 3)) {
+              if (shot.prompt) lines.push('• ' + shot.prompt);
+            }
+          }
+          return reply(lines.join('\n'));
+        }
+
+        if (action === 'approve-scenes') {
+          let record, latestSrt, latestContext;
+          try {
+            record = await readSceneDraft({ channelId, projectId, version: requestedVersion });
+            if (!record) return reply('No saved scene-plan version was found to approve.');
+            latestSrt = await readSrt({ channelId, projectId });
+            latestContext = await readLatestApprovedContext({ channelId, projectId });
+          } catch (error) {
+            return reply('Could not re-check scene-plan sources: ' + (error?.message || 'private source lookup failed'));
+          }
+          if (!latestSrt || !latestSrt.metadata) return reply('Approval blocked: no latest saved SRT exists.');
+          if (!latestContext || !latestContext.metadata) return reply('Approval blocked: no approved script/project context exists.');
+          if (record.draft?.srtVersion !== latestSrt.metadata.version) {
+            return reply('Approval blocked: the latest saved SRT differs from the source used by this scene plan.');
+          }
+          if (record.draft?.projectContextVersion !== latestContext.metadata.version) {
+            return reply('Approval blocked: the approved script/project context changed after this scene plan was created.');
+          }
+          try {
+            const approved = await approveSceneDraft({ channelId, projectId, version: record.metadata.version });
+            return reply([
+              '✅ *SCENE PLAN APPROVED*',
+              '',
+              'Channel: ' + channelId,
+              'Project: ' + projectId,
+              'Version: ' + (approved.version || record.metadata.version),
+              'Approval: ' + (approved.approvalState || 'APPROVED_BY_CREATOR'),
+              '',
+              'This records your approval of this exact scene-plan version. It does not generate media, edit CapCut, or publish anything.'
+            ].join('\n'));
+          } catch (error) {
+            return reply('Scene-plan approval failed: ' + (error?.message || 'approval storage error'));
+          }
+        }
+
+        let stored, approvedContext;
+        try {
+          stored = await readSrt({ channelId, projectId, version: requestedVersion });
+          approvedContext = await readLatestApprovedContext({ channelId, projectId });
+        } catch (error) {
+          return reply('Could not read the private SRT or approved project context: ' + (error?.message || 'source lookup failed'));
+        }
+        if (!approvedContext?.context || !approvedContext?.metadata) {
+          return reply('No approved script/project context exists for this channel and project. No provider request was made.');
+        }
+        if (!stored?.metadata || !Buffer.isBuffer(stored.buffer)) {
+          return reply('No saved SRT was found. Upload the narration SRT first. No provider request was made.');
+        }
+
+        let parsed;
+        try {
+          parsed = parseSrt(decodeSrtBuffer(stored.buffer));
+        } catch (error) {
+          return reply('The saved SRT could not be parsed: ' + (error?.message || 'invalid SRT') + '. No provider request was made.');
+        }
+        if (!parsed.valid) {
+          return reply('The saved SRT has structural errors. Correct it before scene generation. No provider request was made.');
+        }
+        const context = approvedContext.context;
+        const comparison = compareScriptToSrt(context.approvedScriptText || '', parsed.cues);
+        if ((comparison.missingScriptTokens || []).length || (comparison.extraSrtTokens || []).length) {
+          return reply([
+            '⚠️ *SCRIPT / SRT MISMATCH*',
+            '',
+            'The approved script text and returned SRT transcript do not match exactly.',
+            'Missing script words: ' + (comparison.missingScriptTokens || []).slice(0, 12).join(', '),
+            'Additional SRT words: ' + (comparison.extraSrtTokens || []).slice(0, 12).join(', '),
+            '',
+            'Review the narration or upload the matching SRT. No provider request was made.'
+          ].join('\n'));
+        }
+        if (!sceneRuntime || typeof sceneRuntime.generateDraft !== 'function') {
+          return reply('Scene Intelligence is not configured yet. No model request was made.');
+        }
+
+        let result;
+        try {
+          result = await sceneRuntime.generateDraft({
+            channelId,
+            projectId,
+            title: context.title || '',
+            scriptVersion: context.scriptVersion,
+            srtVersion: stored.metadata.version,
+            projectContextVersion: approvedContext.metadata.version,
+            approvedScriptText: context.approvedScriptText,
+            evidenceReferences: context.evidenceReferences || [],
+            dataReferences: context.dataReferences || [],
+            continuityReferences: context.continuityReferences || [],
+            allowedCanonSceneIds: context.allowedCanonSceneIds || [],
+            approvedStyleGuide: context.approvedStyleGuide || '',
+            cues: parsed.cues,
+            audioSupplied: false
+          });
+        } catch (error) {
+          return reply('Scene Intelligence failed: ' + (error?.message || 'provider error') + '. No additional provider request was made.');
+        }
+
+        if (result?.status === 'PROVIDER_NOT_CONFIGURED' || result?.providerCallPerformed === false) {
+          return reply('Scene Intelligence is not configured yet. No model request was made.');
+        }
+        if (result?.status !== 'DRAFT_FOR_CREATOR_REVIEW' || result?.persisted !== true) {
+          return reply('Scene Intelligence did not persist a reviewable scene draft. Status: ' + (result?.status || 'UNKNOWN') + '. No scene plan was approved.');
+        }
+        return reply([
+          '✅ *SCENE INTELLIGENCE DRAFT CREATED*',
+          '',
+          'Channel: ' + channelId,
+          'Project: ' + projectId,
+          'Script version: ' + (context.scriptVersion || 'UNKNOWN'),
+          'SRT version: ' + stored.metadata.version,
+          'Scene plan version: ' + (result.persistence?.version || 'SAVED'),
+          'Scenes: ' + (result.draft?.scenes?.length || 0),
+          'Approval: PENDING_CREATOR_REVIEW',
+          'Audio waveform synchronization: NOT VERIFIED',
+          '',
+          'Review the exact saved scene plan before approving it. No media was generated or published.'
+        ].join('\n'));
+      }
+
+      const statusMode = action === 'status';
       const channelId = String(args[statusMode ? 1 : 0] || '').trim().toLowerCase();
       const projectId = String(args[statusMode ? 2 : 1] || '').trim();
       const requestedVersion = statusMode ? args[3] : null;
