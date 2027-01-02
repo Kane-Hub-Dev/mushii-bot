@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   createPasswordHash, verifyPassword, normalizeProjectInput,
-  safeEqualHex, hashToken, requestIsSameOrigin, SESSION_TTL_MS
+  safeEqualHex, hashToken, requestIsSameOrigin, isSecureRequest, SESSION_TTL_MS
 } = require('../lib/studio-web');
 
 test('owner password hashes use scrypt and verify without storing plaintext', async () => {
@@ -58,4 +58,11 @@ test('mutating requests require a matching same-origin host', () => {
   assert.equal(requestIsSameOrigin(foreign), false);
   const missing = { get: name => ({ host: 'sike.systems' })[name] };
   assert.equal(requestIsSameOrigin(missing), false);
+});
+
+test('production owner sign-in can require a real HTTPS request', () => {
+  assert.equal(isSecureRequest({ secure: true, socket: {} }), true);
+  assert.equal(isSecureRequest({ secure: false, socket: { encrypted: true } }), true);
+  assert.equal(isSecureRequest({ secure: false, socket: {} }), false);
+  assert.equal(isSecureRequest({}), false);
 });
