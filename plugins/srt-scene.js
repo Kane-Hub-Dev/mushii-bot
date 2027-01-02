@@ -6,7 +6,7 @@ const { parseSrt, buildCueLevelDraftScenes, formatSrtTimestamp } = require('../l
 const projectStore = require('../lib/srt-project-store');
 const projectContextStore = require('../lib/studio-project-context-store');
 const scenePlanStore = require('../lib/scene-plan-store');
-const { createPrivateSceneIntelligenceService } = require('../lib/scene-intelligence-service');
+const { createSceneIntelligenceRuntime } = require('../lib/ai/scene-intelligence-runtime');
 const { compareScriptToSrt } = require('../lib/srt-scene-engine');
 
 const MAX_SRT_BYTES = 2 * 1024 * 1024;
@@ -82,7 +82,7 @@ function createSrtScenePlugin({
   saveSrt = projectStore.saveSrt,
   readSrt = projectStore.readSrt,
   readLatestApprovedContext = projectContextStore.readLatestApprovedContext,
-  sceneRuntime = createPrivateSceneIntelligenceService(),
+  sceneRuntime = createSceneIntelligenceRuntime(),
   readSceneDraft = scenePlanStore.readDraft,
   approveSceneDraft = scenePlanStore.approveDraft
 } = {}) {
