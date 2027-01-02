@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d09">
+<meta name="robots" content="noindex,nofollow">
+<title>MUSHII Studio — Idea Discovery</title>
+<style>
+:root{color-scheme:dark;--bg:#080d09;--panel:#111a14;--line:#2a3a2d;--text:#edf5ee;--muted:#9aab9d;--soft:#718274;--green:#a8ed78;--pale:#d7ffc0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% -18%,#29432b 0,transparent 34%),var(--bg);color:var(--text);min-height:100vh}a{color:var(--pale);text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}
+.shell{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr)}.side{background:#0a110c;border-right:1px solid var(--line);padding:20px 15px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:0 6px 24px}.mark{width:40px;height:40px;border:1px solid #4b7044;border-radius:12px;background:#1a2c1d;display:grid;place-items:center;font-size:23px}.brand b{display:block;font-size:13px}.brand small{display:block;font-size:9px;letter-spacing:.14em;color:var(--muted);margin-top:3px}.navlabel{font-size:9px;font-weight:900;letter-spacing:.17em;color:var(--soft);padding:11px 9px 7px}.nav{display:block;border:0;background:transparent;color:#b9c7bc;padding:10px 11px;border-radius:9px;font-size:11px;margin:2px 0;width:100%;text-align:left}.nav:hover,.nav.active{background:#1b2b1d;color:var(--pale)}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding:15px 7px 0;color:var(--muted);font-size:10px;line-height:1.6}
+.main{width:100%;max-width:1500px;margin:0 auto;padding:28px clamp(16px,3.5vw,48px)}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:23px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.17em;color:var(--green)}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;margin:7px 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.6}.btn{border:1px solid #4b7143;background:#213a24;color:var(--pale);font-size:11px;font-weight:800;padding:10px 14px;border-radius:10px}.btn:hover{background:#2b4b2d}.btn.secondary{background:#111a14;border-color:var(--line);color:#d5e0d7}.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}.btn.warn{border-color:#65543a;background:#292315;color:#f1d18f}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:9px;color:var(--muted)}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#121b15,#0e1510);border-radius:15px;padding:18px;margin-bottom:15px}.panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.panelhead h2{font-size:15px;margin:0}.panelhead p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.6}.field{display:grid;gap:7px;margin:10px 0}.field label{font-size:9px;font-weight:900;letter-spacing:.1em;color:#c4d2c6}.field input,.field select,.field textarea{width:100%;background:#09100b;color:var(--text);border:1px solid #314334;border-radius:9px;padding:10px 11px;outline:none;font-size:11px}.field textarea{min-height:65px;resize:vertical;line-height:1.5}.field input:focus,.field select:focus,.field textarea:focus{border-color:#88c66d;box-shadow:0 0 0 3px #9ce36b15}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.wide{grid-column:1/-1}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.hint{font-size:10px;color:var(--muted);line-height:1.6}.notice{border:1px solid #65563b;background:#211d13;border-radius:10px;color:#ecd59f;font-size:11px;padding:11px 12px;line-height:1.6;margin:10px 0}.notice.error{border-color:#74433f;background:#261615;color:#ffbbb5}.notice.success{border-color:#3f6540;background:#152219;color:var(--pale)}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters select{background:#0a120c;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px;font-size:10px}.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.idea{border:1px solid #2b3d2e;background:#0c140e;border-radius:13px;padding:14px;min-width:0}.ideahead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.idea h3{font-size:13px;margin:0 0 8px;line-height:1.4}.idea p{font-size:10px;color:#cbd8ce;line-height:1.65;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.meta{font-size:9px;color:var(--muted);line-height:1.7}.idea select{background:#0a120c;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px;font-size:10px}.divider{border-top:1px solid #26372a;margin:11px 0}.empty{border:1px dashed #405545;border-radius:13px;padding:24px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7;grid-column:1/-1}.login-needed{min-height:90vh;display:grid;place-items:center;padding:24px}.login-card{max-width:440px;width:100%;border:1px solid #3a553c;border-radius:18px;background:#111a14;padding:25px}.login-card h1{font-size:24px}.toast{position:fixed;bottom:18px;right:18px;max-width:min(90vw,420px);border:1px solid #42633f;background:#152219;color:var(--pale);border-radius:10px;padding:12px 15px;font-size:11px;box-shadow:0 15px 50px #0008}
+@media(max-width:900px){.ideas{grid-template-columns:1fr}}@media(max-width:700px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 15px}.brand{padding:0 4px 10px}.navlabel,.sidefoot{display:none}.side nav{display:flex;flex-wrap:wrap}.nav{width:auto;padding:8px 9px}.main{padding:19px 13px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<section class="login-needed" id="authGate"><div class="login-card"><div class="brand"><div class="mark">🌱</div><div><b>MUSHII STUDIO</b><small>PRIVATE IDEA DISCOVERY</small></div></div><h1>Unlock your idea board</h1><p class="sub">Sign in through your private Studio dashboard to continue.</p><a class="btn" href="/studio">Open owner dashboard →</a></div></section>
+<div class="shell hidden" id="app">
+  <aside class="side">
+    <div class="brand"><div class="mark">🌱</div><div><b>MUSHII STUDIO</b><small>SIKE SYSTEMS · CREATOR OS</small></div></div>
+    <div class="navlabel">WORKSPACE</div><nav>
+      <a class="nav" href="/studio">⌂ &nbsp; Overview</a>
+      <a class="nav active" href="/ideas">✧ &nbsp; Idea Discovery</a>
+      <a class="nav" href="/production">▧ &nbsp; Production Room</a>
+    </nav>
+    <div class="navlabel">CHANNEL RULES</div>
+    <div class="hint" style="padding:7px 10px">SIKE Systems · Evidence-led documentaries<br><br>SIKE Cinema · Original cinematic fiction<br><br>KANE DECODING · Flat 2D financial explainers</div>
+    <div class="sidefoot" id="sessionText">Checking owner session…<br>Timezone · Africa/Kigali</div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><div class="eyebrow">DISCOVER · EVALUATE · SELECT</div><h1>Idea Discovery</h1><div class="sub">Build a separate opportunity pipeline for each channel. You decide which idea becomes production work.</div></div>
+      <div class="row"><span class="pill">Private · Single owner</span><a class="btn secondary" href="/studio">Studio overview</a></div>
+    </header>
+    <section class="panel">
+      <div class="panelhead"><div><h2>Capture a new idea</h2><p>Save the concept first. Research and production are separate stages.</p></div></div>
+      <form id="ideaForm">
+        <div class="grid">
+          <div class="field"><label for="channel">CHANNEL</label><select id="channel" required><option value="sike-systems">SIKE Systems</option><option value="sike-cinema">SIKE Cinema</option><option value="kane-decoding">KANE DECODING</option></select></div>
+          <div class="field"><label for="format">FORMAT</label><select id="format" required></select></div>
+          <div class="field wide"><label for="title">IDEA TITLE</label><input id="title" maxlength="160" required placeholder="A specific, compelling subject"></div>
+          <div class="field wide"><label for="premise">CORE PREMISE</label><textarea id="premise" maxlength="2400" placeholder="What is the story or concept?"></textarea></div>
+          <div class="field"><label for="hook">AUDIENCE HOOK</label><textarea id="hook" maxlength="800" placeholder="Why should someone care?"></textarea></div>
+          <div class="field"><label for="audienceValue">AUDIENCE VALUE</label><textarea id="audienceValue" maxlength="1000" placeholder="What will the audience understand, feel or learn?"></textarea></div>
+        </div>
+        <div class="row"><button class="btn" id="saveIdea" type="submit">Save to idea inbox</button><span class="hint">New ideas start in INBOX and cannot create projects until you mark them SELECTED.</span></div>
+      </form>
+      <div id="formNotice" class="notice hidden"></div>
+    </section>
+    <section class="panel">
+      <div class="panelhead"><div><h2>Your idea pipeline</h2><p>Shortlist, research, select, reject or archive your ideas. Channel identity stays separate.</p></div>
+        <div class="filters"><select id="channelFilter"><option value="">All channels</option><option value="sike-systems">SIKE Systems</option><option value="sike-cinema">SIKE Cinema</option><option value="kane-decoding">KANE DECODING</option></select><select id="statusFilter"><option value="">All statuses</option><option>INBOX</option><option>SHORTLISTED</option><option>RESEARCHING</option><option>SELECTED</option><option>REJECTED</option><option>ARCHIVED</option><option>PROJECT_CREATED</option></select><button class="btn secondary" id="refresh">Refresh</button></div>
+      </div>
+      <div class="row" style="margin-bottom:12px"><span class="pill" id="totalCount">0 ideas</span><span class="pill" id="selectedCount">0 selected</span></div>
+      <div class="ideas" id="ideaList"><div class="empty">Loading your private ideas…</div></div>
+      <div id="listNotice" class="notice hidden"></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const state = { csrfToken:'', ideas:[] };
+  const CHANNELS = {
+    'sike-systems':{label:'SIKE Systems',formats:{DOCUMENTARY:'Documentary',SYSTEMS_EXPLAINER:'Systems explainer',INVESTIGATION:'Investigation'}},
+    'sike-cinema':{label:'SIKE Cinema',formats:{ORIGINAL_SHORT_FILM:'Original short film',CINEMATIC_FICTION:'Cinematic fiction',SERIAL_STORY:'Serial story'}},
+    'kane-decoding':{label:'KANE DECODING',formats:{FLAT_2D_EXPLAINER:'Flat 2D explainer',FINANCIAL_LITERACY:'Financial literacy',FINANCIAL_DIAGRAM:'Financial diagram'}}
+  };
+  const STATUSES = ['INBOX','SHORTLISTED','RESEARCHING','SELECTED','REJECTED','ARCHIVED'];
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function notice(id,message,kind) { const node=$(id);node.textContent=message;node.classList.remove('hidden','error','success');if(kind)node.classList.add(kind); }
+  function clearNotice(id) { $(id).classList.add('hidden'); }
+  function toast(message) { $('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.add('hidden'),3300); }
+  async function api(path,options={}) {
+    const headers={Accept:'application/json',...(options.headers||{})};
+    if(options.body && !headers['Content-Type'])headers['Content-Type']='application/json';
+    if(options.method && !['GET','HEAD'].includes(options.method.toUpperCase()) && state.csrfToken)headers['X-Studio-CSRF']=state.csrfToken;
+    const response=await fetch('/api/studio'+path,{credentials:'same-origin',cache:'no-store',...options,headers});
+    let data={};try{data=await response.json();}catch{}
+    if(response.status===401){$('app').classList.add('hidden');$('authGate').classList.remove('hidden');}
+    if(!response.ok)throw new Error(data.error||'The idea request failed.');
+    return data;
+  }
+  function syncFormats() {
+    const channel=$('channel').value;
+    const formats=CHANNELS[channel].formats;
+    $('format').innerHTML=Object.entries(formats).map(([value,label])=>'<option value="'+value+'">'+esc(label)+'</option>').join('');
+  }
+  async function loadIdeas() {
+    $('ideaList').innerHTML='<div class="empty">Loading private ideas…</div>';
+    try {
+      const query=$('channelFilter').value ? '?channel='+encodeURIComponent($('channelFilter').value) : '';
+      const result=await api('/ideas'+query);
+      state.ideas=result.ideas||[];
+      renderIdeas();
+      clearNotice('listNotice');
+    } catch(error) {
+      $('ideaList').innerHTML='<div class="empty">Your ideas could not be loaded.</div>';
+      notice('listNotice',error.message,'error');
+    }
+  }
+  function renderIdeas() {
+    const filter=$('statusFilter').value;
+    const ideas=state.ideas.filter(idea=>!filter||idea.status===filter);
+    $('totalCount').textContent=state.ideas.length+' ideas';
+    $('selectedCount').textContent=state.ideas.filter(x=>x.status==='SELECTED').length+' selected';
+    if(!ideas.length) {
+      $('ideaList').innerHTML='<div class="empty">No ideas match this filter. Capture a new idea above.</div>';
+      return;
+    }
+    $('ideaList').innerHTML=ideas.map(idea=>{
+      const channel=CHANNELS[idea.channel_id]?.label||idea.channel_id;
+      const canConvert=idea.status==='SELECTED'&&!idea.project_id;
+      const statusOptions=STATUSES.map(status=>'<option value="'+status+'"'+(idea.status===status?' selected':'')+'>'+status+'</option>').join('');
+      return '<article class="idea" data-idea="'+esc(idea.idea_id)+'">'+
+        '<div class="ideahead"><div><h3>'+esc(idea.title)+'</h3><div class="meta">'+esc(channel)+' · '+esc(idea.format)+'</div></div><span class="pill">'+esc(idea.status)+'</span></div>'+
+        (idea.premise?'<p>'+esc(idea.premise)+'</p>':'')+
+        (idea.hook?'<p><b>Hook:</b> '+esc(idea.hook)+'</p>':'')+
+        (idea.audience_value?'<p><b>Audience value:</b> '+esc(idea.audience_value)+'</p>':'')+
+        '<div class="divider"></div><div class="row" style="justify-content:space-between"><select data-status>'+statusOptions+'</select>'+
+        (canConvert?'<button class="btn" data-action="create-project">Create project →</button>':'')+
+        (idea.project_id?'<a class="btn secondary" href="/studio">Open Studio →</a>':'')+
+        '</div><div class="meta" style="margin-top:9px">Updated '+esc(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Kigali',dateStyle:'medium'}).format(new Date(idea.updated_at||idea.created_at)))+'</div>'+
+        '</article>';
+    }).join('');
+  }
+  async function saveIdea(event) {
+    event.preventDefault();
+    const payload={channelId:$('channel').value,format:$('format').value,title:$('title').value,
+      premise:$('premise').value,hook:$('hook').value,audienceValue:$('audienceValue').value};
+    $('saveIdea').disabled=true;
+    try {
+      const result=await api('/ideas',{method:'POST',body:JSON.stringify(payload)});
+      state.ideas.unshift(result.idea);
+      if(!$('channelFilter').value||$('channelFilter').value===result.idea.channel_id)renderIdeas();
+      $('ideaForm').reset();syncFormats();notice('formNotice','Idea saved privately in the '+CHANNELS[result.idea.channel_id].label+' inbox.','success');
+      toast('Idea saved.');
+    } catch(error) { notice('formNotice',error.message,'error'); }
+    finally { $('saveIdea').disabled=false; }
+  }
+  async function updateStatus(card) {
+    const ideaId=card.dataset.idea,status=card.querySelector('[data-status]').value;
+    const select=card.querySelector('[data-status]');select.disabled=true;
+    try {
+      const result=await api('/ideas/'+encodeURIComponent(ideaId),{method:'PATCH',body:JSON.stringify({status})});
+      state.ideas=state.ideas.map(idea=>idea.idea_id===ideaId?result.idea:idea);
+      renderIdeas();toast('Idea moved to '+status+'.');
+    } catch(error) { select.disabled=false;notice('listNotice',error.message,'error'); }
+  }
+  async function createProject(button) {
+    const card=button.closest('[data-idea]');if(!card)return;
+    const ideaId=card.dataset.idea;button.disabled=true;
+    try {
+      const result=await api('/ideas/'+encodeURIComponent(ideaId)+'/create-project',{method:'POST',body:'{}'});
+      state.ideas=state.ideas.map(idea=>idea.idea_id===ideaId?{...idea,status:'PROJECT_CREATED',project_id:result.project.project_id}:idea);
+      renderIdeas();notice('listNotice','Project created in '+CHANNELS[result.project.channel_id].label+'. Your idea remains linked to the new project.','success');
+      toast('Project created from selected idea.');
+    } catch(error) { button.disabled=false;notice('listNotice',error.message,'error'); }
+  }
+  $('channel').addEventListener('change',syncFormats);
+  $('ideaForm').addEventListener('submit',saveIdea);
+  $('channelFilter').addEventListener('change',loadIdeas);
+  $('statusFilter').addEventListener('change',renderIdeas);
+  $('refresh').addEventListener('click',loadIdeas);
+  $('ideaList').addEventListener('change',event=>{if(event.target.matches('[data-status]'))updateStatus(event.target.closest('[data-idea]'));});
+  $('ideaList').addEventListener('click',event=>{const button=event.target.closest('[data-action="create-project"]');if(button)createProject(button);});
+  (async()=>{try{const session=await api('/session');state.csrfToken=session.csrfToken;$('authGate').classList.add('hidden');$('app').classList.remove('hidden');$('sessionText').textContent='Owner session active · Africa/Kigali';syncFormats();await loadIdeas();}catch{$('sessionText').textContent='Owner sign-in required';}})();
+})();
+</script>
+</body>
+</html>
