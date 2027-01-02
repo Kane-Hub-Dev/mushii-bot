@@ -208,13 +208,13 @@ test('requires sourced or visibly hypothetical KANE DECODING data visuals', () =
       cue_ids: ['CUE-001'],
       visual_purpose: 'EXPLAIN',
       viewer_takeaway: 'A hypothetical example shows how compounding works.',
-      visual_concept: 'A simple 2.5D chart displays the example.',
+      visual_concept: 'A flat 2D chart displays the example.',
       shots: [{
         shot_id: 'SH-001',
         cue_ids: ['CUE-001'],
         production_method: 'DATA_VISUALIZATION',
         visual_action: 'A line grows across a labelled timeline.',
-        prompt: 'Create a clean 2.5D educational chart.',
+        prompt: 'Create a clean flat 2D educational chart using vector shapes.',
         is_illustrative: false,
         visual_label: '',
         evidence_refs: [],
@@ -409,4 +409,27 @@ test('blocks Cinema plans when the approved screenplay scene allowlist is absent
     continuityReferences: ['CONT-01']
   });
   assert.ok(result.errors.some(item => item.code === 'CANON_SCENE_ALLOWLIST_REQUIRED'));
+});
+
+
+test('rejects 2.5D and 3D directions for KANE DECODING', () => {
+  const plan = {
+    channel_id:'kane-decoding',
+    project_id:'finance-002',
+    scenes:[{
+      scene_id:'SC-001',title:'Compound interest',cue_ids:['CUE-001'],
+      visual_purpose:'EXPLAIN',viewer_takeaway:'A flat 2D example explains compounding.',
+      visual_concept:'A clean flat vector chart.',
+      shots:[{
+        shot_id:'SH-001',cue_ids:['CUE-001'],production_method:'2_5D_GRAPHIC',
+        visual_action:'A chart moves in depth.',prompt:'Build a 2.5D chart.',
+        data_refs:['DATA-01'],overlay_text:['Example'],is_hypothetical:true
+      }]
+    }]
+  };
+  const result=validateSceneIntelligenceOutput({
+    output:plan,channelId:'kane-decoding',projectId:'finance-002',
+    cues:[cues[0]],dataReferences:[{id:'DATA-01'}]
+  });
+  assert.ok(result.errors.some(item=>item.code==='KANE_FLAT_2D_REQUIRED'));
 });
