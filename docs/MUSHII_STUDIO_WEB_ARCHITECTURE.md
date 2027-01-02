@@ -100,3 +100,24 @@ The Studio website is a control plane and must not be the process that keeps aut
 - Simulate provider/database failure; verify retry/backoff and visible terminal failure behaviour.
 - Verify no real WhatsApp status, message, upload or publishing side effect is used in test cases.
 
+
+## Durable job queue and worker foundation
+
+Implemented on the feature branch:
+- lib/studio-job-queue.js provides PostgreSQL-backed job records, future runAt scheduling, unique idempotency keys, transactional claims with FOR UPDATE SKIP LOCKED, worker leases, heartbeats, retry/backoff, terminal failure, creator-scoped listing and queued-job cancellation.
+- workers/studio-worker.js is a separate process entrypoint and supports explicit registered handlers, heartbeat renewal, graceful stop signals and retry recording.
+- npm run worker:studio is the worker start command. It requires DATABASE_URL.
+- lib/database.js exposes the shared PostgreSQL pool for the queue.
+
+Safety boundary:
+- The worker currently has an intentionally empty handler registry and exits rather than claiming jobs. No automation handler is production-enabled yet.
+- No WhatsApp status, message, publishing or other external side effect is connected to this queue.
+- Job creation is not yet exposed through the website API or authenticated creator UI.
+- The queue is durable only when PostgreSQL is configured and reachable. If the database is down, enqueue/claim operations fail; no false local-memory fallback is used.
+- A worker outage pauses execution; eligible queued jobs and expired leases can be recovered after a worker restarts.
+- Future job handlers must be idempotent and must enforce creator approval and channel isolation before any external action.
+
+Verification:
+- tests/studio-job-queue.test.js covers input validation, schema creation, idempotent enqueue SQL, transactional claim behaviour and worker success/failure handling.
+- CI includes this test file in the dependency-free test stage.
+- This is code-level foundation only; no production PostgreSQL instance or live worker was started from this change.
