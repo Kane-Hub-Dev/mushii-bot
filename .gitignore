@@ -9,6 +9,7 @@ _assets/
 .env
 /.env.*
 !/.env.example
+!/.env.studio.example
 .replit
 replit.nix
 /data/*
