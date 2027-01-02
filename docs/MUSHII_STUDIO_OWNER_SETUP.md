@@ -15,6 +15,7 @@ The feature branch now contains:
 - Channel validation for SIKE Systems, SIKE Cinema and KANE DECODING.
 - A separate owner-protected Production Room at /production.
 - Project-scoped Script Studio with immutable draft versions and explicit owner locking of the approved narration script.
+- Bounded word-level comparison between the locked script and its linked SRT transcript; this is a text check only, not an audio or synchronization verification.
 - SRT upload with a 2 MB limit, strict timestamp validation, and preserved cue timing.
 - Versioned SRT source documents stored against the selected project.
 - Deterministic SRT-to-scene grouping with channel-specific starting directions (documentary, cinematic, or flat 2D).
@@ -65,6 +66,7 @@ On first Studio API use, the backend creates:
 - mushii_studio_project_events
 - mushii_studio_scripts
 - mushii_studio_srt_documents
+- mushii_studio_transcript_audits
 - mushii_studio_scene_plans
 
 Session tokens are hashed before storage. Project rows are tied to the fixed primary-owner identity and all project endpoints require the private owner session. Use a dedicated, restricted database role for the Studio service; do not expose the connection string to the browser.
@@ -85,6 +87,8 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 - POST /api/studio/projects/:projectId/script — saves a new immutable draft version.
 - POST /api/studio/scripts/:scriptId/lock — explicitly locks the latest script version.
 - POST /api/studio/projects/:projectId/srt — validates and versions an SRT upload linked to the latest locked script.
+- GET /api/studio/projects/:projectId/srt/audit — reads the latest text-comparison report.
+- POST /api/studio/projects/:projectId/srt/audit — compares latest SRT text with its linked locked script and records the result.
 - GET /api/studio/projects/:projectId/srt — reads the latest uploaded SRT cues.
 - POST /api/studio/projects/:projectId/scene-plans — creates a timing-preserving scene draft from an SRT.
 - GET /api/studio/projects/:projectId/scene-plans/latest — reads the latest scene plan.
@@ -95,7 +99,7 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 ## Known first-phase limits
 
 - No AI provider is connected to this website yet.
-- Audio upload and audio/SRT synchronization inspection are not implemented.
+- Audio upload and audio/SRT synchronization inspection are not implemented. The transcript check compares normalized text only; it does not verify audio, pronunciation, voice quality, timings, or synchronization.
 - Script drafting is a manual editor in this phase; no AI provider is connected to generate or research the script.
 - The scene draft is deterministic grouping logic, not an AI-generated creative treatment. AI provider integration is not connected. Each uploaded SRT is linked to the latest locked script version; a newer draft must be locked before another SRT can be imported.
 - The CapCut handoff is a CSV edit sheet, not a native CapCut project and does not control CapCut Desktop.
