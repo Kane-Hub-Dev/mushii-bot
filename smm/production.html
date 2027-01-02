@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d09">
+<meta name="robots" content="noindex,nofollow">
+<title>MUSHII Studio — Production Room</title>
+<style>
+:root{color-scheme:dark;--bg:#080d09;--panel:#101812;--panel2:#142018;--line:#2a3a2d;--text:#edf5ee;--muted:#9aab9d;--soft:#718274;--green:#a8ed78;--green2:#d7ffc0;--gold:#f1d18f;--red:#ff9a92;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 7% -20%,#29432b 0,transparent 34%),var(--bg);color:var(--text);min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:var(--green2);text-decoration:none}.hidden{display:none!important}
+.shell{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr)}.side{border-right:1px solid var(--line);background:#0a110c;padding:22px 16px;display:flex;flex-direction:column}.brand{display:flex;gap:11px;align-items:center;padding:0 6px 28px}.mark{width:42px;height:42px;border:1px solid #4b7044;background:#1a2c1d;border-radius:13px;display:grid;place-items:center;font-size:24px}.brand b{display:block;font-size:14px;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.14em;margin-top:3px}.navlabel{font-size:9px;font-weight:900;letter-spacing:.17em;color:var(--soft);padding:12px 9px 8px}.nav{display:block;border:0;background:transparent;color:#b9c7bc;padding:11px 12px;border-radius:10px;font-size:12px;margin:2px 0;width:100%;text-align:left}.nav:hover,.nav.active{background:#1b2b1d;color:var(--green2)}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding:17px 7px 0;color:var(--muted);font-size:10px;line-height:1.6}
+.main{width:100%;max-width:1600px;margin:0 auto;padding:27px clamp(16px,3.5vw,48px)}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:23px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.17em;color:var(--green)}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;margin:7px 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.6}.topright{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:10px;color:var(--muted)}.btn{border:1px solid #4b7143;background:#213a24;color:var(--green2);font-size:11px;font-weight:800;padding:10px 14px;border-radius:10px}.btn:hover{background:#2b4b2d}.btn.secondary{background:#111a14;border-color:var(--line);color:#d5e0d7}.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}.btn.warn{border-color:#65543a;background:#292315;color:var(--gold)}
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,#121b15,#0e1510);border-radius:16px;padding:18px;margin-bottom:15px}.panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.panelhead h2{font-size:15px;margin:0}.panelhead p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.6}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:9px;font-weight:900;letter-spacing:.1em;color:#c4d2c6}.field input,.field select,.field textarea{width:100%;background:#09100b;color:var(--text);border:1px solid #314334;border-radius:9px;padding:10px 11px;outline:none;font-size:11px}.field textarea{min-height:75px;resize:vertical;line-height:1.5}.field input:focus,.field select:focus,.field textarea:focus{border-color:#88c66d;box-shadow:0 0 0 3px #9ce36b15}.projectselect{min-width:min(100%,360px);max-width:520px}.hint{color:var(--muted);font-size:10px;line-height:1.7}.notice{border:1px solid #65563b;background:#211d13;border-radius:10px;color:#ecd59f;font-size:11px;padding:12px;line-height:1.6;margin:12px 0}.notice.error{border-color:#74433f;background:#261615;color:#ffbbb5}.notice.success{border-color:#3f6540;background:#152219;color:var(--green2)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}.stat{border:1px solid var(--line);background:#0d1510;border-radius:11px;padding:12px}.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{display:block;margin-top:6px;font-size:19px;letter-spacing:-.03em}.cue-list{display:grid;gap:7px;max-height:370px;overflow:auto}.cue{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;padding:10px;border:1px solid #26372a;background:#0c140e;border-radius:9px}.cue time{font-size:9px;color:var(--green);font-variant-numeric:tabular-nums}.cue p{margin:0;color:#d8e2da;font-size:10px;line-height:1.6;white-space:pre-wrap}.scene-list{display:grid;gap:12px}.scene{border:1px solid #2b3d2e;background:#0c140e;border-radius:13px;padding:14px}.scene-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:11px;flex-wrap:wrap}.scene-title{font-size:12px;font-weight:850}.scene-time{color:var(--green);font-size:10px;font-variant-numeric:tabular-nums}.scene-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.scene-grid .wide{grid-column:1/-1}.scene .field{margin:7px 0}.scene .field textarea{min-height:55px}.scene-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #253329;padding-top:10px;margin-top:7px}.muted-small{color:var(--soft);font-size:9px}.empty{border:1px dashed #405545;border-radius:13px;padding:23px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}.login-needed{min-height:90vh;display:grid;place-items:center;padding:24px}.login-card{max-width:440px;width:100%;border:1px solid #3a553c;border-radius:18px;background:#111a14;padding:25px}.login-card h1{font-size:24px}.toast{position:fixed;bottom:18px;right:18px;max-width:min(90vw,420px);border:1px solid #42633f;background:#152219;color:var(--green2);border-radius:10px;padding:12px 15px;font-size:11px;box-shadow:0 15px 50px #0008}
+@media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 15px}.brand{padding:0 4px 10px}.side nav{display:flex;flex-wrap:wrap}.navlabel,.sidefoot{display:none}.nav{width:auto;padding:9px 10px}.main{padding:19px 13px}.cue{grid-template-columns:1fr;gap:5px}.scene-grid{grid-template-columns:1fr}.scene-grid .wide{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<section class="login-needed" id="authGate">
+  <div class="login-card">
+    <div class="brand"><div class="mark">🌱</div><div><b>MUSHII STUDIO</b><small>PRIVATE PRODUCTION ROOM</small></div></div>
+    <h1>Unlock your production room</h1>
+    <p class="sub">This workspace uses your existing single-owner Studio session. Sign in through your private dashboard first.</p>
+    <a class="btn" href="/studio">Open owner dashboard →</a>
+  </div>
+</section>
+
+<div class="shell hidden" id="productionApp">
+  <aside class="side">
+    <div class="brand"><div class="mark">🌱</div><div><b>MUSHII STUDIO</b><small>SIKE SYSTEMS · CREATOR OS</small></div></div>
+    <div class="navlabel">WORKSPACE</div>
+    <nav><a class="nav" href="/studio">⌂ &nbsp; Overview</a><a class="nav active" href="/production">▧ &nbsp; Production Room</a></nav>
+    <div class="navlabel">YOUR CHANNELS</div>
+    <nav><a class="nav" href="/studio">◈ &nbsp; SIKE Systems</a><a class="nav" href="/studio">◈ &nbsp; SIKE Cinema</a><a class="nav" href="/studio">◈ &nbsp; KANE DECODING</a></nav>
+    <div class="sidefoot">Private single-owner workspace<br>Timezone · Africa/Kigali<br><span id="ownerSession">Checking owner session…</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div><div class="eyebrow">VOICE → SCENES → CAPCUT</div><h1>Production Room</h1><div class="sub">Your SRT is the timing source. Refine the visual plan, then take the edit sheet into CapCut Desktop.</div></div>
+      <div class="topright"><span class="pill" id="storageStatus">Private storage · checking</span><a class="btn secondary" href="/studio">Back to Studio</a></div>
+    </header>
+
+    <section class="panel">
+      <div class="panelhead"><div><h2>01 · Select a project</h2><p>Production materials stay attached to one selected project and its channel.</p></div></div>
+      <div class="row"><div class="field projectselect" style="flex:1;margin:0"><label for="projectSelect">YOUR PROJECTS</label><select id="projectSelect"><option value="">Loading your private projects…</option></select></div><span class="pill" id="channelPill">No project selected</span></div>
+      <div id="projectNotice" class="notice hidden"></div>
+    </section>
+
+    <section class="panel" id="narrationPanel">
+      <div class="panelhead"><div><h2>02 · Import your narration SRT</h2><p>Use the subtitle file returned from your Gemini Flash TTS workflow or your own recording workflow.</p></div><span class="pill">Maximum 2 MB · .srt</span></div>
+      <div class="row">
+        <div class="field" style="flex:1;min-width:240px;margin:0"><label for="srtFile">SUBTITLE FILE</label><input id="srtFile" type="file" accept=".srt,application/x-subrip,text/plain"></div>
+        <button class="btn" id="uploadSrt" disabled>Upload SRT</button>
+      </div>
+      <p class="hint">MUSHII reads the text and timestamps. It does not generate your narration audio. Audio/subtitle synchronization still needs a manual listen-and-review in CapCut.</p>
+      <div id="srtStatus" class="notice hidden"></div>
+      <div id="srtSummary" class="stats hidden">
+        <div class="stat"><small>Subtitle cues</small><strong id="cueCount">—</strong></div>
+        <div class="stat"><small>Narration duration</small><strong id="srtDuration">—</strong></div>
+        <div class="stat"><small>Source file</small><strong id="srtFilename" style="font-size:12px;overflow-wrap:anywhere">—</strong></div>
+        <div class="stat"><small>Imported</small><strong id="srtImported" style="font-size:12px">—</strong></div>
+      </div>
+      <div id="cuePreview" class="cue-list hidden"></div>
+    </section>
+
+    <section class="panel" id="scenePanel">
+      <div class="panelhead"><div><h2>03 · Scene Director</h2><p>Create a structured first draft from the SRT. Scene boundaries preserve the subtitle time range; the visual directions are editable starting points, not AI-generated research or final creative decisions.</p></div><div class="row"><button class="btn" id="buildScenes" disabled>Build scene draft</button><button class="btn secondary" id="exportCsv" disabled>Export CapCut edit sheet ↓</button></div></div>
+      <div id="sceneNotice" class="notice hidden"></div>
+      <div id="sceneSummary" class="row hidden" style="margin-bottom:12px"><span class="pill" id="sceneCount">0 scenes</span><span class="pill" id="planVersion">Draft v1</span><span class="pill" id="planStatus">Not approved</span><button class="btn warn" id="approvePlan" disabled>Approve scene plan</button></div>
+      <div id="sceneList" class="scene-list"><div class="empty">Select a project and import an SRT file to begin scene planning.</div></div>
+      <div id="moreScenes" class="hint hidden" style="margin-top:10px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panelhead"><div><h2>04 · CapCut Desktop handoff</h2><p>The export is an edit sheet for manual use in CapCut Desktop. It is not a CapCut project file and does not control the editor.</p></div></div>
+      <div class="hint">1. Open your video project in CapCut Desktop.<br>2. Import the same narration audio and subtitle file.<br>3. Use the CSV scene timings to arrange visuals in sequence.<br>4. Keep the SRT narration intact; add visuals, overlays, and sound design around it.<br>5. Listen through the entire video and confirm timing before final export.</div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', document: null, plan: null, scenes: [] };
+  const CHANNELS = {
+    'sike-systems': 'SIKE Systems',
+    'sike-cinema': 'SIKE Cinema',
+    'kane-decoding': 'KANE DECODING'
+  };
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function notice(id, message, kind) {
+    const node = $(id); node.textContent = message; node.classList.remove('hidden','error','success');
+    if (kind) node.classList.add(kind);
+  }
+  function clearNotice(id) { $(id).classList.add('hidden'); }
+  function toast(message) {
+    $('toast').textContent = message; $('toast').classList.remove('hidden');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.add('hidden'), 3500);
+  }
+  async function api(path, options = {}) {
+    const headers = { Accept: 'application/json', ...(options.headers || {}) };
+    if (options.body) headers['Content-Type'] = 'application/json';
+    if (options.method && !['GET','HEAD'].includes(options.method.toUpperCase()) && state.csrfToken) headers['X-Studio-CSRF'] = state.csrfToken;
+    const response = await fetch('/api/studio' + path, { credentials: 'same-origin', cache: 'no-store', ...options, headers });
+    let data = {};
+    try { data = await response.json(); } catch {}
+    if (response.status === 401) {
+      $('productionApp').classList.add('hidden'); $('authGate').classList.remove('hidden');
+    }
+    if (!response.ok) throw new Error(data.error || 'The production request failed.');
+    return data;
+  }
+  function formatDuration(ms) {
+    const value = Math.max(0, Math.floor(Number(ms) || 0));
+    const h = Math.floor(value / 3600000), m = Math.floor((value % 3600000) / 60000), s = Math.floor((value % 60000) / 1000);
+    return h ? String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') : String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+  function formatDate(value) {
+    return value ? new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Kigali',dateStyle:'medium',timeStyle:'short'}).format(new Date(value)) : '—';
+  }
+  async function loadProjects() {
+    const data = await api('/projects');
+    state.projects = data.projects || [];
+    const select = $('projectSelect');
+    if (!state.projects.length) {
+      select.innerHTML = '<option value="">No projects created yet</option>';
+      $('projectNotice').classList.remove('hidden');
+      $('projectNotice').textContent = 'Create your first project from the Studio overview, then return here.';
+      $('uploadSrt').disabled = true; $('buildScenes').disabled = true;
+      return;
+    }
+    select.innerHTML = '<option value="">Choose a project…</option>' + state.projects.map(project =>
+      '<option value="' + escapeHtml(project.project_id) + '">' + escapeHtml(CHANNELS[project.channel_id] || project.channel_id) + ' · ' + escapeHtml(project.title) + '</option>'
+    ).join('');
+    if (state.projectId && state.projects.some(project => project.project_id === state.projectId)) select.value = state.projectId;
+    else select.value = '';
+  }
+  function clearWorkspace() {
+    state.document = null; state.plan = null; state.scenes = [];
+    $('srtFile').value = ''; $('uploadSrt').disabled = !state.projectId;
+    $('buildScenes').disabled = true; $('exportCsv').disabled = true; $('approvePlan').disabled = true;
+    $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
+    $('sceneSummary').classList.add('hidden'); $('sceneList').innerHTML = '<div class="empty">Import an SRT file to begin scene planning.</div>';
+    clearNotice('srtStatus'); clearNotice('sceneNotice');
+  }
+  function renderDocument(document) {
+    if (!document) {
+      $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
+      notice('srtStatus', 'No narration SRT has been imported for this project yet.', '');
+      $('buildScenes').disabled = true;
+      return;
+    }
+    state.document = document;
+    const cues = document.cue_data || [];
+    $('cueCount').textContent = document.cue_count || cues.length;
+    $('srtDuration').textContent = formatDuration(document.duration_ms);
+    $('srtFilename').textContent = document.source_filename || 'narration.srt';
+    $('srtImported').textContent = formatDate(document.created_at);
+    $('srtSummary').classList.remove('hidden');
+    $('cuePreview').classList.remove('hidden');
+    $('cuePreview').innerHTML = cues.slice(0,35).map(cue =>
+      '<div class="cue"><time>' + escapeHtml(cue.start) + ' → ' + escapeHtml(cue.end) + '</time><p>' + escapeHtml(cue.text) + '</p></div>'
+    ).join('') + (cues.length > 35 ? '<div class="hint">Showing the first 35 of ' + cues.length + ' cues. The full subtitle file remains stored with this project.</div>' : '');
+    notice('srtStatus', 'SRT imported successfully. Original cue start/end timestamps are preserved.', 'success');
+    $('buildScenes').disabled = false;
+  }
+  function fieldMarkup(scene, name, label, wide) {
+    const value = scene[name] || '';
+    return '<div class="field' + (wide ? ' wide' : '') + '"><label>' + label + '</label><textarea data-field="' + name + '" maxlength="1600">' + escapeHtml(value) + '</textarea></div>';
+  }
+  function renderScenes() {
+    const scenes = state.scenes || [];
+    if (!scenes.length) {
+      $('sceneSummary').classList.add('hidden'); $('sceneList').innerHTML = '<div class="empty">No scene plan exists yet. Build a scene draft from the imported SRT.</div>';
+      $('exportCsv').disabled = true; $('approvePlan').disabled = true; return;
+    }
+    $('sceneSummary').classList.remove('hidden');
+    $('sceneCount').textContent = scenes.length + (scenes.length === 1 ? ' scene' : ' scenes');
+    $('planVersion').textContent = 'Draft v' + state.plan.version + ' · revision ' + state.plan.revision;
+    $('planStatus').textContent = state.plan.status;
+    $('approvePlan').disabled = state.plan.status === 'APPROVED';
+    $('exportCsv').disabled = false;
+    const display = scenes.slice(0,80);
+    $('sceneList').innerHTML = display.map(scene =>
+      '<article class="scene" data-scene="' + scene.sceneIndex + '">' +
+        '<div class="scene-top"><span class="scene-title">SCENE ' + String(scene.sceneIndex).padStart(2,'0') + '</span><span class="scene-time">' + escapeHtml(scene.start) + ' → ' + escapeHtml(scene.end) + ' · ' + (scene.durationMs/1000).toFixed(1) + 's</span></div>' +
+        '<div class="scene-grid">' +
+          '<div class="field wide"><label>LOCKED NARRATION FROM SRT</label><textarea readonly>' + escapeHtml(scene.narration) + '</textarea></div>' +
+          fieldMarkup(scene,'visualDescription','VISUAL DIRECTION',true) +
+          fieldMarkup(scene,'shotType','SHOT / VISUAL TYPE',false) +
+          fieldMarkup(scene,'cameraDirection','CAMERA / COMPOSITION',false) +
+          fieldMarkup(scene,'motion','MOTION',false) +
+          fieldMarkup(scene,'textOverlay','TEXT OVERLAY',false) +
+          fieldMarkup(scene,'soundDesign','SOUND DESIGN',false) +
+          fieldMarkup(scene,'transitionHint','TRANSITION',false) +
+          fieldMarkup(scene,'editingNotes','CAPCUT EDITING NOTES',true) +
+        '</div>' +
+        '<div class="scene-actions"><span class="muted-small">Cue numbers: ' + escapeHtml((scene.cueIndexes || []).join(', ')) + '</span><button class="btn secondary" data-action="save-scene" data-index="' + scene.sceneIndex + '">Save scene</button></div>' +
+      '</article>'
+    ).join('');
+    $('moreScenes').classList.toggle('hidden', scenes.length <= 80);
+    $('moreScenes').textContent = scenes.length > 80 ? 'Showing first 80 scenes. Export the complete edit sheet to review all ' + scenes.length + ' scenes.' : '';
+  }
+  async function loadWorkspace(projectId) {
+    state.projectId = projectId;
+    const project = state.projects.find(item => item.project_id === projectId);
+    state.channelId = project ? project.channel_id : '';
+    $('channelPill').textContent = project ? (CHANNELS[project.channel_id] || project.channel_id) : 'No project selected';
+    clearWorkspace();
+    if (!projectId) return;
+    $('uploadSrt').disabled = false;
+    try {
+      const [srtData, planData] = await Promise.all([
+        api('/projects/' + encodeURIComponent(projectId) + '/srt'),
+        api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest')
+      ]);
+      renderDocument(srtData.document);
+      state.plan = planData.plan;
+      state.scenes = planData.plan && Array.isArray(planData.plan.scenes) ? planData.plan.scenes : [];
+      renderScenes();
+      if (state.plan && state.plan.status === 'APPROVED') notice('sceneNotice', 'This scene plan has your approval. Any scene edit will return it to Draft until you approve it again.', 'success');
+    } catch (error) {
+      notice('projectNotice', error.message, 'error');
+    }
+  }
+  async function uploadSrt() {
+    const file = $('srtFile').files && $('srtFile').files[0];
+    if (!file) return notice('srtStatus','Choose an SRT file first.','error');
+    if (!/\.srt$/i.test(file.name)) return notice('srtStatus','Only .srt subtitle files are accepted.','error');
+    if (file.size > 2 * 1024 * 1024) return notice('srtStatus','This file exceeds the 2 MB limit.','error');
+    $('uploadSrt').disabled = true;
+    try {
+      const content = await file.text();
+      const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/srt', {
+        method:'POST', body:JSON.stringify({ filename:file.name, content })
+      });
+      renderDocument(result.document);
+      state.plan = null; state.scenes = []; renderScenes();
+      toast('SRT saved to this project.');
+    } catch (error) {
+      notice('srtStatus',error.message,'error');
+    } finally { $('uploadSrt').disabled = false; }
+  }
+  async function buildScenes() {
+    if (!state.document) return;
+    $('buildScenes').disabled = true;
+    try {
+      const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/scene-plans', {
+        method:'POST', body:JSON.stringify({ documentId:state.document.document_id })
+      });
+      state.plan = result.plan; state.scenes = result.plan.scenes || [];
+      renderScenes(); notice('sceneNotice','A timestamp-preserving scene draft was created. Review and edit each visual direction before approving it.','success');
+      toast('Scene draft created.');
+    } catch (error) { notice('sceneNotice',error.message,'error'); }
+    finally { $('buildScenes').disabled = false; }
+  }
+  async function saveScene(button) {
+    const card = button.closest('[data-scene]');
+    if (!card || !state.plan) return;
+    const sceneIndex = Number(card.dataset.scene);
+    const payload = {};
+    card.querySelectorAll('[data-field]').forEach(field => { payload[field.dataset.field] = field.value; });
+    button.disabled = true;
+    try {
+      const result = await api('/scene-plans/' + encodeURIComponent(state.plan.plan_id) + '/scenes/' + sceneIndex, {
+        method:'PATCH', body:JSON.stringify(payload)
+      });
+      state.plan = result.plan; state.scenes = result.plan.scenes || [];
+      renderScenes(); notice('sceneNotice','Scene ' + sceneIndex + ' saved. The plan is now Draft and requires approval again.','success');
+    } catch (error) { toast(error.message); button.disabled = false; }
+  }
+  async function approvePlan() {
+    if (!state.plan) return;
+    $('approvePlan').disabled = true;
+    try {
+      const result = await api('/scene-plans/' + encodeURIComponent(state.plan.plan_id) + '/approve', { method:'POST', body:'{}' });
+      state.plan = result.plan; state.scenes = result.plan.scenes || [];
+      renderScenes(); notice('sceneNotice','You approved this scene plan. It is ready for your CapCut Desktop editing handoff.','success');
+      toast('Scene plan approved.');
+    } catch (error) { notice('sceneNotice',error.message,'error'); $('approvePlan').disabled = false; }
+  }
+  async function exportCsv() {
+    if (!state.plan) return;
+    try {
+      const response = await fetch('/api/studio/scene-plans/' + encodeURIComponent(state.plan.plan_id) + '/capcut.csv', { credentials:'same-origin', cache:'no-store' });
+      if (response.status === 401) { $('productionApp').classList.add('hidden'); $('authGate').classList.remove('hidden'); return; }
+      if (!response.ok) {
+        let data = {}; try { data = await response.json(); } catch {}
+        throw new Error(data.error || 'CapCut edit sheet export failed.');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = 'mushii-capcut-edit-sheet.csv';
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+      toast('CapCut edit sheet exported.');
+    } catch (error) { toast(error.message); }
+  }
+
+  $('projectSelect').addEventListener('change', event => loadWorkspace(event.target.value));
+  $('uploadSrt').addEventListener('click', uploadSrt);
+  $('buildScenes').addEventListener('click', buildScenes);
+  $('approvePlan').addEventListener('click', approvePlan);
+  $('exportCsv').addEventListener('click', exportCsv);
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-action="save-scene"]');
+    if (button) saveScene(button);
+  });
+
+  (async () => {
+    try {
+      const session = await api('/session');
+      state.csrfToken = session.csrfToken;
+      $('authGate').classList.add('hidden'); $('productionApp').classList.remove('hidden');
+      $('ownerSession').textContent = 'Owner session active';
+      $('storageStatus').textContent = 'Private storage · ready';
+      await loadProjects();
+      $('projectSelect').addEventListener('change', event => { loadWorkspace(event.target.value); });
+      if (state.projects.length) $('projectNotice').classList.add('hidden');
+    } catch {
+      $('ownerSession').textContent = 'Owner sign-in required';
+    }
+  })();
+})();
+</script>
+</body>
+</html>
