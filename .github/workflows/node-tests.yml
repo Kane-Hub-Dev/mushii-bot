@@ -52,6 +52,9 @@ jobs:
       - name: Run private Studio production API authorization tests
         run: node --test tests/studio-production-web.test.js
 
+      - name: Run focused SRT scene intelligence and companion tests
+        run: node --test tests/srt-scene-plugin.test.js tests/scene-intelligence-contract.test.js tests/scene-intelligence-service.test.js tests/scene-plan-store.test.js tests/studio-project-plugin.test.js
+
       - name: Check private Studio dashboard script
         run: node --test tests/studio-web-ui.test.js
 
