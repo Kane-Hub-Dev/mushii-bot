@@ -1172,6 +1172,8 @@ app.get('/', (req, res) => {
     res.send(`<h2>✅ ${config.BOT_NAME} is Running!</h2>`);
 });
 app.get('/health', (req, res) => res.json({ status: 'ok', bot: config.BOT_NAME, time: new Date().toISOString() }));
+app.get('/studio', (req, res) => res.sendFile(path.join(__dirname, 'smm', 'studio.html')));
+app.get('/api/studio/health', (req, res) => res.json({ status: 'ok', workspace: 'MUSHII Studio web foundation', projectApi: 'NOT_CONNECTED' }));
 app.get('/ping', (req, res) => res.send('pong'));
 app.use(express.json({ limit: '2kb' }));
 const sessionApi = createSessionApi({
