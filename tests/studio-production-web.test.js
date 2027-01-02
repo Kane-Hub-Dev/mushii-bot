@@ -56,6 +56,14 @@ function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT', stora
           if (String(sql).includes('INSERT INTO mushii_studio_scripts')) {
             return { rows: [{ script_id: values[0], project_id: values[1], version: values[3], title: values[4], content: values[5], word_count: values[6], status: 'DRAFT' }] };
           }
+          if (String(sql).includes('INSERT INTO mushii_studio_research_sources')) {
+            return { rows: [{
+              source_id:values[0],project_id:values[1],title:values[3],source_url:values[4],
+              publisher:values[5],publication_date:values[6],evidence_type:values[7],
+              claim_note:values[8],status:'UNVERIFIED',
+              created_at:'2027-01-02T00:00:00.000Z',updated_at:'2027-01-02T00:00:00.000Z'
+            }] };
+          }
           if (String(sql).includes('SELECT d.document_id,d.script_id,s.status AS script_status')) {
             return { rows: [{
               document_id:'123e4567-e89b-42d3-a456-426614174001',
@@ -271,4 +279,41 @@ test('owner audio upload stores a validated private audio object against the lat
   } finally {
     await fs.rm(storageDir, { recursive:true, force:true });
   }
+});
+
+
+test('owner can add a validated research source to a project with an unverified default', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/research'];
+  const req = h.request();
+  req.body = {
+    title:'Global trade data',
+    sourceUrl:'https://data.example.org/trade',
+    publisher:'Example Data Bureau',
+    publicationDate:'2026-12-01',
+    evidenceType:'DATASET',
+    claimNote:'Use this dataset to support the trade-volume chart.'
+  };
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.source.status, 'UNVERIFIED');
+  assert.equal(res.payload.source.evidence_type, 'DATASET');
+  assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_research_sources')));
+});
+
+test('research source API refuses unsafe links before creating a record', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/research'];
+  const req = h.request();
+  req.body = { title:'Unsafe link', sourceUrl:'javascript:alert(1)' };
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 400);
+  assert.match(res.payload.error, /HTTP or HTTPS/);
+  assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_research_sources')), false);
 });
