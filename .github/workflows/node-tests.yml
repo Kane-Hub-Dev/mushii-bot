@@ -37,6 +37,9 @@ jobs:
       - name: Check private Studio dashboard script
         run: node --test tests/studio-web-ui.test.js
 
+      - name: Check standalone Studio server syntax
+        run: node --check studio-server.js
+
       - name: Install dependencies
         run: npm ci
 
