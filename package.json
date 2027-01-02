@@ -5,7 +5,8 @@
   "main": "mushii.js",
   "scripts": {
     "start": "node mushii.js",
-    "test": "node --test"
+    "test": "node --test",
+    "worker:studio": "node workers/studio-worker.js"
   },
   "engines": {
     "node": "22.x"
