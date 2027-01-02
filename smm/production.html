@@ -159,6 +159,78 @@
     return data;
   }
 
+
+  function renderResearchSources(sources) {
+    state.researchSources = Array.isArray(sources) ? sources : [];
+    $('researchCount').textContent = state.researchSources.length + (state.researchSources.length === 1 ? ' source' : ' sources');
+    const enabled = Boolean(state.projectId);
+    ['researchTitle','researchUrl','researchPublisher','researchPublished','researchClaim'].forEach(id => { $(id).disabled = !enabled; });
+    $('researchType').disabled = !enabled;
+    $('saveResearch').disabled = !enabled;
+    if (!state.researchSources.length) {
+      $('researchList').innerHTML = '<div class="empty">No evidence sources saved for this project yet. Add official reports, primary documents, reputable research or datasets as you investigate the topic.</div>';
+      return;
+    }
+    const options = ['UNVERIFIED','VERIFIED','DISPUTED','ARCHIVED'];
+    $('researchList').innerHTML = state.researchSources.map(source =>
+      '<article class="scene" data-research-card="' + escapeHtml(source.source_id) + '">' +
+        '<div class="scene-top"><span class="scene-title">' + escapeHtml(source.title) + '</span><span class="pill">' + escapeHtml(source.evidence_type) + ' · ' + escapeHtml(source.status) + '</span></div>' +
+        '<div class="hint">' + escapeHtml(source.publisher || 'Publisher not recorded') + (source.publication_date ? ' · Published ' + escapeHtml(String(source.publication_date).slice(0,10)) : '') + '</div>' +
+        '<p style="margin:10px 0;font-size:10px;overflow-wrap:anywhere"><a href="' + escapeHtml(source.source_url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(source.source_url) + '</a></p>' +
+        '<div class="field"><label>CLAIM SUPPORTED / RESEARCH NOTE</label><textarea data-research-note maxlength="4000">' + escapeHtml(source.claim_note || '') + '</textarea></div>' +
+        '<div class="row" style="justify-content:space-between"><div class="field" style="min-width:180px;margin:0"><label>OWNER-SET STATUS</label><select data-research-status>' + options.map(value => '<option value="' + value + '"' + (source.status === value ? ' selected' : '') + '>' + value + '</option>').join('') + '</select></div><button class="btn secondary" data-action="save-research-source">Save source notes</button></div>' +
+        '<div class="muted-small" style="margin-top:8px">Added ' + escapeHtml(formatDate(source.created_at)) + ' · Status is set by you, not inferred from the link.</div>' +
+      '</article>'
+    ).join('');
+  }
+
+  async function saveResearchSource() {
+    if (!state.projectId) return;
+    const payload = {
+      title:$('researchTitle').value,
+      sourceUrl:$('researchUrl').value,
+      publisher:$('researchPublisher').value,
+      publicationDate:$('researchPublished').value,
+      evidenceType:$('researchType').value,
+      claimNote:$('researchClaim').value
+    };
+    $('saveResearch').disabled = true;
+    try {
+      const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/research', {
+        method:'POST', body:JSON.stringify(payload)
+      });
+      state.researchSources = [result.source, ...state.researchSources].slice(0,200);
+      renderResearchSources(state.researchSources);
+      $('researchTitle').value = ''; $('researchUrl').value = ''; $('researchPublisher').value = ''; $('researchPublished').value = ''; $('researchType').value = 'PRIMARY'; $('researchClaim').value = '';
+      notice('researchNotice','Source saved as UNVERIFIED. Review its contents and mark its status yourself.','success');
+      toast('Research source saved.');
+    } catch (error) {
+      notice('researchNotice',error.message,'error');
+    } finally {
+      $('saveResearch').disabled = false;
+    }
+  }
+
+  async function saveResearchSourceCard(button) {
+    const card = button.closest('[data-research-card]');
+    if (!card) return;
+    const sourceId = card.dataset.researchCard;
+    const status = card.querySelector('[data-research-status]').value;
+    const claimNote = card.querySelector('[data-research-note]').value;
+    button.disabled = true;
+    try {
+      const result = await api('/research/' + encodeURIComponent(sourceId), {
+        method:'PATCH', body:JSON.stringify({ status, claimNote })
+      });
+      state.researchSources = state.researchSources.map(source => source.source_id === sourceId ? result.source : source);
+      renderResearchSources(state.researchSources);
+      notice('researchNotice','Research record updated. VERIFIED means you reviewed and marked the source; it is not an automated truth guarantee.','success');
+    } catch (error) {
+      notice('researchNotice',error.message,'error');
+      button.disabled = false;
+    }
+  }
+
   function updateScriptWordCount() {
     const count = $('scriptContent').value.trim().split(/\s+/).filter(Boolean).length;
     $('scriptWordCount').textContent = count + (count === 1 ? ' word' : ' words') + ' · approx. ' + Math.max(1, Math.round(count / 140)) + ' min narration';
@@ -450,12 +522,14 @@
         api('/projects/' + encodeURIComponent(projectId) + '/srt'),
         api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest'),
         api('/projects/' + encodeURIComponent(projectId) + '/srt/audit'),
-        api('/projects/' + encodeURIComponent(projectId) + '/audio/latest')
+        api('/projects/' + encodeURIComponent(projectId) + '/audio/latest'),
+        api('/projects/' + encodeURIComponent(projectId) + '/research')
       ]);
       renderScript(scriptData.script, scriptData.versions);
       renderDocument(srtData.document);
       renderAudit(auditData.audit);
       renderAudio(audioData.audio);
+      renderResearchSources(researchData.sources);
       const candidatePlan = planData.plan;
       state.plan = candidatePlan && srtData.document && candidatePlan.document_id === srtData.document.document_id ? candidatePlan : null;
       state.scenes = state.plan && Array.isArray(state.plan.scenes) ? state.plan.scenes : [];
@@ -554,11 +628,14 @@
   $('buildScenes').addEventListener('click', buildScenes);
   $('auditSrt').addEventListener('click', runTranscriptAudit);
   $('uploadAudio').addEventListener('click', uploadAudio);
+  $('saveResearch').addEventListener('click', saveResearchSource);
   $('approvePlan').addEventListener('click', approvePlan);
   $('exportCsv').addEventListener('click', exportCsv);
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-action="save-scene"]');
     if (button) saveScene(button);
+    const sourceButton = event.target.closest('[data-action="save-research-source"]');
+    if (sourceButton) saveResearchSourceCard(sourceButton);
   });
 
   (async () => {
