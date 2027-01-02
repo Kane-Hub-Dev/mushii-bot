@@ -11,12 +11,12 @@ test('normalizes punctuation, casing and common Unicode forms before comparison'
   assert.equal(result.similarityPercent, 100);
 });
 
-test('reports close but non-identical narration text without claiming audio sync', () => {
+test('reports non-identical narration text without claiming audio sync', () => {
   const result = compareTranscriptToScript(
     'A global shipping network connects factories ports and customers across the world.',
     'A global shipping network connects factories and ports and customers across the world.'
   );
-  assert.equal(result.status, 'CLOSE_TEXT_MATCH');
+  assert.equal(result.status, 'REVIEW_REQUIRED');
   assert.ok(result.editDistance > 0);
   assert.ok(result.similarityPercent < 100);
   assert.match(result.method, /word-level/);
