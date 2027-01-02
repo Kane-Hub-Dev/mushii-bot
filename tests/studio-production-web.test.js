@@ -1,0 +1,125 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { createStudioProductionRouter } = require('../lib/studio-production-web');
+
+function digest(value) {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+function makeHarness() {
+  const routes = {};
+  const router = {
+    use() {},
+    get(path, ...handlers) { routes['GET ' + path] = handlers; },
+    post(path, ...handlers) { routes['POST ' + path] = handlers; },
+    patch(path, ...handlers) { routes['PATCH ' + path] = handlers; }
+  };
+  const express = { Router: () => router };
+  const calls = [];
+  const pool = {
+    async query(sql, values) {
+      calls.push({ scope: 'pool', sql, values });
+      if (String(sql).includes('SELECT token_hash, csrf_hash FROM mushii_studio_sessions')) {
+        return { rows: [{ token_hash: digest('owner-session'), csrf_hash: digest('csrf-token') }] };
+      }
+      return { rows: [] };
+    },
+    async connect() {
+      return {
+        async query(sql, values) {
+          calls.push({ scope: 'transaction', sql, values });
+          if (String(sql).includes('SELECT project_id,channel_id FROM mushii_studio_projects')) {
+            return { rows: [{ project_id: '123e4567-e89b-42d3-a456-426614174000', channel_id: 'sike-systems' }] };
+          }
+          if (String(sql).includes('INSERT INTO mushii_studio_srt_documents')) {
+            return { rows: [{
+              document_id: '123e4567-e89b-42d3-a456-426614174001',
+              source_filename: 'narration.srt',
+              cue_data: [],
+              cue_count: values[6],
+              duration_ms: values[7],
+              parser_version: values[8],
+              created_at: '2027-01-02T00:00:00.000Z'
+            }] };
+          }
+          return { rows: [] };
+        },
+        release() { calls.push({ scope: 'transaction', sql: 'RELEASE' }); }
+      };
+    }
+  };
+  const result = createStudioProductionRouter({ express, getPool: () => pool });
+  const makeResponse = () => ({
+    statusCode: 200,
+    headers: {},
+    status(code) { this.statusCode = code; return this; },
+    setHeader(name, value) { this.headers[name] = value; },
+    json(value) { this.payload = value; return this; },
+    send(value) { this.payload = value; return this; }
+  });
+  const request = (csrf = 'csrf-token') => ({
+    headers: { cookie: 'mushii_studio_session=owner-session' },
+    params: { projectId: '123e4567-e89b-42d3-a456-426614174000' },
+    body: {
+      filename: 'narration.srt',
+      content: '1\n00:00:00,000 --> 00:00:02,000\nThe first sentence.\n\n2\n00:00:02,100 --> 00:00:04,500\nThe second sentence.'
+    },
+    get(name) {
+      return {
+        origin: 'https://sike.systems',
+        host: 'sike.systems',
+        'x-studio-csrf': csrf
+      }[String(name).toLowerCase()];
+    }
+  });
+  return { routes, calls, makeResponse, request, router: result };
+}
+
+test('SRT upload API requires a valid owner session and same-origin CSRF token', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/srt'];
+  const req = h.request();
+  const res = h.makeResponse();
+  let passedOwner = false;
+  await handlers[0](req, res, () => { passedOwner = true; });
+  assert.equal(passedOwner, true);
+  let passedCsrf = false;
+  handlers[1](req, res, () => { passedCsrf = true; });
+  assert.equal(passedCsrf, true);
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.document.cue_count, 2);
+  const insert = h.calls.find(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents'));
+  assert.ok(insert);
+  assert.equal(insert.values[6], 2);
+  assert.equal(insert.values[7], 4500);
+});
+
+test('SRT upload API rejects a foreign request origin before saving', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/srt'];
+  const req = h.request();
+  req.get = name => ({
+    origin: 'https://attacker.example',
+    host: 'sike.systems',
+    'x-studio-csrf': 'csrf-token'
+  }[String(name).toLowerCase()]);
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => assert.fail('foreign origin must not pass CSRF guard'));
+  assert.equal(res.statusCode, 403);
+  assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents')), false);
+});
+
+test('SRT upload API rejects an invalid owner session before accessing project data', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/srt'];
+  const req = h.request();
+  req.headers.cookie = 'mushii_studio_session=invalid-session';
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => assert.fail('invalid session must not pass owner auth'));
+  assert.equal(res.statusCode, 401);
+  assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents')), false);
+});
