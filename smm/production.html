@@ -219,9 +219,11 @@
         api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest')
       ]);
       renderDocument(srtData.document);
-      state.plan = planData.plan;
-      state.scenes = planData.plan && Array.isArray(planData.plan.scenes) ? planData.plan.scenes : [];
+      const candidatePlan = planData.plan;
+      state.plan = candidatePlan && srtData.document && candidatePlan.document_id === srtData.document.document_id ? candidatePlan : null;
+      state.scenes = state.plan && Array.isArray(state.plan.scenes) ? state.plan.scenes : [];
       renderScenes();
+      if (candidatePlan && !state.plan) notice('sceneNotice', 'A previous scene plan belongs to an older SRT version. Build a fresh plan from the latest narration file.', '');
       if (state.plan && state.plan.status === 'APPROVED') notice('sceneNotice', 'This scene plan has your approval. Any scene edit will return it to Draft until you approve it again.', 'success');
     } catch (error) {
       notice('projectNotice', error.message, 'error');
