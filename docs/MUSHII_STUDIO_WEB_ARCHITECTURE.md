@@ -1,6 +1,6 @@
 # MUSHII Studio Web Architecture
 
-Status: FOUNDATION ONLY — website shell is committed; secure account access, project APIs, persistence integration and deployment are not complete.
+Status: PHASE 1 CODE IMPLEMENTED — owner authentication, private project API and a connected dashboard are committed on the feature branch; server configuration, hosting and deployment are not complete.
 Branch: feature/sike-cinema-editing-director
 
 ## Product direction
@@ -20,11 +20,15 @@ The creator must be able to use a visual dashboard to:
 
 ## Current implementation
 
-- smm/studio.html is the first responsive website shell.
-- GET /studio serves the page from the existing Express application.
-- GET /api/studio/health currently identifies that the website foundation is reachable and reports projectApi: NOT_CONNECTED.
+- smm/studio.html is now the responsive private owner login and dashboard.
+- GET /studio serves the Studio page with noindex and no-store response headers.
+- lib/studio-web.js provides a dedicated owner-only API mounted below /api/studio.
+- Owner authentication uses a server-side scrypt password hash, twelve-hour HttpOnly/SameSite=Strict session cookies, hashed session tokens, same-origin checks and a per-session CSRF token.
+- PostgreSQL-backed project records and project event history are created lazily by the Studio API; every project query is restricted to the fixed primary-owner identity and validated channel IDs.
+- The dashboard connects to real project list/create/pause/resume operations and derives its counts from saved database records.
+- scripts/hash-studio-password.js creates the owner password hash without echoing the password.
 - The existing admin dashboard at / and WhatsApp session page at /session remain separate.
-- The current Studio page explicitly does not invent projects or claim project persistence.
+- Server credentials and database connection strings are never sent to the browser.
 
 ## Required architecture before live use
 
@@ -121,3 +125,10 @@ Verification:
 - tests/studio-job-queue.test.js covers input validation, schema creation, idempotent enqueue SQL, transactional claim behaviour and worker success/failure handling.
 - CI includes this test file in the dependency-free test stage.
 - This is code-level foundation only; no production PostgreSQL instance or live worker was started from this change.
+
+
+## Phase 1 implementation boundary
+
+The website has code for a private owner login and real project CRUD, but it is not ready to be exposed publicly until the server has DATABASE_URL and STUDIO_OWNER_PASSWORD_HASH configured and serves the page over HTTPS. Use docs/MUSHII_STUDIO_OWNER_SETUP.md for setup requirements. No hosting, database, domain DNS or production deployment has been configured by this work.
+
+The current website/API still does not include AI-provider execution, project file uploads, SRT narration intake, scene-plan generation, CapCut handoff, production calendar or UI controls for the durable worker queue. Those are subsequent build stages. The existing queue worker has no production handlers and is not connected to this website.
