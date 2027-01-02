@@ -23,6 +23,8 @@ Configure these values in the chosen hosting provider's private environment sett
 - DATABASE_URL — PostgreSQL connection string available only to the server.
 - STUDIO_OWNER_PASSWORD_HASH — generated scrypt password hash; never store the plain password here.
 - NODE_ENV=production — enables the Secure cookie attribute and blocks owner sign-in unless Express recognizes the request as HTTPS.
+- DATABASE_SSL — SSL verification is enabled by default; use DATABASE_SSL=disable only for a trusted local PostgreSQL instance without TLS.
+- STUDIO_PORT (optional) — standalone web service port; otherwise the server uses PORT or 3000.
 - STUDIO_TRUST_PROXY=1 — set only when the hosting provider terminates TLS at a trusted reverse proxy that overwrites forwarded-protocol headers. This enables Express to recognize the HTTPS request. Never enable it behind an untrusted proxy.
 
 Do not put any of these values in frontend code, GitHub commits, public build variables or client-side configuration.
@@ -38,6 +40,16 @@ node scripts/hash-studio-password.js
 The helper asks for the password twice without echoing it and prints STUDIO_OWNER_PASSWORD_HASH=... . Copy only the generated hash into the host's private environment settings. Do not paste the plaintext password into chat, GitHub issues or source files.
 
 Use a unique password of at least 12 characters. Keep the hash private as well.
+
+## Run the standalone website service
+
+The website uses a separate process entry point and does not load the WhatsApp/Baileys runtime:
+
+~~~sh
+npm run start:studio
+~~~
+
+Deploy this as a separate web service from the MUSHII WhatsApp bot. The Studio service requires DATABASE_URL and STUDIO_OWNER_PASSWORD_HASH at startup and checks the database before listening. It serves the dashboard at / and /studio. Keep it on a separate host/service or independent process configuration so web deployments and restarts do not interrupt the live bot.
 
 ## PostgreSQL tables created by the web API
 
@@ -68,7 +80,7 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 - The durable background queue exists separately, but its worker has no registered production handlers and is not started by this web API.
 - The web API currently uses a five-attempt in-process login limiter. Run one web instance for this phase and add a shared edge/database rate limiter before horizontal scaling.
 - This first phase protects access through the server-side owner API and private database connection. It does not create a public Supabase client or expose service-role credentials.
-- The Studio web API shares the existing Express process in the repository. Deploying this branch to the current bot host would restart that process; do not deploy it as part of this code-only phase.
+- The website is a standalone process started with npm run start:studio. It is designed to deploy separately from the WhatsApp runtime; do not attach it to the existing bot process.
 
 ## Deployment boundary
 
