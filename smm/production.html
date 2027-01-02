@@ -319,7 +319,6 @@
       $('ownerSession').textContent = 'Owner session active';
       $('storageStatus').textContent = 'Private storage · ready';
       await loadProjects();
-      $('projectSelect').addEventListener('change', event => { loadWorkspace(event.target.value); });
       if (state.projects.length) $('projectNotice').classList.add('hidden');
     } catch {
       $('ownerSession').textContent = 'Owner sign-in required';
