@@ -179,18 +179,19 @@ footer{padding:30px 0 8px;text-align:center;color:#657568;font-size:9px}
     } catch { setConnection(false, 'Storage unavailable'); }
   }
   async function loadProjects() {
-    const data = await api('/projects' + (state.filter === 'all' ? '' : '?channel=' + encodeURIComponent(state.filter)));
+    const data = await api('/projects');
     state.projects = data.projects || [];
     renderProjects();
   }
   function renderProjects() {
-    const projects = state.projects;
-    $('totalCount').textContent = projects.length;
-    $('activeCount').textContent = projects.filter(p => ['ACTIVE','REVIEW'].includes(p.status)).length;
-    $('reviewCount').textContent = projects.filter(p => p.status === 'WAITING_FOR_CREATOR').length;
-    $('completedCount').textContent = projects.filter(p => p.status === 'COMPLETED').length;
+    const allProjects = state.projects;
+    const projects = state.filter === 'all' ? allProjects : allProjects.filter(p => p.channel_id === state.filter);
+    $('totalCount').textContent = allProjects.length;
+    $('activeCount').textContent = allProjects.filter(p => ['ACTIVE','REVIEW'].includes(p.status)).length;
+    $('reviewCount').textContent = allProjects.filter(p => p.status === 'WAITING_FOR_CREATOR').length;
+    $('completedCount').textContent = allProjects.filter(p => p.status === 'COMPLETED').length;
     for (const id of Object.keys(CHANNELS)) {
-      const count = projects.filter(p => p.channel_id === id).length;
+      const count = allProjects.filter(p => p.channel_id === id).length;
       const node = $('count-' + id);
       if (node) node.textContent = count + (count === 1 ? ' project' : ' projects');
     }
