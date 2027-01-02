@@ -201,10 +201,11 @@ function createStudioProjectPlugin({
   };
 }
 
-module.exports = {
+const studioProjectPlugin = createStudioProjectPlugin();
+module.exports = Object.assign(studioProjectPlugin, {
   MAX_CONTEXT_BYTES,
   getDocumentMessage,
   decodeJsonBuffer,
   safeFileName,
   createStudioProjectPlugin
-};
+});
