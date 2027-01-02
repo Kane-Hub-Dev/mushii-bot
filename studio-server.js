@@ -50,7 +50,7 @@ function createStudioApp({ pool, env = process.env, expressLib = express } = {})
   const getPool = () => pool;
   app.use('/api/studio', expressLib.json({ limit: '3mb' }),
     createStudioWebRouter({ express: expressLib, getPool, env }),
-    createStudioProductionRouter({ express: expressLib, getPool })
+    createStudioProductionRouter({ express: expressLib, getPool, env })
   );
   app.use((req, res) => res.status(404).json({ error: 'Studio route not found.' }));
   return app;
