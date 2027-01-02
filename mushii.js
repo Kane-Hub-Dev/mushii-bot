@@ -64,7 +64,6 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const express = require('express');
-const { createStudioWebRouter } = require('./lib/studio-web');
 const QRCode = require('qrcode');
 const { createSessionQrRenderer } = require('./lib/session-qr');
 const { restoreSessionId } = require('./lib/session-id');
@@ -82,7 +81,7 @@ const {
     isOwnerMessage,
 } = require('./lib/deletion-notifications');
 const { trackUndecryptableMessage } = require('./lib/session-recovery');
-const { initDatabase, getPool } = require('./lib/database');
+const { initDatabase } = require('./lib/database');
 const { sendWelcomeMessage: deliverWelcomeMessage } = require('./lib/welcome-message');
 const { initCallHandler } = require('./plugins/anticall');
 const config = require('./config.js');
@@ -1166,8 +1165,6 @@ async function connectToWhatsApp() {
 
 // ✅ Express Web API
 const app = express();
-// Trust one TLS-terminating reverse proxy only when explicitly enabled by the host.
-if (process.env.STUDIO_TRUST_PROXY === '1') app.set('trust proxy', 1);
 app.use(express.static(path.join(__dirname, 'smm')));
 app.get('/', (req, res) => {
     const html = path.join(__dirname, 'smm', 'dashboard.html');
@@ -1175,12 +1172,6 @@ app.get('/', (req, res) => {
     res.send(`<h2>✅ ${config.BOT_NAME} is Running!</h2>`);
 });
 app.get('/health', (req, res) => res.json({ status: 'ok', bot: config.BOT_NAME, time: new Date().toISOString() }));
-app.get('/studio', (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.sendFile(path.join(__dirname, 'smm', 'studio.html'));
-});
-app.use('/api/studio', express.json({ limit: '16kb' }), createStudioWebRouter({ express, getPool }));
 app.get('/ping', (req, res) => res.send('pong'));
 app.use(express.json({ limit: '2kb' }));
 const sessionApi = createSessionApi({
