@@ -8,7 +8,7 @@ const { createStudioProductionRouter } = require('../lib/studio-production-web')
 function digest(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
-function makeHarness({ lockedScript = true } = {}) {
+function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT' } = {}) {
   const routes = {};
   const router = {
     use() {},
@@ -34,6 +34,24 @@ function makeHarness({ lockedScript = true } = {}) {
           calls.push({ scope: 'transaction', sql, values });
           if (String(sql).includes('SELECT project_id,channel_id FROM mushii_studio_projects')) {
             return { rows: [{ project_id: '123e4567-e89b-42d3-a456-426614174000', channel_id: 'sike-systems' }] };
+          }
+          if (String(sql).includes('SELECT project_id FROM mushii_studio_projects')) {
+            return { rows: [{ project_id: '123e4567-e89b-42d3-a456-426614174000' }] };
+          }
+          if (String(sql).includes('SELECT COALESCE(MAX(version),0)+1 AS next_version FROM mushii_studio_scripts')) {
+            return { rows: [{ next_version: 2 }] };
+          }
+          if (String(sql).includes('SELECT script_id,project_id,version,content,status FROM mushii_studio_scripts')) {
+            return { rows: [{ script_id: '123e4567-e89b-42d3-a456-426614174002', project_id: '123e4567-e89b-42d3-a456-426614174000', version: 1, content: 'This is a sufficiently long approved narration script.', status: currentScriptStatus }] };
+          }
+          if (String(sql).includes('SELECT MAX(version) AS latest_version FROM mushii_studio_scripts')) {
+            return { rows: [{ latest_version: 1 }] };
+          }
+          if (String(sql).includes("UPDATE mushii_studio_scripts SET status='LOCKED'")) {
+            return { rows: [{ script_id: values[0], project_id: values[1], version: 1, title: 'Approved narration', content: 'This is a sufficiently long approved narration script.', word_count: 9, status: 'LOCKED', locked_at: '2027-01-02T00:00:00.000Z' }] };
+          }
+          if (String(sql).includes('INSERT INTO mushii_studio_scripts')) {
+            return { rows: [{ script_id: values[0], project_id: values[1], version: values[3], title: values[4], content: values[5], word_count: values[6], status: 'DRAFT' }] };
           }
           if (String(sql).includes('SELECT script_id,version,title,status FROM mushii_studio_scripts')) {
             return lockedScript
@@ -144,4 +162,35 @@ test('SRT upload refuses a newer draft script until the owner locks it', async (
   assert.equal(res.statusCode, 409);
   assert.match(res.payload.error, /Lock your approved script/);
   assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents')), false);
+});
+
+
+test('Script Studio saves a new immutable draft version against its selected project', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/script'];
+  const req = h.request();
+  req.body = { title:'How global shipping works', content:'Global shipping connects producers, ports, ships, and consumers through a complex network.' };
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.script.version, 2);
+  assert.equal(res.payload.script.status, 'DRAFT');
+  assert.equal(res.payload.script.word_count, 12);
+  assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_scripts')));
+});
+
+test('Script Studio locks only a latest draft version after owner action', async () => {
+  const h = makeHarness({ currentScriptStatus:'DRAFT' });
+  const handlers = h.routes['POST /scripts/:scriptId/lock'];
+  const req = h.request();
+  req.params = { scriptId:'123e4567-e89b-42d3-a456-426614174002' };
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.payload.script.status, 'LOCKED');
+  assert.ok(h.calls.some(call => String(call.sql).includes("UPDATE mushii_studio_scripts SET status='LOCKED'")));
 });
