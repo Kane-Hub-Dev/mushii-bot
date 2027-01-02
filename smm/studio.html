@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d0b">
+<title>MUSHII Studio — SIKE Systems</title>
+<style>
+:root{color-scheme:dark;--bg:#090d0b;--panel:#111914;--panel2:#151f19;--line:#26352b;--text:#edf5ef;--muted:#9eafa2;--green:#9be36b;--green2:#c5f59a;--amber:#f2c879;--red:#ff8c82;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% -12%,#24452a 0,transparent 38%),var(--bg);color:var(--text);min-height:100vh}
+button,input{font:inherit}.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.side{border-right:1px solid var(--line);padding:25px 16px;background:#0b110d}.brand{display:flex;align-items:center;gap:11px;padding:0 8px 28px}.mark{width:38px;height:38px;border:1px solid #426b43;border-radius:12px;display:grid;place-items:center;background:#142318;color:var(--green);font-size:23px}.brand b{display:block;font-size:17px;letter-spacing:.02em}.brand small{color:var(--muted);font-size:11px}.navlabel{padding:16px 10px 8px;color:#748679;font-size:10px;letter-spacing:.16em;font-weight:800}.nav{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;color:#b9c8bd;text-decoration:none;font-size:13px;margin:3px 0}.nav.active,.nav:hover{background:#1a2a1d;color:var(--green2)}.nav i{width:18px;text-align:center;font-style:normal}.sidefoot{position:sticky;top:calc(100vh - 85px);margin-top:42px;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.6}.sidefoot strong{color:var(--green2);display:block;font-size:12px}.main{padding:30px clamp(18px,4vw,54px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:32px}.eyebrow{font-size:11px;color:var(--green);letter-spacing:.16em;font-weight:800}.top h1{font-size:clamp(25px,3vw,36px);margin:7px 0 5px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px}.status{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:11px;white-space:nowrap}.dot{display:inline-block;width:7px;height:7px;background:var(--amber);border-radius:50%;margin-right:7px}.welcome{border:1px solid #34513a;background:linear-gradient(120deg,#17271b,#101811 70%);border-radius:18px;padding:23px 25px;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.welcome h2{font-size:19px;margin:0 0 7px}.welcome p{margin:0;color:#b4c5b7;font-size:13px;line-height:1.6;max-width:650px}.welcome .sprout{font-size:43px;color:var(--green);padding:0 12px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:29px 0 13px}.sectionhead h2{font-size:16px;margin:0}.sectionhead p{font-size:11px;color:var(--muted);margin:5px 0 0}.channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.channel{background:linear-gradient(160deg,#17221a,#101611);border:1px solid var(--line);border-radius:15px;padding:17px;min-height:174px;display:flex;flex-direction:column;align-items:flex-start}.channel .tag{font-size:9px;letter-spacing:.13em;color:var(--green);font-weight:800}.channel h3{margin:12px 0 7px;font-size:17px}.channel p{margin:0;color:var(--muted);font-size:12px;line-height:1.55;flex:1}.channel button,.primary{margin-top:16px;border:1px solid #547a4a;background:#1e3420;color:var(--green2);border-radius:9px;padding:9px 13px;font-size:11px;font-weight:750;cursor:pointer}.channel button:hover,.primary:hover{background:#29482b}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.panel h3{font-size:14px;margin:0 0 7px}.panel p{color:var(--muted);font-size:12px;line-height:1.6;margin:0}.steps{display:grid;gap:0;margin-top:15px}.step{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #1e2a22}.num{width:25px;height:25px;border:1px solid #3a5540;color:var(--green);border-radius:8px;display:grid;place-items:center;font-size:11px}.step b{display:block;font-size:12px}.step small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.callout{border:1px dashed #3b5940;border-radius:11px;padding:14px;margin-top:13px;color:#b9c9bc;font-size:11px;line-height:1.6}.callout strong{color:var(--green2)}footer{padding:24px 0 5px;color:#6f8073;font-size:10px;text-align:center}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px 15px}.brand{padding:0}.side nav,.navlabel,.sidefoot{display:none}.main{padding:22px 15px}.channels{grid-template-columns:1fr}.channel{min-height:145px}.grid{grid-template-columns:1fr}.welcome{padding:18px}.welcome .sprout{display:none}.top{align-items:flex-start;flex-direction:column}.status{align-self:flex-start}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand"><div class="mark">🌱</div><div><b>MUSHII STUDIO</b><small>SIKE SYSTEMS · CREATOR OS</small></div></div>
+  <div class="navlabel">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <a class="nav active" href="#home"><i>⌂</i> Overview</a>
+    <a class="nav" href="#channels"><i>▦</i> My channels</a>
+    <a class="nav" href="#workflow"><i>◷</i> Production workflow</a>
+    <a class="nav" href="#library"><i>▤</i> Asset library</a>
+  </nav>
+  <div class="navlabel">MANAGEMENT</div>
+  <nav>
+    <a class="nav" href="#projects"><i>◫</i> Projects</a>
+    <a class="nav" href="#settings"><i>⚙</i> Studio settings</a>
+  </nav>
+  <div class="sidefoot"><strong>Creator-controlled production</strong>Ideas, research, scripts and visual plans stay reviewable. You approve each important stage.</div>
+</aside>
+<main class="main" id="home">
+  <header class="top"><div><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Welcome to MUSHII Studio</h1><div class="sub">One workspace for three channels. Your ideas become structured production projects.</div></div><div class="status"><span class="dot"></span>Web workspace foundation · setup pending</div></header>
+  <section class="welcome"><div><h2>Make the work simple. Keep the quality high.</h2><p>MUSHII helps you research, write, plan scenes and prepare editing instructions. You stay in control of narration, final editing, export and publishing.</p></div><div class="sprout">✳</div></section>
+  <div class="sectionhead" id="channels"><div><h2>Your channels</h2><p>Choose a workspace to start or continue a production project.</p></div></div>
+  <section class="channels">
+    <article class="channel"><span class="tag">PRIMARY CHANNEL</span><h3>SIKE Systems</h3><p>Evidence-led documentary explainers about infrastructure, technology, energy and global systems.</p><button data-channel="sike-systems">Open workspace →</button></article>
+    <article class="channel"><span class="tag">CINEMATIC STORYTELLING</span><h3>SIKE Cinema</h3><p>Original cinematic films with screenplay, character continuity, visual direction and sound planning.</p><button data-channel="sike-cinema">Open workspace →</button></article>
+    <article class="channel"><span class="tag">FLAT 2D FINANCE</span><h3>KANE DECODING</h3><p>Clear finance education through flat 2D diagrams, charts, motion graphics and visual explanations.</p><button data-channel="kane-decoding">Open workspace →</button></article>
+  </section>
+  <div class="sectionhead" id="workflow"><div><h2>Production workflow</h2><p>A guided process instead of memorising bot commands.</p></div></div>
+  <section class="grid">
+    <article class="panel"><h3>From idea to finished video</h3><p>Each project moves through clear activities. MUSHII asks for your approval before locking important creative work.</p><div class="steps">
+      <div class="step"><span class="num">01</span><div><b>Discover an idea</b><small>Research opportunities and select a topic.</small></div></div>
+      <div class="step"><span class="num">02</span><div><b>Research and script</b><small>Build evidence, write and approve the narration.</small></div></div>
+      <div class="step"><span class="num">03</span><div><b>Bring back your SRT</b><small>Upload the subtitle file from your own narration workflow.</small></div></div>
+      <div class="step"><span class="num">04</span><div><b>Build scenes and edit</b><small>Prepare visual assets and CapCut Desktop instructions.</small></div></div>
+      <div class="step"><span class="num">05</span><div><b>Review and release</b><small>Check quality, then you approve export and publishing.</small></div></div>
+    </div></article>
+    <article class="panel" id="projects"><h3>Project workspace</h3><p>Your projects, next activities, approvals and saved files will appear here after secure account access and the project API are connected.</p><div class="callout"><strong>Connection not configured yet.</strong><br>This page is the first website interface. It does not display invented project data or claim that projects have been saved.</div><button class="primary" id="refresh">Check studio connection</button><p id="connection" role="status" style="margin-top:10px">Waiting for the secure Studio API.</p></article>
+  </section>
+  <div class="sectionhead" id="library"><div><h2>Production tools</h2><p>Tools will be exposed as guided actions inside each project.</p></div></div>
+  <section class="grid">
+    <article class="panel"><h3>Research & writing</h3><p>Idea discovery · source dossier · script writer · claim audit · script approval</p></article>
+    <article class="panel"><h3>Visual production</h3><p>2D finance scenes · documentary diagrams · Cinema continuity · SRT scene mapping · CapCut handoff</p></article>
+  </section>
+  <footer>🌱 MUSHII STUDIO · sike.systems · You remain the final creative approver.</footer>
+</main>
+</div>
+<script>
+document.querySelectorAll('[data-channel]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.channel;document.getElementById('connection').textContent='Workspace selected: '+id+'. Secure project loading will be enabled when the Studio API is connected.';}));
+document.getElementById('refresh').addEventListener('click',async()=>{const out=document.getElementById('connection');out.textContent='Checking…';try{const response=await fetch('/api/studio/health',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('Studio API is not connected yet.');const data=await response.json();out.textContent=data.status==='ok'?'Studio API connected.':'Studio API returned an unexpected status.';}catch{out.textContent='Studio API is not connected yet. This page is a website foundation, not a live project dashboard.';}});
+</script>
+</body>
+</html>
