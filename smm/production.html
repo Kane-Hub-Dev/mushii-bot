@@ -64,7 +64,7 @@
     </section>
 
     <section class="panel" id="scriptPanel">
-      <div class="panelhead"><div><h2>02 · Script Studio</h2><p>Write or paste your approved narration here. Every save creates a new version; locking freezes the exact text used as the source for the next narration SRT.</p></div><span class="pill" id="scriptVersionPill">No script saved</span></div>
+      <div class="panelhead"><div><h2>03 · Script Studio</h2><p>Write or paste your approved narration here. Every save creates a new version; locking freezes the exact text used as the source for the next narration SRT.</p></div><span class="pill" id="scriptVersionPill">No script saved</span></div>
       <div class="field"><label for="scriptTitle">SCRIPT TITLE</label><input id="scriptTitle" maxlength="160" placeholder="Give this narration a title" disabled></div>
       <div class="field"><label for="scriptContent">VOICE-OVER SCRIPT</label><textarea id="scriptContent" maxlength="100000" rows="12" placeholder="Write or paste your narration script here…" disabled></textarea></div>
       <div class="row" style="justify-content:space-between"><span class="hint" id="scriptWordCount">0 words</span><span class="hint">Script versions are private and project-specific.</span></div>
@@ -78,7 +78,7 @@
     </section>
 
     <section class="panel" id="narrationPanel">
-      <div class="panelhead"><div><h2>03 · Import your narration SRT</h2><p>Use the subtitle file returned from your Gemini Flash TTS workflow or your own recording workflow.</p></div><span class="pill">Maximum 2 MB · .srt</span></div>
+      <div class="panelhead"><div><h2>04 · Import your narration SRT</h2><p>Use the subtitle file returned from your Gemini Flash TTS workflow or your own recording workflow.</p></div><span class="pill">Maximum 2 MB · .srt</span></div>
       <div class="row">
         <div class="field" style="flex:1;min-width:240px;margin:0"><label for="srtFile">SUBTITLE FILE</label><input id="srtFile" type="file" accept=".srt,application/x-subrip,text/plain"></div>
         <button class="btn" id="uploadSrt" disabled>Upload SRT</button>
@@ -95,7 +95,7 @@
       </div>
       <div id="cuePreview" class="cue-list hidden"></div>
       <div class="panel" style="margin:14px 0 0;background:#0b130e">
-        <div class="panelhead"><div><h2>03 · Narration audio</h2><p>Upload the actual Gemini Flash TTS output or your own recording. This is stored privately and can be played back here for your manual review.</p></div><span class="pill">MP3 · WAV · M4A · OGG · FLAC · 100 MB max</span></div>
+        <div class="panelhead"><div><h2>04 · Narration audio</h2><p>Upload the actual Gemini Flash TTS output or your own recording. This is stored privately and can be played back here for your manual review.</p></div><span class="pill">MP3 · WAV · M4A · OGG · FLAC · 100 MB max</span></div>
         <div class="row">
           <div class="field" style="flex:1;min-width:240px;margin:0"><label for="audioFile">VOICE TRACK</label><input id="audioFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/*" disabled></div>
           <button class="btn" id="uploadAudio" disabled>Upload voice track</button>
@@ -110,7 +110,7 @@
     </section>
 
     <section class="panel" id="scenePanel">
-      <div class="panelhead"><div><h2>04 · Scene Director</h2><p>Create a structured first draft from the SRT. Scene boundaries preserve the subtitle time range; the visual directions are editable starting points, not AI-generated research or final creative decisions.</p></div><div class="row"><button class="btn" id="buildScenes" disabled>Build scene draft</button><button class="btn secondary" id="exportCsv" disabled>Export CapCut edit sheet ↓</button></div></div>
+      <div class="panelhead"><div><h2>05 · Scene Director</h2><p>Create a structured first draft from the SRT. Scene boundaries preserve the subtitle time range; the visual directions are editable starting points, not AI-generated research or final creative decisions.</p></div><div class="row"><button class="btn" id="buildScenes" disabled>Build scene draft</button><button class="btn secondary" id="exportCsv" disabled>Export CapCut edit sheet ↓</button></div></div>
       <div id="sceneNotice" class="notice hidden"></div>
       <div id="sceneSummary" class="row hidden" style="margin-bottom:12px"><span class="pill" id="sceneCount">0 scenes</span><span class="pill" id="planVersion">Draft v1</span><span class="pill" id="planStatus">Not approved</span><button class="btn warn" id="approvePlan" disabled>Approve scene plan</button></div>
       <div id="sceneList" class="scene-list"><div class="empty">Select a project and import an SRT file to begin scene planning.</div></div>
@@ -118,7 +118,7 @@
     </section>
 
     <section class="panel">
-      <div class="panelhead"><div><h2>05 · CapCut Desktop handoff</h2><p>The export is an edit sheet for manual use in CapCut Desktop. It is not a CapCut project file and does not control the editor.</p></div></div>
+      <div class="panelhead"><div><h2>06 · CapCut Desktop handoff</h2><p>The export is an edit sheet for manual use in CapCut Desktop. It is not a CapCut project file and does not control the editor.</p></div></div>
       <div class="hint">1. Open your video project in CapCut Desktop.<br>2. Import the same narration audio and subtitle file.<br>3. Use the CSV scene timings to arrange visuals in sequence.<br>4. Keep the SRT narration intact; add visuals, overlays, and sound design around it.<br>5. Listen through the entire video and confirm timing before final export.</div>
     </section>
   </main>
@@ -517,7 +517,7 @@
     if (!projectId) return;
     $('uploadSrt').disabled = false;
     try {
-      const [scriptData, srtData, planData, auditData] = await Promise.all([
+      const [scriptData, srtData, planData, auditData, audioData, researchData] = await Promise.all([
         api('/projects/' + encodeURIComponent(projectId) + '/script'),
         api('/projects/' + encodeURIComponent(projectId) + '/srt'),
         api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest'),
