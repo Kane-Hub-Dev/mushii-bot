@@ -8,7 +8,7 @@ const { createStudioProductionRouter } = require('../lib/studio-production-web')
 function digest(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
-function makeHarness() {
+function makeHarness({ lockedScript = true } = {}) {
   const routes = {};
   const router = {
     use() {},
@@ -35,14 +35,19 @@ function makeHarness() {
           if (String(sql).includes('SELECT project_id,channel_id FROM mushii_studio_projects')) {
             return { rows: [{ project_id: '123e4567-e89b-42d3-a456-426614174000', channel_id: 'sike-systems' }] };
           }
+          if (String(sql).includes('SELECT script_id,version,title,status FROM mushii_studio_scripts')) {
+            return lockedScript
+              ? { rows: [{ script_id: '123e4567-e89b-42d3-a456-426614174002', version: 1, title: 'Approved narration', status: 'LOCKED' }] }
+              : { rows: [] };
+          }
           if (String(sql).includes('INSERT INTO mushii_studio_srt_documents')) {
             return { rows: [{
               document_id: '123e4567-e89b-42d3-a456-426614174001',
               source_filename: 'narration.srt',
               cue_data: [],
-              cue_count: values[6],
-              duration_ms: values[7],
-              parser_version: values[8],
+              cue_count: values[7],
+              duration_ms: values[8],
+              parser_version: values[9],
               created_at: '2027-01-02T00:00:00.000Z'
             }] };
           }
@@ -95,8 +100,9 @@ test('SRT upload API requires a valid owner session and same-origin CSRF token',
   assert.equal(res.payload.document.cue_count, 2);
   const insert = h.calls.find(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents'));
   assert.ok(insert);
-  assert.equal(insert.values[6], 2);
-  assert.equal(insert.values[7], 4500);
+  assert.equal(insert.values[7], 2);
+  assert.equal(insert.values[8], 4500);
+  assert.equal(insert.values[3], '123e4567-e89b-42d3-a456-426614174002');
 });
 
 test('SRT upload API rejects a foreign request origin before saving', async () => {
@@ -123,5 +129,19 @@ test('SRT upload API rejects an invalid owner session before accessing project d
   const res = h.makeResponse();
   await handlers[0](req, res, () => assert.fail('invalid session must not pass owner auth'));
   assert.equal(res.statusCode, 401);
+  assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents')), false);
+});
+
+
+test('SRT upload refuses a newer draft script until the owner locks it', async () => {
+  const h = makeHarness({ lockedScript: false });
+  const handlers = h.routes['POST /projects/:projectId/srt'];
+  const req = h.request();
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 409);
+  assert.match(res.payload.error, /Lock your approved script/);
   assert.equal(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_srt_documents')), false);
 });
