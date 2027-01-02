@@ -6,12 +6,19 @@
   "indexed_from_commit": "f3bbbe3b57d40c8c0e35b8eb991da190814e15dd",
   "runtime_loader_status": "IMPLEMENTED_NOT_ENABLED",
   "external_import_policy": "skills/external/** is excluded; imported references remain quarantined.",
-  "skill_count": 48,
+  "skill_count": 49,
   "lifecycle_source_of_truth": "Each SKILL.md frontmatter. Never duplicate version/status here.",
   "entries": [
     {
       "skill_id": "kane-decoding.2-5d-visual-director",
       "path": "skills/kane-decoding/2-5d-visual-director/SKILL.md",
+      "scope": "kane-decoding",
+      "channel": "kane-decoding",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "kane-decoding.2d-visual-director",
+      "path": "skills/kane-decoding/2d-visual-director/SKILL.md",
       "scope": "kane-decoding",
       "channel": "kane-decoding",
       "metadata_source": "SKILL.md frontmatter"
@@ -94,6 +101,13 @@
       "metadata_source": "SKILL.md frontmatter"
     },
     {
+      "skill_id": "shared.creator-activity-director",
+      "path": "skills/shared/creator-activity-director/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
       "skill_id": "shared.creator-approval",
       "path": "skills/shared/creator-approval/SKILL.md",
       "scope": "shared",
@@ -108,8 +122,36 @@
       "metadata_source": "SKILL.md frontmatter"
     },
     {
+      "skill_id": "shared.project-progress-manager",
+      "path": "skills/shared/project-progress-manager/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
       "skill_id": "shared.scene-intelligence-engine",
       "path": "skills/shared/scene-intelligence-engine/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.skill-evaluation-engine",
+      "path": "skills/shared/skill-evaluation-engine/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.skill-registry",
+      "path": "skills/shared/skill-registry/SKILL.md",
+      "scope": "shared",
+      "channel": "shared",
+      "metadata_source": "SKILL.md frontmatter"
+    },
+    {
+      "skill_id": "shared.skill-router",
+      "path": "skills/shared/skill-router/SKILL.md",
       "scope": "shared",
       "channel": "shared",
       "metadata_source": "SKILL.md frontmatter"
@@ -308,41 +350,6 @@
       "path": "skills/sike-systems/truthful-hook-craft/SKILL.md",
       "scope": "sike-systems",
       "channel": "sike-systems",
-      "metadata_source": "SKILL.md frontmatter"
-    },
-    {
-      "skill_id": "shared.skill-registry",
-      "path": "skills/shared/skill-registry/SKILL.md",
-      "scope": "shared",
-      "channel": "shared",
-      "metadata_source": "SKILL.md frontmatter"
-    },
-    {
-      "skill_id": "shared.skill-router",
-      "path": "skills/shared/skill-router/SKILL.md",
-      "scope": "shared",
-      "channel": "shared",
-      "metadata_source": "SKILL.md frontmatter"
-    },
-    {
-      "skill_id": "shared.creator-activity-director",
-      "path": "skills/shared/creator-activity-director/SKILL.md",
-      "scope": "shared",
-      "channel": "shared",
-      "metadata_source": "SKILL.md frontmatter"
-    },
-    {
-      "skill_id": "shared.skill-evaluation-engine",
-      "path": "skills/shared/skill-evaluation-engine/SKILL.md",
-      "scope": "shared",
-      "channel": "shared",
-      "metadata_source": "SKILL.md frontmatter"
-    },
-    {
-      "skill_id": "shared.project-progress-manager",
-      "path": "skills/shared/project-progress-manager/SKILL.md",
-      "scope": "shared",
-      "channel": "shared",
       "metadata_source": "SKILL.md frontmatter"
     }
   ]
