@@ -1,6 +1,9 @@
 'use strict';
 
-const { dlBuffer } = require('../lib/dlmedia');
+async function defaultDownloadBuffer(...args) {
+  const { dlBuffer } = require('../lib/dlmedia');
+  return dlBuffer(...args);
+}
 const { unwrapMessageContent } = require('../lib/message-utils');
 const projectContextStore = require('../lib/studio-project-context-store');
 
@@ -95,7 +98,7 @@ function formatStatus(record) {
 }
 
 function createStudioProjectPlugin({
-  downloadBuffer = dlBuffer,
+  downloadBuffer = defaultDownloadBuffer,
   maxBytes = MAX_CONTEXT_BYTES,
   saveDraftContext = projectContextStore.saveDraftContext,
   readContext = projectContextStore.readContext,
