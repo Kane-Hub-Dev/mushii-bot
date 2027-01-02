@@ -79,6 +79,19 @@
         <div class="stat"><small>Imported</small><strong id="srtImported" style="font-size:12px">—</strong></div>
       </div>
       <div id="cuePreview" class="cue-list hidden"></div>
+      <div class="panel" style="margin:14px 0 0;background:#0b130e">
+        <div class="panelhead"><div><h2>03 · Narration audio</h2><p>Upload the actual Gemini Flash TTS output or your own recording. This is stored privately and can be played back here for your manual review.</p></div><span class="pill">MP3 · WAV · M4A · OGG · FLAC · 100 MB max</span></div>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:240px;margin:0"><label for="audioFile">VOICE TRACK</label><input id="audioFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/*" disabled></div>
+          <button class="btn" id="uploadAudio" disabled>Upload voice track</button>
+        </div>
+        <div id="audioStatus" class="notice hidden"></div>
+        <div id="audioPlayerWrap" class="hidden" style="margin-top:12px">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="audioFilename" style="font-size:11px;overflow-wrap:anywhere">Narration audio</b><span class="pill" id="audioMeta">Private audio</span></div>
+          <audio id="audioPlayer" controls preload="metadata" style="width:100%"></audio>
+        </div>
+        <p class="hint" style="margin-top:10px">Audio storage requires a configured private persistent volume. Playback lets you listen; it does not automatically verify SRT synchronization or edit the voice track.</p>
+      </div>
     </section>
 
     <section class="panel" id="scenePanel">
@@ -101,7 +114,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', script: null, scriptVersions: [], scriptRevisionMode: false, document: null, audit: null, plan: null, scenes: [] };
+  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', script: null, scriptVersions: [], scriptRevisionMode: false, document: null, audit: null, audio: null, plan: null, scenes: [] };
   const CHANNELS = {
     'sike-systems': 'SIKE Systems',
     'sike-cinema': 'SIKE Cinema',
@@ -119,7 +132,7 @@
   }
   async function api(path, options = {}) {
     const headers = { Accept: 'application/json', ...(options.headers || {}) };
-    if (options.body) headers['Content-Type'] = 'application/json';
+    if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
     if (options.method && !['GET','HEAD'].includes(options.method.toUpperCase()) && state.csrfToken) headers['X-Studio-CSRF'] = state.csrfToken;
     const response = await fetch('/api/studio' + path, { credentials: 'same-origin', cache: 'no-store', ...options, headers });
     let data = {};
@@ -144,6 +157,7 @@
     } else {
       $('uploadSrt').removeAttribute('title');
     }
+    syncAudioControls();
   }
   function renderScript(script, versions) {
     state.script = script || null;
@@ -240,12 +254,66 @@
     $('saveScript').disabled = true; $('lockScript').disabled = true; $('newScriptRevision').classList.add('hidden');
     $('scriptVersionPill').textContent = 'No script saved'; $('scriptVersions').textContent = ''; $('scriptWordCount').textContent = '0 words';
     clearNotice('scriptStatus');
-    state.document = null; state.audit = null; state.plan = null; state.scenes = [];
+    state.document = null; state.audit = null; state.audio = null; state.plan = null; state.scenes = [];
     $('srtFile').value = ''; $('uploadSrt').disabled = true; $('srtFile').disabled = true;
+    $('audioFile').value = ''; $('audioFile').disabled = true; $('uploadAudio').disabled = true;
+    $('audioPlayer').pause(); $('audioPlayer').removeAttribute('src'); $('audioPlayer').load(); $('audioPlayerWrap').classList.add('hidden'); clearNotice('audioStatus');
     $('buildScenes').disabled = true; $('exportCsv').disabled = true; $('approvePlan').disabled = true; $('auditSrt').disabled = true; clearNotice('auditResult');
     $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
     $('sceneSummary').classList.add('hidden'); $('sceneList').innerHTML = '<div class="empty">Import an SRT file to begin scene planning.</div>';
     clearNotice('srtStatus'); clearNotice('sceneNotice');
+  }
+
+
+  function syncAudioControls() {
+    const linked = Boolean(state.document && state.script && state.script.status === 'LOCKED' &&
+      state.document.script_id === state.script.script_id && !state.scriptRevisionMode);
+    $('audioFile').disabled = !linked;
+    $('uploadAudio').disabled = !linked;
+    if (!linked && state.projectId) $('uploadAudio').title = 'Import an SRT linked to the latest locked script before uploading its audio.';
+    else $('uploadAudio').removeAttribute('title');
+  }
+  function renderAudio(audio) {
+    const linked = Boolean(audio && state.document && audio.document_id === state.document.document_id);
+    state.audio = linked ? audio : null;
+    if (!linked) {
+      $('audioPlayer').pause(); $('audioPlayer').removeAttribute('src'); $('audioPlayer').load();
+      $('audioPlayerWrap').classList.add('hidden');
+      if (state.document) notice('audioStatus','No narration audio has been attached to this SRT yet. Configure private persistent storage before uploading.', '');
+      else clearNotice('audioStatus');
+      syncAudioControls();
+      return;
+    }
+    $('audioFilename').textContent = audio.original_filename || 'Narration audio';
+    $('audioMeta').textContent = audio.mime_type + ' · ' + (Number(audio.byte_size) / (1024 * 1024)).toFixed(2) + ' MB';
+    $('audioPlayer').src = '/api/studio/audio/' + encodeURIComponent(audio.audio_id) + '/play';
+    $('audioPlayer').load();
+    $('audioPlayerWrap').classList.remove('hidden');
+    notice('audioStatus','Private narration audio is attached to this exact SRT and locked script version. Listen through before editing.', 'success');
+    syncAudioControls();
+  }
+  async function uploadAudio() {
+    const file = $('audioFile').files && $('audioFile').files[0];
+    if (!file) return notice('audioStatus','Choose an audio file first.','error');
+    const extension = (file.name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
+    if (!['.mp3','.wav','.m4a','.ogg','.flac'].includes(extension)) return notice('audioStatus','Supported formats are MP3, WAV, M4A, OGG and FLAC.','error');
+    if (!file.size || file.size > 100 * 1024 * 1024) return notice('audioStatus','Choose a non-empty audio file no larger than 100 MB.','error');
+    if (!state.document || !state.script || state.script.status !== 'LOCKED' || state.document.script_id !== state.script.script_id) {
+      return notice('audioStatus','The current SRT must be linked to the latest locked script before adding its audio.','error');
+    }
+    $('uploadAudio').disabled = true;
+    try {
+      const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/audio?filename=' + encodeURIComponent(file.name), {
+        method:'POST',
+        headers:{ 'Content-Type':'application/octet-stream' },
+        body:file
+      });
+      renderAudio(result.audio);
+      $('audioFile').value = '';
+      toast('Private narration audio saved.');
+    } catch (error) {
+      notice('audioStatus',error.message,'error');
+    } finally { syncAudioControls(); }
   }
 
   function renderAudit(audit) {
@@ -291,7 +359,9 @@
     if (!document) {
       $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
       notice('srtStatus', 'No narration SRT has been imported for this project yet.', '');
+      state.document = null;
       $('buildScenes').disabled = true;
+      renderAudio(null);
       return;
     }
     state.document = document;
@@ -308,6 +378,7 @@
     notice('srtStatus', 'SRT imported successfully. Original cue start/end timestamps are preserved.', 'success');
     $('buildScenes').disabled = false;
     $('auditSrt').disabled = !(state.script && state.script.status === 'LOCKED');
+    syncAudioControls();
   }
   function fieldMarkup(scene, name, label, wide) {
     const value = scene[name] || '';
@@ -359,11 +430,13 @@
         api('/projects/' + encodeURIComponent(projectId) + '/script'),
         api('/projects/' + encodeURIComponent(projectId) + '/srt'),
         api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest'),
-        api('/projects/' + encodeURIComponent(projectId) + '/srt/audit')
+        api('/projects/' + encodeURIComponent(projectId) + '/srt/audit'),
+        api('/projects/' + encodeURIComponent(projectId) + '/audio/latest')
       ]);
       renderScript(scriptData.script, scriptData.versions);
       renderDocument(srtData.document);
       renderAudit(auditData.audit);
+      renderAudio(audioData.audio);
       const candidatePlan = planData.plan;
       state.plan = candidatePlan && srtData.document && candidatePlan.document_id === srtData.document.document_id ? candidatePlan : null;
       state.scenes = state.plan && Array.isArray(state.plan.scenes) ? state.plan.scenes : [];
@@ -386,8 +459,9 @@
       const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/srt', {
         method:'POST', body:JSON.stringify({ filename:file.name, content })
       });
-      state.audit = null;
+      state.audit = null; state.audio = null;
       renderDocument(result.document);
+      renderAudio(null);
       renderAudit(null);
       if (result.document.script_version) notice('srtStatus','SRT imported and linked to locked script version ' + result.document.script_version + '. Original cue timestamps are preserved.','success');
       state.plan = null; state.scenes = []; renderScenes();
@@ -460,6 +534,7 @@
   $('uploadSrt').addEventListener('click', uploadSrt);
   $('buildScenes').addEventListener('click', buildScenes);
   $('auditSrt').addEventListener('click', runTranscriptAudit);
+  $('uploadAudio').addEventListener('click', uploadAudio);
   $('approvePlan').addEventListener('click', approvePlan);
   $('exportCsv').addEventListener('click', exportCsv);
   document.addEventListener('click', event => {
