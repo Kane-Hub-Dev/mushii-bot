@@ -22,7 +22,8 @@ Configure these values in the chosen hosting provider's private environment sett
 
 - DATABASE_URL — PostgreSQL connection string available only to the server.
 - STUDIO_OWNER_PASSWORD_HASH — generated scrypt password hash; never store the plain password here.
-- NODE_ENV=production — enables the Secure cookie attribute. Production must be served over HTTPS.
+- NODE_ENV=production — enables the Secure cookie attribute and blocks owner sign-in unless Express recognizes the request as HTTPS.
+- STUDIO_TRUST_PROXY=1 — set only when the hosting provider terminates TLS at a trusted reverse proxy that overwrites forwarded-protocol headers. This enables Express to recognize the HTTPS request. Never enable it behind an untrusted proxy.
 
 Do not put any of these values in frontend code, GitHub commits, public build variables or client-side configuration.
 
