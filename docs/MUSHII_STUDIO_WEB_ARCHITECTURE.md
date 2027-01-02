@@ -20,32 +20,28 @@ The creator must be able to use a visual dashboard to:
 
 ## Current implementation
 
-- smm/studio.html is now the responsive private owner login and dashboard.
-- GET /studio serves the Studio page with noindex and no-store response headers.
-- lib/studio-web.js provides a dedicated owner-only API mounted below /api/studio.
+- studio-server.js is a standalone website process; npm run start:studio starts it independently from the WhatsApp bot runtime.
+- smm/studio.html is the responsive private owner login and dashboard served at / and /studio with noindex and no-store response headers.
+- lib/studio-web.js provides the owner-only API mounted below /api/studio in the standalone process.
+- mushii.js does not mount or import the Studio web server, so deploying or restarting the website does not restart the WhatsApp bot.
 - Owner authentication uses a server-side scrypt password hash, twelve-hour HttpOnly/SameSite=Strict session cookies, hashed session tokens, same-origin checks and a per-session CSRF token.
 - PostgreSQL-backed project records and project event history are created lazily by the Studio API; every project query is restricted to the fixed primary-owner identity and validated channel IDs.
 - The dashboard connects to real project list/create/pause/resume operations and derives its counts from saved database records.
 - scripts/hash-studio-password.js creates the owner password hash without echoing the password.
-- The existing admin dashboard at / and WhatsApp session page at /session remain separate.
+- The existing bot admin dashboard at / and WhatsApp session page at /session remain separate from the standalone Studio web service.
 - Server credentials and database connection strings are never sent to the browser.
 
-## Required architecture before live use
+## Remaining architecture before full production use
 
 ### Authentication and session security
-- Implement a dedicated owner sign-in flow. Do not reuse or expose SESSION_PAGE_TOKEN in browser JavaScript.
-- Password verifier / identity configuration must be server-side environment configuration, never committed.
-- Use secure, HttpOnly, SameSite cookies, CSRF protection for state-changing requests, rate limiting, session expiry and logout.
-- Require HTTPS in production. Do not accept owner credentials over plain HTTP.
-- Do not treat a hidden URL or client-side-only password as authentication.
-- Restrict project, file and provider operations to the authenticated primary creator.
+- Implemented: dedicated single-owner sign-in; server-side password hash; HttpOnly/SameSite=Strict session cookie; hashed session token; CSRF token; same-origin checks; logout; twelve-hour expiry; five-attempt process-local limiter; production HTTPS gate.
+- Before live use, configure STUDIO_OWNER_PASSWORD_HASH and DATABASE_URL, require HTTPS, and configure trusted-proxy recognition only if the host terminates TLS in front of Node.
+- Add a shared edge/database login rate limiter before horizontal scaling. Do not reuse SESSION_PAGE_TOKEN for website authentication.
 
 ### Project API and storage
-- Build authenticated APIs for channel/project listing, project creation, progress, activities, artifacts, decisions, uploads and downloads.
-- Reuse and adapt the existing project-progress and project-context contracts, but do not expose filesystem paths or raw store contents.
-- Validate channel/project identity and every payload on the server.
-- Store metadata durably. Evaluate PostgreSQL for multi-instance deployment; filesystem JSON stores are not a safe shared store across ephemeral or multiple instances.
-- Store uploaded files outside public static directories; validate MIME, extension, size and ownership.
+- Implemented: PostgreSQL-backed private project creation, listing, updates, pause/resume, and project event history with strict channel validation.
+- Remaining: integrate the detailed progress/context stores; add versioned activities, artifact approvals, decisions, uploads and downloads.
+- Keep uploaded files outside public static directories; validate MIME, extension, size and owner association.
 - Use versioned artifact approvals and immutable decision history.
 
 ### AI/provider boundary
@@ -70,13 +66,13 @@ The creator must be able to use a visual dashboard to:
 
 ## Deployment gates
 
-1. Finish the website shell and review its visual direction.
-2. Implement and test authentication.
-3. Implement authenticated project APIs and durable persistence.
-4. Run unit/integration/security checks and verify channel isolation.
-5. Choose and verify the web host, custom-domain support, HTTPS and storage.
+1. Complete phase-one unit/integration/security checks; verify the latest dashboard-script test and standalone server syntax check.
+2. Fix the repository npm ci lockfile mismatch before relying on the full test suite.
+3. Configure a dedicated PostgreSQL service and owner password hash in the standalone web host.
+4. Choose and verify the web host, custom-domain support, HTTPS and persistent storage.
+5. Deploy the Studio web process independently from the WhatsApp bot and verify sign-in/project operations.
 6. Obtain creator approval before DNS changes or production deployment.
-7. Verify sign-in, project creation, resume, SRT upload, approval and logout on the deployed domain.
+7. Implement and verify SRT, asset uploads, scene planning, editing handoff and remaining project progress features.
 
 No domain DNS changes or production deployment are authorized by this architecture document.
 ## Website-independent automation requirement
