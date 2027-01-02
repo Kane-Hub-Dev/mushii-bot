@@ -27,3 +27,9 @@ replit.nix
 !/data/.gitkeep
 /lib/bgm_data/audio/
 /lib/bgm_data/index.json
+
+# Include only the private Studio pages in the standalone Studio image.
+!/smm/
+!/smm/studio.html
+!/smm/ideas.html
+!/smm/production.html
