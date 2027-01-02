@@ -17,6 +17,8 @@ test('private Production Room browser script parses and uses only the same-origi
   assert.match(html, /Script Studio/);
   assert.match(html, /Lock approved script/);
   assert.match(html, /newScriptRevision/);
+  assert.match(html, /Compare SRT with locked script/);
+  assert.match(html, /does not verify the audio recording/);
   assert.match(html, /kane-decoding/);
   new vm.Script(scripts[0][1], { filename: 'smm/production.html:inline-script' });
 });
