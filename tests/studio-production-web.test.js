@@ -53,6 +53,22 @@ function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT' } = {}
           if (String(sql).includes('INSERT INTO mushii_studio_scripts')) {
             return { rows: [{ script_id: values[0], project_id: values[1], version: values[3], title: values[4], content: values[5], word_count: values[6], status: 'DRAFT' }] };
           }
+          if (String(sql).includes('SELECT d.document_id,d.script_id,d.cue_data,s.version AS script_version')) {
+            return { rows: [{
+              document_id:'123e4567-e89b-42d3-a456-426614174001',
+              script_id:'123e4567-e89b-42d3-a456-426614174002',
+              cue_data:[{text:'The first sentence.'},{text:'The second sentence.'}],
+              script_version:1,
+              script_title:'Approved narration',
+              script_content:'The first sentence. The second sentence.'
+            }] };
+          }
+          if (String(sql).includes('INSERT INTO mushii_studio_transcript_audits')) {
+            return { rows: [{
+              audit_id:values[0],document_id:values[2],script_id:values[3],
+              report:JSON.parse(values[5]),created_at:'2027-01-02T00:00:00.000Z'
+            }] };
+          }
           if (String(sql).includes('SELECT script_id,version,title,status FROM mushii_studio_scripts')) {
             return lockedScript
               ? { rows: [{ script_id: '123e4567-e89b-42d3-a456-426614174002', version: 1, title: 'Approved narration', status: 'LOCKED' }] }
@@ -193,4 +209,21 @@ test('Script Studio locks only a latest draft version after owner action', async
   assert.equal(res.statusCode, 200);
   assert.equal(res.payload.script.status, 'LOCKED');
   assert.ok(h.calls.some(call => String(call.sql).includes("UPDATE mushii_studio_scripts SET status='LOCKED'")));
+});
+
+
+test('owner transcript audit compares only the latest SRT and its linked locked script', async () => {
+  const h = makeHarness();
+  const handlers = h.routes['POST /projects/:projectId/srt/audit'];
+  const req = h.request();
+  req.body = {};
+  const res = h.makeResponse();
+  await handlers[0](req, res, () => {});
+  handlers[1](req, res, () => {});
+  await handlers[2](req, res, () => {});
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.payload.audit.report.status, 'EXACT_TEXT_MATCH');
+  assert.equal(res.payload.audit.report.scriptVersion, 1);
+  assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_transcript_audits')));
+  assert.ok(h.calls.some(call => String(call.sql).includes('NARRATION_TEXT_AUDITED')));
 });
