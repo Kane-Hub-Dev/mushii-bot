@@ -225,5 +225,5 @@ test('owner transcript audit compares only the latest SRT and its linked locked 
   assert.equal(res.payload.audit.report.status, 'EXACT_TEXT_MATCH');
   assert.equal(res.payload.audit.report.scriptVersion, 1);
   assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_transcript_audits')));
-  assert.ok(h.calls.some(call => String(call.sql).includes('NARRATION_TEXT_AUDITED')));
+  assert.ok(h.calls.some(call => call.values && call.values.includes('NARRATION_TEXT_AUDITED')));
 });
