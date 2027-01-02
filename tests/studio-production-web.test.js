@@ -3,12 +3,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 const { createStudioProductionRouter } = require('../lib/studio-production-web');
 
 function digest(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
-function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT' } = {}) {
+function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT', storageDir = '' } = {}) {
   const routes = {};
   const router = {
     use() {},
@@ -16,7 +19,7 @@ function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT' } = {}
     post(path, ...handlers) { routes['POST ' + path] = handlers; },
     patch(path, ...handlers) { routes['PATCH ' + path] = handlers; }
   };
-  const express = { Router: () => router };
+  const express = { Router: () => router, raw: () => (req, res, next) => next() };
   const calls = [];
   const pool = {
     async query(sql, values) {
@@ -52,6 +55,22 @@ function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT' } = {}
           }
           if (String(sql).includes('INSERT INTO mushii_studio_scripts')) {
             return { rows: [{ script_id: values[0], project_id: values[1], version: values[3], title: values[4], content: values[5], word_count: values[6], status: 'DRAFT' }] };
+          }
+          if (String(sql).includes('SELECT d.document_id,d.script_id,s.status AS script_status')) {
+            return { rows: [{
+              document_id:'123e4567-e89b-42d3-a456-426614174001',
+              script_id:'123e4567-e89b-42d3-a456-426614174002',
+              script_status:'LOCKED',
+              script_version:1,
+              latest_script_version:1
+            }] };
+          }
+          if (String(sql).includes('INSERT INTO mushii_studio_audio_assets')) {
+            return { rows: [{
+              audio_id:values[0],project_id:values[1],document_id:values[2],script_id:values[3],
+              original_filename:values[6],mime_type:values[7],byte_size:values[8],
+              created_at:'2027-01-02T00:00:00.000Z'
+            }] };
           }
           if (String(sql).includes('SELECT d.document_id,d.script_id,d.cue_data,s.version AS script_version')) {
             return { rows: [{
@@ -91,7 +110,7 @@ function makeHarness({ lockedScript = true, currentScriptStatus = 'DRAFT' } = {}
       };
     }
   };
-  const result = createStudioProductionRouter({ express, getPool: () => pool });
+  const result = createStudioProductionRouter({ express, getPool: () => pool, env: { STUDIO_STORAGE_DIR: storageDir } });
   const makeResponse = () => ({
     statusCode: 200,
     headers: {},
@@ -226,4 +245,30 @@ test('owner transcript audit compares only the latest SRT and its linked locked 
   assert.equal(res.payload.audit.report.scriptVersion, 1);
   assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_transcript_audits')));
   assert.ok(h.calls.some(call => call.values && call.values.includes('NARRATION_TEXT_AUDITED')));
+});
+
+
+test('owner audio upload stores a validated private audio object against the latest locked-script SRT', async () => {
+  const storageDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mushii-audio-api-test-'));
+  try {
+    const h = makeHarness({ storageDir });
+    const handlers = h.routes['POST /projects/:projectId/audio'];
+    const req = h.request();
+    req.query = { filename:'narration.mp3' };
+    req.body = Buffer.from([0x49,0x44,0x33,0x03,0x00,0x00]);
+    const res = h.makeResponse();
+    await handlers[0](req, res, () => {});
+    handlers[1](req, res, () => {});
+    handlers[2](req, res, () => {});
+    await handlers[3](req, res, () => {});
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.payload.audio.mime_type, 'audio/mpeg');
+    assert.equal(res.payload.audio.byte_size, 6);
+    assert.ok(h.calls.some(call => String(call.sql).includes('INSERT INTO mushii_studio_audio_assets')));
+    const storedCall = h.calls.find(call => String(call.sql).includes('INSERT INTO mushii_studio_audio_assets'));
+    const storageKey = storedCall.values[5];
+    assert.ok((await fs.readdir(storageDir)).includes(storageKey));
+  } finally {
+    await fs.rm(storageDir, { recursive:true, force:true });
+  }
 });
