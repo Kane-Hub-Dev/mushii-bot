@@ -40,6 +40,9 @@ jobs:
       - name: Run dependency-free narration transcript audit tests
         run: node --test tests/studio-transcript-audit.test.js
 
+      - name: Run dependency-free private audio storage tests
+        run: node --test tests/studio-audio-storage.test.js
+
       - name: Run private Studio production API authorization tests
         run: node --test tests/studio-production-web.test.js
 
@@ -50,7 +53,7 @@ jobs:
         run: node --test tests/studio-production-ui.test.js
 
       - name: Check Studio production server and API syntax
-        run: node --check lib/studio-srt.js && node --check lib/studio-production-web.js && node --check studio-server.js
+        run: node --check lib/studio-srt.js && node --check lib/studio-transcript-audit.js && node --check lib/studio-audio-storage.js && node --check lib/studio-production-web.js && node --check studio-server.js
 
       - name: Check standalone Studio server syntax
         run: node --check studio-server.js
