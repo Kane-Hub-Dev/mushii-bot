@@ -75,3 +75,28 @@ The creator must be able to use a visual dashboard to:
 7. Verify sign-in, project creation, resume, SRT upload, approval and logout on the deployed domain.
 
 No domain DNS changes or production deployment are authorized by this architecture document.
+## Website-independent automation requirement
+
+The Studio website is a control plane and must not be the process that keeps automation alive. Scheduled jobs and long-running work must execute in backend worker processes that are independent of the website frontend and its domain.
+
+### Availability behaviour
+- If the website frontend, DNS or domain is unavailable while backend workers and storage remain healthy, scheduled and queued automation continues. The website may be unavailable for monitoring and user interaction, but it must not stop jobs.
+- If the backend worker host is unavailable, no local worker can execute jobs during that outage. Jobs and schedules must be stored durably so eligible work can resume safely after recovery.
+- If the database or required external provider is unavailable, workers must apply bounded retries and backoff, retain job state, and expose failures when the service returns.
+
+### Required worker design
+- Separate web process and worker process entrypoints and deploy/restart policies.
+- Use durable job and schedule storage; do not rely on in-memory timers, browser tabs, open WebSocket connections or website requests.
+- Record job ID, owner, channel, project, task type, schedule, status, attempts, next run, lease/heartbeat, timestamps and result/error metadata.
+- Use idempotency keys, leases and recovery of expired running jobs to avoid duplicate publication or repeated irreversible actions.
+- Keep channel isolation and creator approval gates. No automated publish, send or external side effect may bypass an explicit policy/approval requirement.
+- Expose read-only worker health and job status through authenticated APIs when the website is online again.
+- Add monitoring/alerts independent of the Studio website, so worker failures are not invisible during a frontend outage.
+
+### Acceptance tests
+- Stop the website process while workers remain online; verify scheduled test jobs still execute and are recorded.
+- Restart the website; verify it reads the same durable job state and shows completed/running/failed jobs accurately.
+- Stop a worker before a scheduled job; restart it; verify the overdue eligible job is recovered once, not duplicated.
+- Simulate provider/database failure; verify retry/backoff and visible terminal failure behaviour.
+- Verify no real WhatsApp status, message, upload or publishing side effect is used in test cases.
+
