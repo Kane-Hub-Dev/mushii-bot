@@ -22,6 +22,9 @@ test('private Production Room browser script parses and uses only the same-origi
   assert.match(html, /id="audioPlayer"/);
   assert.match(html, /private persistent volume/);
   assert.match(html, /uploadAudio/);
+  assert.match(html, /Research Library/);
+  assert.match(html, /Save evidence source/);
+  assert.match(html, /does not fetch or fact-check the page/);
   assert.match(html, /kane-decoding/);
   new vm.Script(scripts[0][1], { filename: 'smm/production.html:inline-script' });
 });
