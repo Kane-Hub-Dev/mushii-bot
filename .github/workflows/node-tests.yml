@@ -28,6 +28,9 @@ jobs:
       - name: Run dependency-free studio progress store tests
         run: node --test tests/studio-progress-store.test.js
 
+      - name: Run Studio durable queue and worker tests
+        run: node --test tests/studio-job-queue.test.js
+
       - name: Install dependencies
         run: npm ci
 
