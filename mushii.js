@@ -1166,6 +1166,8 @@ async function connectToWhatsApp() {
 
 // ✅ Express Web API
 const app = express();
+// Trust one TLS-terminating reverse proxy only when explicitly enabled by the host.
+if (process.env.STUDIO_TRUST_PROXY === '1') app.set('trust proxy', 1);
 app.use(express.static(path.join(__dirname, 'smm')));
 app.get('/', (req, res) => {
     const html = path.join(__dirname, 'smm', 'dashboard.html');
