@@ -91,6 +91,9 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 - POST /api/studio/projects/:projectId/srt — validates and versions an SRT upload linked to the latest locked script.
 - GET /api/studio/projects/:projectId/srt/audit — reads the latest text-comparison report.
 - POST /api/studio/projects/:projectId/srt/audit — compares latest SRT text with its linked locked script and records the result.
+- GET /api/studio/projects/:projectId/research — lists private source references for the selected project.
+- POST /api/studio/projects/:projectId/research — records a source URL, publisher, date, evidence type and claim note.
+- PATCH /api/studio/research/:sourceId — changes owner-set status and claim notes.
 - POST /api/studio/projects/:projectId/audio — uploads an audio file attached to the current SRT and latest locked script.
 - GET /api/studio/projects/:projectId/audio/latest — reads the current project's latest audio metadata.
 - GET /api/studio/audio/:audioId/play — streams private owner-only audio with HTTP byte-range playback support.
@@ -109,6 +112,7 @@ Session tokens are hashed before storage. Project rows are tied to the fixed pri
 - Script drafting is a manual editor in this phase; no AI provider is connected to generate or research the script.
 - The scene draft is deterministic grouping logic, not an AI-generated creative treatment. AI provider integration is not connected. Each uploaded SRT is linked to the latest locked script version; a newer draft must be locked before another SRT can be imported.
 - The CapCut handoff is a CSV edit sheet, not a native CapCut project and does not control CapCut Desktop.
+- Research references are stored per project. Source status is owner-controlled; saving a link does not fetch the page or automatically verify its claims.
 - General asset library, calendar and website automation controls are not connected yet.
 - The durable background queue exists separately, but its worker has no registered production handlers and is not started by this web API.
 - The web API currently uses a five-attempt in-process login limiter. Run one web instance for this phase and add a shared edge/database rate limiter before horizontal scaling.
@@ -123,5 +127,5 @@ The branch is code-only. No environment variables have been created, no PostgreS
 ## Focused Studio verification
 
 - `npm run studio:syntax` checks the standalone Studio server and production API entry files.
-- `npm run test:studio:focused` runs the Studio owner-auth, browser-shell, SRT, transcript-audit, private audio-storage and production API tests.
+- `npm run test:studio:focused` runs the Studio owner-auth, browser-shell, SRT, transcript-audit, private audio-storage, research validation and production API tests.
 - The `Sync feature branch npm lockfile` workflow regenerates and commits package-lock.json when package.json or package-lock.json changes on this feature branch. It does not deploy the application.
