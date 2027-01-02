@@ -8,7 +8,7 @@
     "test": "node --test",
     "worker:studio": "node workers/studio-worker.js",
     "start:studio": "node studio-server.js",
-    "test:studio:focused": "node --test tests/studio-web.test.js tests/studio-web-ui.test.js tests/studio-srt.test.js tests/studio-transcript-audit.test.js tests/studio-audio-storage.test.js tests/studio-production-web.test.js tests/studio-production-ui.test.js",
+    "test:studio:focused": "node --test tests/studio-web.test.js tests/studio-web-ui.test.js tests/studio-srt.test.js tests/studio-transcript-audit.test.js tests/studio-audio-storage.test.js tests/studio-research.test.js tests/studio-production-web.test.js tests/studio-production-ui.test.js",
     "studio:syntax": "node --check studio-server.js && node --check lib/studio-production-web.js"
   },
   "engines": {
