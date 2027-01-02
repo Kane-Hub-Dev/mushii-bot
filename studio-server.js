@@ -4,6 +4,7 @@ const path = require('node:path');
 const express = require('express');
 const { Pool } = require('pg');
 const { createStudioWebRouter } = require('./lib/studio-web');
+const { createStudioProductionRouter } = require('./lib/studio-production-web');
 
 function createStudioApp({ pool, env = process.env, expressLib = express } = {}) {
   if (!pool || typeof pool.query !== 'function') throw new TypeError('A dedicated PostgreSQL pool is required.');
@@ -30,6 +31,13 @@ function createStudioApp({ pool, env = process.env, expressLib = express } = {})
   };
   app.get('/', studioPage);
   app.get('/studio', studioPage);
+  const productionPage = (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.sendFile(path.join(__dirname, 'smm', 'production.html'));
+  };
+  app.get('/production', productionPage);
+  app.get('/studio/production', productionPage);
   app.get('/healthz', async (req, res) => {
     try {
       await pool.query('SELECT 1');
@@ -39,11 +47,11 @@ function createStudioApp({ pool, env = process.env, expressLib = express } = {})
     }
   });
 
-  app.use('/api/studio', expressLib.json({ limit: '16kb' }), createStudioWebRouter({
-    express: expressLib,
-    getPool: () => pool,
-    env
-  }));
+  const getPool = () => pool;
+  app.use('/api/studio', expressLib.json({ limit: '3mb' }),
+    createStudioWebRouter({ express: expressLib, getPool, env }),
+    createStudioProductionRouter({ express: expressLib, getPool })
+  );
   app.use((req, res) => res.status(404).json({ error: 'Studio route not found.' }));
   return app;
 }
