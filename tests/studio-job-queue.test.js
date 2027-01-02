@@ -27,7 +27,7 @@ test('enqueue uses a unique idempotency key and stores a due time',async()=>{
 });
 
 test('claims jobs with a transaction and SKIP LOCKED, recovering expired leases',async()=>{
- const calls=[];const client={query:async(sql)=>{calls.push(sql);if(sql.startsWith('SELECT job_id'))return {rows:[{job_id:'job-2'}]};if(sql.startsWith('UPDATE mushii_studio_jobs SET status=\\'RUNNING\\''))return {rows:[{job_id:'job-2',status:'RUNNING',attempts:1}]};return {rows:[]};},release(){calls.push('RELEASE');}};
+ const calls=[];const client={query:async(sql)=>{calls.push(sql);if(sql.startsWith('SELECT job_id'))return {rows:[{job_id:'job-2'}]};if(sql.startsWith("UPDATE mushii_studio_jobs SET status='RUNNING'"))return {rows:[{job_id:'job-2',status:'RUNNING',attempts:1}]};return {rows:[]};},release(){calls.push('RELEASE');}};
  const queue=createStudioJobQueue({pool:{query:async()=>({rows:[]}),connect:async()=>client}});
  const job=await queue.claimNext({workerId:'worker-a',jobTypes:['research.collect']});
  assert.equal(job.job_id,'job-2');assert.ok(calls.includes('BEGIN'));assert.ok(calls.some(x=>String(x).includes('FOR UPDATE SKIP LOCKED')));assert.ok(calls.includes('COMMIT'));assert.equal(calls.at(-1),'RELEASE');
