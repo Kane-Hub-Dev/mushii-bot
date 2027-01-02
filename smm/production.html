@@ -152,7 +152,7 @@
     const locked = Boolean(script && script.status === 'LOCKED');
     $('scriptTitle').disabled = locked;
     $('scriptContent').disabled = locked;
-    $('saveScript').disabled = false;
+    $('saveScript').disabled = locked;
     $('lockScript').disabled = !script || locked;
     $('newScriptRevision').classList.toggle('hidden', !locked);
     $('scriptVersionPill').textContent = script ? 'Version ' + script.version + ' · ' + script.status : 'No script saved';
