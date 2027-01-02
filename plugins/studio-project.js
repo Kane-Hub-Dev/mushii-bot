@@ -125,7 +125,7 @@ function createStudioProjectPlugin({
         const version = args[3] ? String(args[3]).trim() : undefined;
         if (version && !/^v?\d{1,6}$/i.test(version)) return reply('❌ Invalid context version.');
         try {
-          return reply(formatStatus(readContext({ channelId: identity.channelId, projectId: identity.projectId, version }));
+          return reply(formatStatus(readContext({ channelId: identity.channelId, projectId: identity.projectId, version })));
         } catch (error) {
           return reply('❌ Could not read project context: ' + String(error?.message || 'storage error').slice(0, 240));
         }
