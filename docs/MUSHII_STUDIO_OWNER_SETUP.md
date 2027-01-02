@@ -129,3 +129,12 @@ The branch is code-only. No environment variables have been created, no PostgreS
 - `npm run studio:syntax` checks the standalone Studio server and production API entry files.
 - `npm run test:studio:focused` runs the Studio owner-auth, browser-shell, SRT, transcript-audit, private audio-storage, research validation and production API tests.
 - The `Sync feature branch npm lockfile` workflow regenerates and commits package-lock.json when package.json or package-lock.json changes on this feature branch. It does not deploy the application.
+
+
+## Private Idea Discovery
+
+- `GET /ideas` and `POST /ideas` provide the owner-only channel-separated idea board.
+- `PATCH /ideas/:ideaId` lets the owner update an idea's details or status.
+- `POST /ideas/:ideaId/create-project` converts an idea only after its status is explicitly set to `SELECTED`; the created project remains linked to the source idea.
+- Formats are channel-validated: SIKE Systems documentaries/systems explainers/investigations; SIKE Cinema original short films/cinematic fiction/serial stories; KANE DECODING flat 2D explainers/financial literacy/financial diagrams.
+- The idea board does not claim ideas are AI-researched or verified. AI-based discovery is a later integration that requires a configured provider.
