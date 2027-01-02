@@ -386,7 +386,9 @@
       const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/srt', {
         method:'POST', body:JSON.stringify({ filename:file.name, content })
       });
+      state.audit = null;
       renderDocument(result.document);
+      renderAudit(null);
       if (result.document.script_version) notice('srtStatus','SRT imported and linked to locked script version ' + result.document.script_version + '. Original cue timestamps are preserved.','success');
       state.plan = null; state.scenes = []; renderScenes();
       toast('SRT saved to this project.');
