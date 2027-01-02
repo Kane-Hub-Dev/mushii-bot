@@ -37,6 +37,9 @@ jobs:
       - name: Run dependency-free SRT parsing and scene planning tests
         run: node --test tests/studio-srt.test.js
 
+      - name: Run dependency-free narration transcript audit tests
+        run: node --test tests/studio-transcript-audit.test.js
+
       - name: Run private Studio production API authorization tests
         run: node --test tests/studio-production-web.test.js
 
