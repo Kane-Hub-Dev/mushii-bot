@@ -1,6 +1,9 @@
 'use strict';
 
-const { dlBuffer } = require('../lib/dlmedia');
+async function defaultDownloadBuffer(...args) {
+  const { dlBuffer } = require('../lib/dlmedia');
+  return dlBuffer(...args);
+}
 const { unwrapMessageContent } = require('../lib/message-utils');
 const { parseSrt, buildCueLevelDraftScenes, formatSrtTimestamp } = require('../lib/srt-scene-engine');
 const projectStore = require('../lib/srt-project-store');
@@ -77,7 +80,7 @@ function getDeclaredSize(document) {
 }
 
 function createSrtScenePlugin({
-  downloadBuffer = dlBuffer,
+  downloadBuffer = defaultDownloadBuffer,
   maxBytes = MAX_SRT_BYTES,
   saveSrt = projectStore.saveSrt,
   readSrt = projectStore.readSrt,
