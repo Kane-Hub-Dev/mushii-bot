@@ -48,8 +48,22 @@
       <div id="projectNotice" class="notice hidden"></div>
     </section>
 
+    <section class="panel" id="scriptPanel">
+      <div class="panelhead"><div><h2>02 · Script Studio</h2><p>Write or paste your approved narration here. Every save creates a new version; locking freezes the exact text used as the source for the next narration SRT.</p></div><span class="pill" id="scriptVersionPill">No script saved</span></div>
+      <div class="field"><label for="scriptTitle">SCRIPT TITLE</label><input id="scriptTitle" maxlength="160" placeholder="Give this narration a title" disabled></div>
+      <div class="field"><label for="scriptContent">VOICE-OVER SCRIPT</label><textarea id="scriptContent" maxlength="100000" rows="12" placeholder="Write or paste your narration script here…" disabled></textarea></div>
+      <div class="row" style="justify-content:space-between"><span class="hint" id="scriptWordCount">0 words</span><span class="hint">Script versions are private and project-specific.</span></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="saveScript" disabled>Save draft version</button>
+        <button class="btn secondary hidden" id="newScriptRevision">Start new revision</button>
+        <button class="btn warn" id="lockScript" disabled>Lock approved script</button>
+      </div>
+      <div id="scriptStatus" class="notice hidden"></div>
+      <div class="hint" id="scriptVersions" style="margin-top:10px"></div>
+    </section>
+
     <section class="panel" id="narrationPanel">
-      <div class="panelhead"><div><h2>02 · Import your narration SRT</h2><p>Use the subtitle file returned from your Gemini Flash TTS workflow or your own recording workflow.</p></div><span class="pill">Maximum 2 MB · .srt</span></div>
+      <div class="panelhead"><div><h2>03 · Import your narration SRT</h2><p>Use the subtitle file returned from your Gemini Flash TTS workflow or your own recording workflow.</p></div><span class="pill">Maximum 2 MB · .srt</span></div>
       <div class="row">
         <div class="field" style="flex:1;min-width:240px;margin:0"><label for="srtFile">SUBTITLE FILE</label><input id="srtFile" type="file" accept=".srt,application/x-subrip,text/plain"></div>
         <button class="btn" id="uploadSrt" disabled>Upload SRT</button>
@@ -66,7 +80,7 @@
     </section>
 
     <section class="panel" id="scenePanel">
-      <div class="panelhead"><div><h2>03 · Scene Director</h2><p>Create a structured first draft from the SRT. Scene boundaries preserve the subtitle time range; the visual directions are editable starting points, not AI-generated research or final creative decisions.</p></div><div class="row"><button class="btn" id="buildScenes" disabled>Build scene draft</button><button class="btn secondary" id="exportCsv" disabled>Export CapCut edit sheet ↓</button></div></div>
+      <div class="panelhead"><div><h2>04 · Scene Director</h2><p>Create a structured first draft from the SRT. Scene boundaries preserve the subtitle time range; the visual directions are editable starting points, not AI-generated research or final creative decisions.</p></div><div class="row"><button class="btn" id="buildScenes" disabled>Build scene draft</button><button class="btn secondary" id="exportCsv" disabled>Export CapCut edit sheet ↓</button></div></div>
       <div id="sceneNotice" class="notice hidden"></div>
       <div id="sceneSummary" class="row hidden" style="margin-bottom:12px"><span class="pill" id="sceneCount">0 scenes</span><span class="pill" id="planVersion">Draft v1</span><span class="pill" id="planStatus">Not approved</span><button class="btn warn" id="approvePlan" disabled>Approve scene plan</button></div>
       <div id="sceneList" class="scene-list"><div class="empty">Select a project and import an SRT file to begin scene planning.</div></div>
@@ -74,7 +88,7 @@
     </section>
 
     <section class="panel">
-      <div class="panelhead"><div><h2>04 · CapCut Desktop handoff</h2><p>The export is an edit sheet for manual use in CapCut Desktop. It is not a CapCut project file and does not control the editor.</p></div></div>
+      <div class="panelhead"><div><h2>05 · CapCut Desktop handoff</h2><p>The export is an edit sheet for manual use in CapCut Desktop. It is not a CapCut project file and does not control the editor.</p></div></div>
       <div class="hint">1. Open your video project in CapCut Desktop.<br>2. Import the same narration audio and subtitle file.<br>3. Use the CSV scene timings to arrange visuals in sequence.<br>4. Keep the SRT narration intact; add visuals, overlays, and sound design around it.<br>5. Listen through the entire video and confirm timing before final export.</div>
     </section>
   </main>
@@ -85,7 +99,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', document: null, plan: null, scenes: [] };
+  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', script: null, scriptVersions: [], scriptRevisionMode: false, document: null, plan: null, scenes: [] };
   const CHANNELS = {
     'sike-systems': 'SIKE Systems',
     'sike-cinema': 'SIKE Cinema',
@@ -114,6 +128,85 @@
     if (!response.ok) throw new Error(data.error || 'The production request failed.');
     return data;
   }
+
+  function updateScriptWordCount() {
+    const count = $('scriptContent').value.trim().split(/\s+/).filter(Boolean).length;
+    $('scriptWordCount').textContent = count + (count === 1 ? ' word' : ' words') + ' · approx. ' + Math.max(1, Math.round(count / 140)) + ' min narration';
+  }
+  function syncScriptActions() {
+    const locked = Boolean(state.script && state.script.status === 'LOCKED' && !state.scriptRevisionMode);
+    $('uploadSrt').disabled = !state.projectId || !locked;
+    $('srtFile').disabled = !state.projectId || !locked;
+    if (!locked && state.projectId) {
+      $('uploadSrt').title = 'Lock the approved script before importing its narration SRT.';
+    } else {
+      $('uploadSrt').removeAttribute('title');
+    }
+  }
+  function renderScript(script, versions) {
+    state.script = script || null;
+    state.scriptVersions = versions || [];
+    state.scriptRevisionMode = false;
+    $('scriptTitle').value = script ? script.title : '';
+    $('scriptContent').value = script ? script.content : '';
+    const locked = Boolean(script && script.status === 'LOCKED');
+    $('scriptTitle').disabled = locked;
+    $('scriptContent').disabled = locked;
+    $('saveScript').disabled = false;
+    $('lockScript').disabled = !script || locked;
+    $('newScriptRevision').classList.toggle('hidden', !locked);
+    $('scriptVersionPill').textContent = script ? 'Version ' + script.version + ' · ' + script.status : 'No script saved';
+    $('scriptVersions').textContent = state.scriptVersions.length
+      ? 'Version history: ' + state.scriptVersions.map(item => 'v' + item.version + ' ' + item.status + ' (' + item.word_count + ' words)').join(' · ')
+      : 'No saved versions yet.';
+    if (locked) {
+      notice('scriptStatus', 'Approved script v' + script.version + ' is locked. New edits must be saved as a separate revision. New SRT uploads will be linked to this exact script version.', 'success');
+    } else if (script) {
+      notice('scriptStatus', 'Draft version ' + script.version + '. Review the narration, save a new version when needed, then lock the approved version before importing its SRT.', '');
+    } else {
+      notice('scriptStatus', 'Start with your narration draft. MUSHII does not fabricate a script here; AI-assisted drafting can be connected later.', '');
+    }
+    updateScriptWordCount();
+    syncScriptActions();
+  }
+  async function saveScript() {
+    if (!state.projectId) return;
+    $('saveScript').disabled = true;
+    try {
+      const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/script', {
+        method:'POST',
+        body:JSON.stringify({ title:$('scriptTitle').value, content:$('scriptContent').value })
+      });
+      renderScript(result.script, [result.script, ...state.scriptVersions].slice(0,50));
+      notice('scriptStatus', 'Draft version ' + result.script.version + ' saved. Review it, then lock it only when the narration is approved.', 'success');
+      toast('Script draft saved.');
+    } catch (error) {
+      notice('scriptStatus', error.message, 'error');
+    } finally { $('saveScript').disabled = false; }
+  }
+  function startScriptRevision() {
+    if (!state.script || state.script.status !== 'LOCKED') return;
+    state.scriptRevisionMode = true;
+    $('scriptTitle').disabled = false; $('scriptContent').disabled = false;
+    $('saveScript').disabled = false; $('lockScript').disabled = true;
+    $('newScriptRevision').classList.add('hidden');
+    notice('scriptStatus', 'You are editing a new revision. The previously locked version remains unchanged until this new version is saved and approved.', '');
+    syncScriptActions();
+  }
+  async function lockScript() {
+    if (!state.script || state.script.status !== 'DRAFT') return;
+    if (!window.confirm('Lock this exact script version as the approved narration source? A future edit will create a new version.')) return;
+    $('lockScript').disabled = true;
+    try {
+      const result = await api('/scripts/' + encodeURIComponent(state.script.script_id) + '/lock', { method:'POST', body:'{}' });
+      renderScript(result.script, state.scriptVersions.map(item => item.script_id === result.script.script_id ? { ...item, status:'LOCKED', locked_at:result.script.locked_at } : item));
+      toast('Approved script locked.');
+    } catch (error) {
+      notice('scriptStatus', error.message, 'error');
+      $('lockScript').disabled = false;
+    }
+  }
+
   function formatDuration(ms) {
     const value = Math.max(0, Math.floor(Number(ms) || 0));
     const h = Math.floor(value / 3600000), m = Math.floor((value % 3600000) / 60000), s = Math.floor((value % 60000) / 1000);
@@ -140,8 +233,13 @@
     else select.value = '';
   }
   function clearWorkspace() {
+    state.script = null; state.scriptVersions = []; state.scriptRevisionMode = false;
+    $('scriptTitle').value = ''; $('scriptContent').value = ''; $('scriptTitle').disabled = true; $('scriptContent').disabled = true;
+    $('saveScript').disabled = true; $('lockScript').disabled = true; $('newScriptRevision').classList.add('hidden');
+    $('scriptVersionPill').textContent = 'No script saved'; $('scriptVersions').textContent = ''; $('scriptWordCount').textContent = '0 words';
+    clearNotice('scriptStatus');
     state.document = null; state.plan = null; state.scenes = [];
-    $('srtFile').value = ''; $('uploadSrt').disabled = !state.projectId;
+    $('srtFile').value = ''; $('uploadSrt').disabled = true; $('srtFile').disabled = true;
     $('buildScenes').disabled = true; $('exportCsv').disabled = true; $('approvePlan').disabled = true;
     $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
     $('sceneSummary').classList.add('hidden'); $('sceneList').innerHTML = '<div class="empty">Import an SRT file to begin scene planning.</div>';
@@ -214,10 +312,12 @@
     if (!projectId) return;
     $('uploadSrt').disabled = false;
     try {
-      const [srtData, planData] = await Promise.all([
+      const [scriptData, srtData, planData] = await Promise.all([
+        api('/projects/' + encodeURIComponent(projectId) + '/script'),
         api('/projects/' + encodeURIComponent(projectId) + '/srt'),
         api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest')
       ]);
+      renderScript(scriptData.script, scriptData.versions);
       renderDocument(srtData.document);
       const candidatePlan = planData.plan;
       state.plan = candidatePlan && srtData.document && candidatePlan.document_id === srtData.document.document_id ? candidatePlan : null;
@@ -230,6 +330,7 @@
     }
   }
   async function uploadSrt() {
+    if (!state.script || state.script.status !== 'LOCKED' || state.scriptRevisionMode) return notice('srtStatus','Lock the approved script before importing its narration SRT.','error');
     const file = $('srtFile').files && $('srtFile').files[0];
     if (!file) return notice('srtStatus','Choose an SRT file first.','error');
     if (!/\.srt$/i.test(file.name)) return notice('srtStatus','Only .srt subtitle files are accepted.','error');
@@ -241,6 +342,7 @@
         method:'POST', body:JSON.stringify({ filename:file.name, content })
       });
       renderDocument(result.document);
+      if (result.document.script_version) notice('srtStatus','SRT imported and linked to locked script version ' + result.document.script_version + '. Original cue timestamps are preserved.','success');
       state.plan = null; state.scenes = []; renderScenes();
       toast('SRT saved to this project.');
     } catch (error) {
@@ -304,6 +406,10 @@
   }
 
   $('projectSelect').addEventListener('change', event => loadWorkspace(event.target.value));
+  $('scriptContent').addEventListener('input', updateScriptWordCount);
+  $('saveScript').addEventListener('click', saveScript);
+  $('newScriptRevision').addEventListener('click', startScriptRevision);
+  $('lockScript').addEventListener('click', lockScript);
   $('uploadSrt').addEventListener('click', uploadSrt);
   $('buildScenes').addEventListener('click', buildScenes);
   $('approvePlan').addEventListener('click', approvePlan);
