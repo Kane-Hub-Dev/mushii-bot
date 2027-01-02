@@ -48,6 +48,21 @@
       <div id="projectNotice" class="notice hidden"></div>
     </section>
 
+    <section class="panel" id="researchPanel">
+      <div class="panelhead"><div><h2>02 · Research Library</h2><p>Keep evidence, publication dates and the claims they support inside this project. A saved URL is not automatically verified.</p></div><span class="pill" id="researchCount">0 sources</span></div>
+      <div class="scene-grid">
+        <div class="field"><label for="researchTitle">SOURCE TITLE</label><input id="researchTitle" maxlength="240" placeholder="Official report, dataset or article" disabled></div>
+        <div class="field"><label for="researchUrl">SOURCE URL</label><input id="researchUrl" maxlength="2048" type="url" placeholder="https://…" disabled></div>
+        <div class="field"><label for="researchPublisher">PUBLISHER / ORGANIZATION</label><input id="researchPublisher" maxlength="160" placeholder="Publishing organization" disabled></div>
+        <div class="field"><label for="researchPublished">PUBLICATION DATE</label><input id="researchPublished" type="date" disabled></div>
+        <div class="field"><label for="researchType">EVIDENCE TYPE</label><select id="researchType" disabled><option value="PRIMARY">Primary source</option><option value="SECONDARY">Secondary source</option><option value="DATASET">Dataset / data</option><option value="OTHER">Other</option></select></div>
+        <div class="field"><label for="researchClaim">CLAIM SUPPORTED / RESEARCH NOTE</label><textarea id="researchClaim" maxlength="4000" placeholder="What exact claim or chart should this source support?" disabled></textarea></div>
+      </div>
+      <div class="row"><button class="btn" id="saveResearch" disabled>Save evidence source</button><span class="hint">HTTP/HTTPS links only. MUSHII stores the reference; it does not fetch or fact-check the page in this phase.</span></div>
+      <div id="researchNotice" class="notice hidden"></div>
+      <div id="researchList" class="scene-list" style="margin-top:14px"><div class="empty">Select a project to load its private research references.</div></div>
+    </section>
+
     <section class="panel" id="scriptPanel">
       <div class="panelhead"><div><h2>02 · Script Studio</h2><p>Write or paste your approved narration here. Every save creates a new version; locking freezes the exact text used as the source for the next narration SRT.</p></div><span class="pill" id="scriptVersionPill">No script saved</span></div>
       <div class="field"><label for="scriptTitle">SCRIPT TITLE</label><input id="scriptTitle" maxlength="160" placeholder="Give this narration a title" disabled></div>
@@ -114,7 +129,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', script: null, scriptVersions: [], scriptRevisionMode: false, document: null, audit: null, audio: null, plan: null, scenes: [] };
+  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', researchSources: [], script: null, scriptVersions: [], scriptRevisionMode: false, document: null, audit: null, audio: null, plan: null, scenes: [] };
   const CHANNELS = {
     'sike-systems': 'SIKE Systems',
     'sike-cinema': 'SIKE Cinema',
@@ -249,6 +264,10 @@
     else select.value = '';
   }
   function clearWorkspace() {
+    state.researchSources = [];
+    ['researchTitle','researchUrl','researchPublisher','researchPublished','researchClaim'].forEach(id => { $(id).value = ''; $(id).disabled = true; });
+    $('researchType').value = 'PRIMARY'; $('researchType').disabled = true; $('saveResearch').disabled = true;
+    $('researchCount').textContent = '0 sources'; $('researchList').innerHTML = '<div class="empty">Select a project to load its private research references.</div>'; clearNotice('researchNotice');
     state.script = null; state.scriptVersions = []; state.scriptRevisionMode = false;
     $('scriptTitle').value = ''; $('scriptContent').value = ''; $('scriptTitle').disabled = true; $('scriptContent').disabled = true;
     $('saveScript').disabled = true; $('lockScript').disabled = true; $('newScriptRevision').classList.add('hidden');
