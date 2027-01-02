@@ -70,6 +70,8 @@
       </div>
       <p class="hint">MUSHII reads the text and timestamps. It does not generate your narration audio. Audio/subtitle synchronization still needs a manual listen-and-review in CapCut.</p>
       <div id="srtStatus" class="notice hidden"></div>
+      <div class="row" style="margin-top:10px"><button class="btn secondary" id="auditSrt" disabled>Compare SRT with locked script</button><span class="hint">Text comparison only — it does not verify the audio recording or subtitle synchronization.</span></div>
+      <div id="auditResult" class="notice hidden"></div>
       <div id="srtSummary" class="stats hidden">
         <div class="stat"><small>Subtitle cues</small><strong id="cueCount">—</strong></div>
         <div class="stat"><small>Narration duration</small><strong id="srtDuration">—</strong></div>
@@ -99,7 +101,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', script: null, scriptVersions: [], scriptRevisionMode: false, document: null, plan: null, scenes: [] };
+  const state = { csrfToken: '', projects: [], projectId: '', channelId: '', script: null, scriptVersions: [], scriptRevisionMode: false, document: null, audit: null, plan: null, scenes: [] };
   const CHANNELS = {
     'sike-systems': 'SIKE Systems',
     'sike-cinema': 'SIKE Cinema',
@@ -238,13 +240,53 @@
     $('saveScript').disabled = true; $('lockScript').disabled = true; $('newScriptRevision').classList.add('hidden');
     $('scriptVersionPill').textContent = 'No script saved'; $('scriptVersions').textContent = ''; $('scriptWordCount').textContent = '0 words';
     clearNotice('scriptStatus');
-    state.document = null; state.plan = null; state.scenes = [];
+    state.document = null; state.audit = null; state.plan = null; state.scenes = [];
     $('srtFile').value = ''; $('uploadSrt').disabled = true; $('srtFile').disabled = true;
-    $('buildScenes').disabled = true; $('exportCsv').disabled = true; $('approvePlan').disabled = true;
+    $('buildScenes').disabled = true; $('exportCsv').disabled = true; $('approvePlan').disabled = true; $('auditSrt').disabled = true; clearNotice('auditResult');
     $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
     $('sceneSummary').classList.add('hidden'); $('sceneList').innerHTML = '<div class="empty">Import an SRT file to begin scene planning.</div>';
     clearNotice('srtStatus'); clearNotice('sceneNotice');
   }
+
+  function renderAudit(audit) {
+    state.audit = audit || null;
+    if (!audit || !state.document || audit.document_id !== state.document.document_id) {
+      clearNotice('auditResult');
+      $('auditSrt').disabled = !state.document || !state.script || state.script.status !== 'LOCKED';
+      return;
+    }
+    const report = audit.report || {};
+    const similarity = report.similarityPercent === null || report.similarityPercent === undefined
+      ? 'Not scored' : report.similarityPercent + '% text similarity';
+    const status = report.status === 'EXACT_TEXT_MATCH' ? 'Exact normalized text match'
+      : report.status === 'CLOSE_TEXT_MATCH' ? 'Close text match — review wording'
+      : report.status === 'MANUAL_REVIEW_REQUIRED' ? 'Manual review required'
+      : 'Review narration text';
+    notice('auditResult',
+      status + ' · ' + similarity + ' · Script words: ' + report.scriptWordCount +
+      ' · SRT words: ' + report.transcriptWordCount +
+      (report.editDistance === null ? '' : ' · Word edits: ' + report.editDistance) +
+      '. ' + (report.reason || '') +
+      ' This compares text only; it does not inspect audio, pronunciation, timing or synchronization.',
+      report.status === 'EXACT_TEXT_MATCH' ? 'success' : '');
+    $('auditSrt').disabled = false;
+  }
+  async function runTranscriptAudit() {
+    if (!state.document || !state.script || state.script.status !== 'LOCKED') {
+      return notice('auditResult','Lock the approved script and import its SRT before comparing narration text.','error');
+    }
+    $('auditSrt').disabled = true;
+    try {
+      const result = await api('/projects/' + encodeURIComponent(state.projectId) + '/srt/audit', {
+        method:'POST', body:'{}'
+      });
+      renderAudit(result.audit);
+      toast('Script and SRT text comparison saved.');
+    } catch (error) {
+      notice('auditResult',error.message,'error');
+    } finally { $('auditSrt').disabled = false; }
+  }
+
   function renderDocument(document) {
     if (!document) {
       $('srtSummary').classList.add('hidden'); $('cuePreview').classList.add('hidden');
@@ -265,6 +307,7 @@
     ).join('') + (cues.length > 35 ? '<div class="hint">Showing the first 35 of ' + cues.length + ' cues. The full subtitle file remains stored with this project.</div>' : '');
     notice('srtStatus', 'SRT imported successfully. Original cue start/end timestamps are preserved.', 'success');
     $('buildScenes').disabled = false;
+    $('auditSrt').disabled = !(state.script && state.script.status === 'LOCKED');
   }
   function fieldMarkup(scene, name, label, wide) {
     const value = scene[name] || '';
@@ -312,13 +355,15 @@
     if (!projectId) return;
     $('uploadSrt').disabled = false;
     try {
-      const [scriptData, srtData, planData] = await Promise.all([
+      const [scriptData, srtData, planData, auditData] = await Promise.all([
         api('/projects/' + encodeURIComponent(projectId) + '/script'),
         api('/projects/' + encodeURIComponent(projectId) + '/srt'),
-        api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest')
+        api('/projects/' + encodeURIComponent(projectId) + '/scene-plans/latest'),
+        api('/projects/' + encodeURIComponent(projectId) + '/srt/audit')
       ]);
       renderScript(scriptData.script, scriptData.versions);
       renderDocument(srtData.document);
+      renderAudit(auditData.audit);
       const candidatePlan = planData.plan;
       state.plan = candidatePlan && srtData.document && candidatePlan.document_id === srtData.document.document_id ? candidatePlan : null;
       state.scenes = state.plan && Array.isArray(state.plan.scenes) ? state.plan.scenes : [];
@@ -412,6 +457,7 @@
   $('lockScript').addEventListener('click', lockScript);
   $('uploadSrt').addEventListener('click', uploadSrt);
   $('buildScenes').addEventListener('click', buildScenes);
+  $('auditSrt').addEventListener('click', runTranscriptAudit);
   $('approvePlan').addEventListener('click', approvePlan);
   $('exportCsv').addEventListener('click', exportCsv);
   document.addEventListener('click', event => {
