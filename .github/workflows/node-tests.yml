@@ -34,6 +34,9 @@ jobs:
       - name: Run private Studio web auth and project validation tests
         run: node --test tests/studio-web.test.js
 
+      - name: Check private Studio dashboard script
+        run: node --test tests/studio-web-ui.test.js
+
       - name: Install dependencies
         run: npm ci
 
