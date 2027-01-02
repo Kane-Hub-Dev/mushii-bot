@@ -181,7 +181,8 @@ function createStudioProjectPlugin({
         let parsed;
         try { parsed = JSON.parse(raw); }
         catch { throw new Error('Project-context file is not valid JSON.'); }
-        const metadata = saveDraftContext(parsed, identity.channelId, identity.projectId);
+        const draftContext = { ...parsed, scriptApproval: 'DRAFT_PENDING_CREATOR_APPROVAL' };
+        const metadata = saveDraftContext(draftContext, identity.channelId, identity.projectId);
         return reply([
           '*✅ PROJECT CONTEXT SAVED AS DRAFT*',
           'File: ' + fileName,
