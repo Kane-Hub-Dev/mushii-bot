@@ -31,6 +31,12 @@ function createStudioApp({ pool, env = process.env, expressLib = express } = {})
   };
   app.get('/', studioPage);
   app.get('/studio', studioPage);
+  const ideasPage = (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.sendFile(path.join(__dirname, 'smm', 'ideas.html'));
+  };
+  app.get('/ideas', ideasPage);
   const productionPage = (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
