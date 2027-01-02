@@ -1,0 +1,78 @@
+name: MUSHII Studio container
+
+on:
+  push:
+    branches:
+      - feature/sike-cinema-editing-director
+    paths:
+      - "Dockerfile.studio"
+      - "docker-compose.studio.yml"
+      - ".dockerignore"
+      - "package.json"
+      - "package-lock.json"
+      - "studio-server.js"
+      - "lib/**"
+      - "smm/studio.html"
+      - "smm/ideas.html"
+      - "smm/production.html"
+      - ".github/workflows/studio-container.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Create temporary CI-only credentials
+        shell: bash
+        run: |
+          DB_PASSWORD="$(node -e "process.stdout.write(require('node:crypto').randomBytes(24).toString('hex'))")"
+          printf 'STUDIO_DB_PASSWORD=%s\nSTUDIO_OWNER_PASSWORD_HASH=%s\n' "$DB_PASSWORD" "ci-only-not-for-login" > .env.studio
+
+      - name: Validate Docker Compose configuration
+        run: docker compose --env-file .env.studio -f docker-compose.studio.yml config --quiet
+
+      - name: Build and start isolated Studio and PostgreSQL
+        run: docker compose --env-file .env.studio -f docker-compose.studio.yml up --build --detach
+
+      - name: Verify database health and Studio pages
+        shell: bash
+        run: |
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:3000/healthz >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 45 ]; then
+              docker compose --env-file .env.studio -f docker-compose.studio.yml logs
+              exit 1
+            fi
+            sleep 2
+          done
+
+          for page in studio ideas production; do
+            case "$page" in
+              studio) path="/studio" ;;
+              ideas) path="/ideas" ;;
+              production) path="/production" ;;
+            esac
+            curl --fail --silent "http://127.0.0.1:3000$path" -o "/tmp/$page.html"
+            grep -qi "MUSHII" "/tmp/$page.html"
+          done
+
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose --env-file .env.studio -f docker-compose.studio.yml logs
+
+      - name: Stop and remove CI containers and volumes
+        if: always()
+        run: docker compose --env-file .env.studio -f docker-compose.studio.yml down --volumes --remove-orphans
